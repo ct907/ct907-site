@@ -274,18 +274,18 @@ editor for it (see `editor/README.md`).
     From 1100px the editor's live *values* are reproduced as plain rules in the "desktop values" block (per-heading plate
     offsets, the sub-headline in the body face at 2.449rem / weight 300, the warm text colours `p` #4a4422, `a` #565028 and
     `.label` #554f27, 2px blur on link plates). **When the homepage's editor tweaks change, re-sync both the tokens and that
-    block** (compare computed values on both pages: the tokens should match exactly; only `--accent-text`, which the orange
-    "welcome" line needs, and the phone body font below should differ).
-  - Riso plates apply to `h1`, `h2` and `.lede` only. The period labels are `h3.label` (small uppercase plates like the
-    homepage's `.label`), which deliberately get no riso plates; labels never do.
+    block** (compare computed values on both pages: the tokens should match exactly; only `--accent-text`, now unused (it was for the
+    orange "welcome" line, removed with the casual greeting), and the phone body font below should differ).
+  - Riso plates apply to `h1`, `h2` and `.lede` only. Labels (`p.label`, the small uppercase plates like the homepage's `.label`, and the
+    "At a glance" kicker) deliberately get no riso plates; labels never do.
   - Fonts follow the standing rule through the same `--display` / `--text` tokens, but here **Merriweather is the `--text`
     token itself from 1100px up** (`@media (min-width: 1100px) { :root { --text: "Merriweather", … } }`), with its own
     `<link media="(min-width: 1100px)">`. So there are no per-element Merriweather rules to maintain. **The homepage currently
     differs on phones and tablets**: its editor tweaks set `--text` to Merriweather at every width (the Body font control), so
     there it is Merriweather below 1100px where the rule above says Lora. The portfolio follows the rule; making them match
     means loading the Merriweather `<link>` at all widths and setting `--text` to it unconditionally.
-  - Orange text uses `--accent-text` (#c2370f, 4.7:1 on `--bg`) because the accent #ff6546 is only 2.5:1; the accent stays
-    for arrows and shapes. Keep any text at 4.5:1 or better.
+  - Orange text would use `--accent-text` (#c2370f, 4.7:1 on `--bg`) because the accent #ff6546 is only 2.5:1; the accent stays
+    for arrows and shapes. Nothing uses it today. Keep any text at 4.5:1 or better.
   - Layout: the hero is a two-column grid (text stack | tilted portrait) that stacks at **960px**, not the homepage's 720px:
     beside the portrait the title wraps on a tablet. The toggle shares the homepage's `ct907-motion` key, so a visitor's
     choice carries over between the two pages.
@@ -293,6 +293,30 @@ editor for it (see `editor/README.md`).
     homepage's `riso-shapes-deco-copy-4` / `-copy-2` images, shown above the two headings at **every width** (the homepage dropped
     its grey `.badge` squares): faded to 40% at desktop, full strength and about 4.8rem / 6rem wide on tablets and phones. The hero
     sub-headline has no caret any more, as on the homepage.
+  - The page content (hero, In more detail, How I work, Skills and platforms, Experience, Publications, Education, Contact) is the portfolio part of
+    the SEO copy deck; see **SEO copy** below. The old "Design Work" list was folded into the three roles under Experience (same eight links).
   - The footer adds a "Home" link (the Readymag page had no way back); Instagram, Linktree and Email are the homepage's.
   - The eight project links are root-relative (`/nhb-games/` …), so they go through the redirect stubs today and start
     pointing at the real pages automatically once those are migrated.
+
+## SEO copy (homepage and portfolio)
+
+- **Source.** The copy, page tags and structured data were applied from the "ct907.com SEO & GEO Copy Deck" (a Claude Docs document, claude.ai/artifact/GkVD1xwENvR4ZveAuVsrUB).
+  Its decisions still hold: **two pages, two voices, two names.** The homepage is casual and says *Chris Tan* (singer-songwriter and UX designer);
+  `/portfolio/` is corporate, for hiring, and says *Tan Guan Yi (Chris)*. Don't use the casual tagline ("Design by day, music by night") or the greeting on the portfolio.
+  The resume is canon for dates and titles. Genre is always **"chill singer-songwriter pop"** (not "indie-pop"). The site shows **no year count** ("UX designer since
+  January 2022", never "3+ years"). The 64–70% completion-rate figure stays off the site. NLB Research Gateway and Mapletree PCM are both **2022** (WPH Digital client work).
+- **Not built yet** (parked in the deck): the three case-study pages, the `/slow-food` page, `/portfolio/resume`, `llms.txt`. Until `/slow-food` exists, the album links point at the
+  live `hello.ct907.com/slow-food-album/` page (the redirect stub's target); switch them, and the MusicAlbum `url` in the JSON-LD, when it ships.
+- **Homepage structure.** Order is now: hero, one intro line (`.intro`), **music** (H2 "Slow Food, the new album" + buttons `.cta`), **design** (H2 "By day: UX design for
+  Singapore government services" + the "Tan Guan Yi (Chris)" line `.aka`), photos ("And Everything In Between."), then **Quick answers** (`dl.qa`, written to be quoted by AI tools).
+  Alt text on the covers and photographs says what the picture shows (no place names yet; add them, see the TODO in the strip). JSON-LD is one `@graph`: WebSite, Person
+  (`#chris`), MusicAlbum (`#album`, all 17 tracks, run-together titles also carry `alternateName`). Keep it in step with the visible copy.
+- **The homepage layout is position-keyed.** The editor block nudges elements with `translate` (which doesn't move the flow), pins the three decor shapes (`.ed-deco-*`) at fixed
+  offsets and fixes `body { height }` per breakpoint. After the order change and the new blocks, these were re-derived by measuring against the original (each decor shape keeps its offset
+  from its own heading; the gaps between sections are flow margins in the base CSS next to `.qa`; `footer.wrap` and `body` heights were retuned; `p.label.glass:nth-child(3|7)` became
+  `(4|8)` because the button row sits before them; `p.aka.glass` follows `ul.links`' nudge). **If you add, remove or reorder content on the homepage, re-measure**: heading positions vs the
+  decor shapes, the footer gap and `body { height }` at 1280, 900 and 390px, and don't reuse `ul.links`, `.pill`, `.label`, `div.copy` or `p.small` for new elements (the nudges match them).
+- **Portfolio structure.** Hero (H1, `.lede` sub-headline set smaller than the homepage's, "Also known as Chris Tan", At a glance), then sections for each deck heading. Each role is an `<article>`
+  whose **H2 carries title, employer and dates**; the summary is always visible, the bullets sit in a native `<details>` so the full text stays in the page source. The email is a button
+  ("Email me"), never printed as text.
