@@ -228,8 +228,13 @@ editor for it (see `editor/README.md`).
   over the card and fades in on load (the card is the fallback, and what a profile link or any other URL stays). Anything else: a plain link card.
   Every card ends with a `.embed-meta` row (empty is fine): it carries the facts and the accent arrow.
 - **Per-embed controls** are custom properties in the figure's `style=""`, all optional: `--w` / `--h` (viewport size in rem; defaults by
-  `data-embed`: github 20x12, instagram 22x34), `--tilt` (deg), `--drop` (stagger above it, rem; ignored on phones), `--r` (corner radius), and for the
+  `data-embed`: github 20x12; instagram 22 wide, and as high as its picture plus Instagram's own header and footer, see below), `--tilt` (deg), `--drop` (stagger above it, rem; ignored on phones), `--r` (corner radius), and for the
   caption `--cap-bg`, `--cap-ink`, `--cap-pin` (the dot), `--cap-tilt`. The caption's text is the figcaption's text.
+- **Instagram viewport height is computed, not guessed.** Instagram's embed is its header, the picture and its footer; the picture is as wide as the embed
+  times its aspect ratio, and the header + footer are a **fixed ~220px that does not scale with the page's text size**. So
+  `--h: calc(var(--w) * var(--ratio) + var(--chrome))`, with `--ratio` set per post (1.25 for a 4:5 portrait, 1 for a square, ~.68 for a landscape photo;
+  measure it: load `https://www.instagram.com/p/CODE/embed/` at the embed's width and divide the picture's height by its width) and `--chrome: 220px`.
+  If Instagram redesigns its embed, change `--chrome`. On tablets the two posts sit side by side at 21.5rem each (Instagram's embed copes down to ~300px).
 - **What can be styled.** The viewport, caption and the GitHub/link card are our markup: fully stylable (the editor can select and restyle them like
   anything else). **Instagram's content is a cross-origin iframe**: from outside it can only be sized, clipped, tilted, shadowed or have a
   filter/blend/opacity applied; its header, picture, footer and typography are Instagram's. Its attribution is left visible on purpose.
@@ -239,18 +244,21 @@ editor for it (see `editor/README.md`).
   The "Personal Projects" heading is `h3.label` (as on `portfolio/`) with `text-shadow: none` so it gets no riso plates. `.embed` is in the
   reveal-on-scroll rules next to `.glass` and `.badge`.
 - **Layout is deterministic per breakpoint on purpose.** The row's width is fixed in rem (desktop: the natural 57.5rem column; 721-1099px: `max-width:
-  45rem`; phones: one column, `max-width: 22.5rem`), so wrapping, and with it the module's height, is identical at every width within a breakpoint (measured:
-  18.36rem desktop and tablet, 30.16rem phone, at widths from 320 to 2400px). That is what lets the editor's fixed `body { height }` stay exact.
+  45rem`; phones: one column, `max-width: 22.5rem`), so wrapping is identical at every width within a breakpoint. The module's height in rem is then constant too, except for Instagram's
+  ~220px of header and footer, which is pixels: the module is 108.9rem on phones, 62.1rem at 721px falling to 61.0rem at 1099px, and 61.6rem at 1100px falling to 55.1rem
+  at 2400px (4 embeds: two posts, two cards). The editor's fixed `body { height }` is therefore tuned at the editor's own preset widths (390, 820, 1440) and is
+  a little loose elsewhere: wider desktop screens get a few rem of extra grid under the footer; the footer stays on the grid down to 1100px.
 - **Coupling to the editor block (hand-tuned, re-do if you change the module's height).** The editor shifts things with `translate`, which does not move
   what follows. So the editor block carries, per breakpoint, `.projects { translate }` (leaves 3.2rem under the strip's un-rotated photos),
   `footer.wrap { translate }` (tablet and phone; 3.6rem between the module and the footer name; desktop 5.45rem, as the strip had) and
-  `body { height }` (the old value plus how far the footer moved: module height + its 3.4rem margin + the change of footer offset). **Adding, removing or
+  `body { height }` (set so the footer sits against the end of the grid exactly as it did before the module: phone 281.02rem, tablet 222.83rem, desktop 239.08rem). **Adding, removing or
   resizing an embed changes the module's height, so change `body { height }` by the same amount** (the editor's "Page length" does this when you use it).
   On phones the grid already ended above the footer before the module existed; that was left as it was.
-- **Not verified here.** Instagram is blocked from the sandbox this was built in, so no real Instagram embed was ever loaded: the post-URL to iframe
-  mapping was tested against a stubbed host, and the default 22x34rem viewport is a first guess to tune with a real post (their embed is the header, a
-  1:1 or 4:5 picture and a footer; too short clips the footer, too tall leaves white). Not measured on a real GPU or in Firefox/Zen. Loading the iframe
-  makes the visitor's browser talk to Instagram (Meta), which is also why it is lazy.
+- **Verified (2026-11-29, headless Chromium).** The two Instagram posts (a 4:5 carousel and a landscape photo) and the two GitHub cards (live data from
+  GitHub's API) were loaded for real and screenshot at 390, 820 and 1440px: every Instagram footer fits its viewport, captions clear the "View profile"
+  button, no horizontal overflow. The post-URL to iframe mapping was also tested for the URL shapes in the script. **Not measured** on a real GPU, in
+  Firefox/Zen or Safari (clipping a rotated iframe with `overflow: hidden` and a radius is where Safari has had bugs: look there first). The GitHub card
+  shows GitHub's own language label. Loading an iframe makes the visitor's browser talk to Instagram (Meta), which is also why it is lazy.
 
 ## Site structure
 

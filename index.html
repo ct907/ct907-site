@@ -545,9 +545,12 @@
       text-align: left; transition: transform .25s;
     }
     .embed[data-embed="github"] { --w: 20rem; --h: 12rem; }
-    .embed[data-embed="instagram"] { --w: 22rem; --h: 34rem; }   /* Instagram's own embed is a header, the picture and a footer: tall */
+    /* Instagram's embed is a header, the picture and a footer. The picture is as wide as the embed times its ratio (--ratio: 1.25 for a 4:5
+       portrait, 1 for a square, about .68 for a landscape photo; set it per post), and the header and footer add a fixed ~220px (--chrome) that
+       does not scale with the page's text size, so the height is worked out here instead of being a rem guess. Set --h to override. */
+    .embed[data-embed="instagram"] { --w: 22rem; --ratio: 1.25; --chrome: 220px; --h: calc(var(--w) * var(--ratio) + var(--chrome)); }
     :root:not([data-motion="reduced"]) .embed:hover { transform: translateY(-4px); }
-    @media (min-width: 721px) and (max-width: 1099px) { .embeds { max-width: 45rem; } }
+    @media (min-width: 721px) and (max-width: 1099px) { .embeds { max-width: 45rem; gap: 2.4rem 1.6rem; } .embed[data-embed="instagram"] { --w: 21.5rem; } }
     @media (max-width: 720px) { .embeds { max-width: 22.5rem; } .embed { margin-top: 0; } }
 
     .embed-view {
@@ -563,7 +566,7 @@
        editor can select and retype it) and covers only a sliver of the embed. Signika, because a caption is a label, and a <figcaption>
        because the editor's p / a rules (Merriweather on desktop) don't reach it. */
     .embed-cap {
-      position: absolute; z-index: 2; top: -.7rem; right: .9rem; max-width: calc(100% - 1.8rem);
+      position: absolute; z-index: 2; top: -1rem; right: .9rem; max-width: calc(100% - 1.8rem);
       padding: .36rem .7rem .34rem; border: 1px solid #6a6764; border-radius: .9rem;
       background: var(--cap-bg, var(--paper)); color: var(--cap-ink, var(--ink));
       font: 500 .68rem/1.25 var(--display); letter-spacing: .16em; text-transform: uppercase; text-align: right; text-wrap: balance;
@@ -588,7 +591,7 @@
     .embed-name { margin-top: .25rem; font: 600 1.3rem/1.2 var(--display); letter-spacing: -.005em; overflow-wrap: anywhere; color: var(--ink); }
     .embed-name .own { font-weight: 400; color: var(--muted); }
     .embed-desc {   /* shrinks and clips in a small viewport, so it can never run into the bottom row */
-      flex: 0 1 auto; min-height: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden;
+      flex: 0 1 auto; min-height: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
       font: 400 .8rem/1.5 var(--text); color: var(--ink);
     }
     /* The bottom row: the card's facts, then the accent arrow (as on the arrow links) pushed to the right. Every card ends with one, empty or not. */
@@ -695,7 +698,7 @@
       footer.wrap { translate: 0rem -10.8743rem !important; }
       .ed-deco-tj9q { translate: -1.8572rem 6.6083rem !important; scale: 0.5 !important; }
       .ed-deco-1it7 { translate: -10.2857rem 20.5368rem !important; scale: 0.5 !important; }
-      body { height: 202.3331rem !important; }
+      body { height: 281.019rem !important; }
       .projects { translate: 0rem -7.5191rem !important; }
       #music-h { translate: 0rem 0.2858rem !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2.5px !important; --riso-magenta-x: 2px !important; --riso-magenta-a: 0.3 !important; }
       p.music-intro.glass { translate: 0rem 0.2858rem !important; font-size: 1.1429rem !important; }
@@ -749,7 +752,7 @@
       footer.wrap { translate: 0rem 0.0268rem !important; }
       .ed-deco-tj9q { translate: 2.2145rem -12.9064rem !important; scale: 0.55 !important; }
       .ed-deco-1it7 { translate: -18.6505rem -2.4913rem !important; scale: 0.5 !important; }
-      body { height: 179.3352rem !important; }
+      body { height: 222.832rem !important; }
       .projects { translate: 0rem -1.8446rem !important; }
       #music-h { translate: 0rem 1.1764rem !important; --riso-magenta-y: 2px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; --riso-magenta-a: 0.3 !important; }
       p.music-intro.glass { translate: 0rem 0.5536rem !important; font-size: 1.1073rem !important; width: 44.1869rem !important; max-width: none !important; }
@@ -802,7 +805,7 @@
       ul.arrows { translate: 0rem 6.1787rem !important; font-family: "Merriweather", serif !important; font-weight: 400 !important; font-size: 1.2245rem !important; }
       main { translate: 0rem 9.4438rem !important; }
       footer.wrap { translate: 0rem 18.6037rem !important; }
-      body { height: 198.958rem !important; }
+      body { height: 239.08rem !important; }
       .projects { translate: 0rem 1.1584rem !important; }
       p.hello.glass { translate: -1.6856rem 1.6802rem !important; font-family: "Merriweather", serif !important; font-size: 1.0204rem !important; }
       div.ux { translate: 0rem -0.8253rem !important; }
@@ -954,18 +957,43 @@
          Each <figure class="embed"> is one viewport (.embed-view) plus its caption (<figcaption>, pinned to the top right). The link inside
          is the one address each embed needs: a github.com/owner/repo link becomes a live repo card, an instagram.com/p/… or /reel/… link is
          swapped for that post's own embed (the card stays as the fallback), any other link stays a plain card.
-         TODO: replace the Instagram profile card with selected posts (paste a post's address into the href of a copy of the card), add
-         more repos, and rewrite the captions and sample descriptions below to taste. -->
+         TODO: confirm the captions (Taipei 101, Pulau Ubin, Songwriter's notebook, X4 reader fork) and the two card descriptions are what you want to say.
+         To add a post or a repo, copy one of the figures below and change its link (and, for a post, --ratio: see CLAUDE.md); adding or removing
+         an embed changes the module's height, so change body { height } in the editor block by the same amount. -->
     <div class="projects" id="personal-projects" role="group" aria-labelledby="projects-h">
       <h3 class="label glass" id="projects-h">Personal Projects</h3>
       <div class="embeds">
 
-        <figure class="embed" data-embed="github" style="--tilt:-1.5deg">
+        <figure class="embed" data-embed="instagram" style="--ratio:1.25; --tilt:-1.5deg">
           <div class="embed-view">
-            <a class="embed-card" href="https://github.com/ct907/ct907-site">
+            <a class="embed-card" href="https://www.instagram.com/p/DTKG72JEmE2/">
+              <span class="embed-src"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>Instagram</span>
+              <span class="embed-name">@ct907</span>
+              <span class="embed-desc">View this post on Instagram.</span>
+              <span class="embed-meta"></span>
+            </a>
+          </div>
+          <figcaption class="embed-cap">Taipei 101</figcaption>
+        </figure>
+
+        <figure class="embed" data-embed="instagram" style="--ratio:.68; --tilt:1.2deg; --drop:6rem">
+          <div class="embed-view">
+            <a class="embed-card" href="https://www.instagram.com/p/CQTsYmoFrcV/">
+              <span class="embed-src"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>Instagram</span>
+              <span class="embed-name">@ct907</span>
+              <span class="embed-desc">View this post on Instagram.</span>
+              <span class="embed-meta"></span>
+            </a>
+          </div>
+          <figcaption class="embed-cap">Pulau Ubin</figcaption>
+        </figure>
+
+        <figure class="embed" data-embed="github" style="--tilt:1.5deg">
+          <div class="embed-view">
+            <a class="embed-card" href="https://github.com/ct907/vibe-vessel-pro">
               <span class="embed-src"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</span>
-              <span class="embed-name"><span class="own">ct907 /</span> ct907-site</span>
-              <span class="embed-desc" data-gh="desc">The site you are looking at: hand-written HTML and CSS, riso-print styling and a visual page editor.</span>
+              <span class="embed-name"><span class="own">ct907 /</span> vibe-vessel-pro</span>
+              <span class="embed-desc" data-gh="desc">A warm, paper-feel notebook for writing lyrics, auditioning chords and arranging chord progressions.</span>
               <span class="embed-meta">
                 <span data-gh="lang" hidden><i class="dot"></i><span class="n"></span></span>
                 <span data-gh="stars" hidden><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg><span class="n"></span></span>
@@ -974,19 +1002,24 @@
               </span>
             </a>
           </div>
-          <figcaption class="embed-cap">This website</figcaption>
+          <figcaption class="embed-cap">Songwriter's notebook</figcaption>
         </figure>
 
-        <figure class="embed" data-embed="instagram" style="--h:12rem; --tilt:1.5deg; --drop:2.6rem; --cap-tilt:-2deg">
+        <figure class="embed" data-embed="github" style="--tilt:-1.2deg; --drop:1.6rem">
           <div class="embed-view">
-            <a class="embed-card" href="https://www.instagram.com/ct907/">
-              <span class="embed-src"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>Instagram</span>
-              <span class="embed-name">@ct907</span>
-              <span class="embed-desc">Selected posts will live here. The rest of it is on Instagram.</span>
-              <span class="embed-meta"></span>
+            <a class="embed-card" href="https://github.com/ct907/taskpoint">
+              <span class="embed-src"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</span>
+              <span class="embed-name"><span class="own">ct907 /</span> taskpoint</span>
+              <span class="embed-desc" data-gh="desc">CrossPoint e-reader firmware for the Xteink X4, with a Google Calendar and Tasks countdown screen.</span>
+              <span class="embed-meta">
+                <span data-gh="lang" hidden><i class="dot"></i><span class="n"></span></span>
+                <span data-gh="stars" hidden><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg><span class="n"></span></span>
+                <span data-gh="forks" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="4" cy="3.4" r="1.6"/><circle cx="12" cy="3.4" r="1.6"/><circle cx="8" cy="12.6" r="1.6"/><path d="M4 5v1.4c0 1 .7 1.7 1.7 1.7h4.6c1 0 1.7-.7 1.7-1.7V5M8 8.1V11"/></svg><span class="n"></span></span>
+                <span data-gh="updated" hidden>Updated <span class="n"></span></span>
+              </span>
             </a>
           </div>
-          <figcaption class="embed-cap">Follow along</figcaption>
+          <figcaption class="embed-cap">X4 reader fork</figcaption>
         </figure>
 
       </div>
