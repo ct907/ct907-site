@@ -5,20 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f2eeea">
 
-  <title>Chris Tan's UX Portfolio</title>
-  <meta name="description" content="UX portfolio of Chris Tan: AI interaction design research and website revamps for government agencies.">
+  <title>Tan Guan Yi (Chris Tan) – UX Designer, Singapore Government</title>
+  <meta name="description" content="UX designer for Singapore government services since 2022. Requirements, design systems, accessibility and SEO reviews, and NHB's gamification platform.">
   <link rel="canonical" href="https://ct907.com/portfolio/">
   <meta name="robots" content="index, follow, max-image-preview:large">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Chris Tan">
-  <meta property="og:title" content="Chris Tan's UX Portfolio">
-  <meta property="og:description" content="Design by day, music by night.">
+  <meta property="og:title" content="Tan Guan Yi (Chris Tan) – UX Designer, Singapore Government">
+  <meta property="og:description" content="UX designer for Singapore government services since 2022. Requirements, design systems, accessibility and SEO reviews, and NHB's gamification platform.">
   <meta property="og:url" content="https://ct907.com/portfolio/">
   <meta property="og:image" content="https://ct907.com/assets/images/chris-tan-profile.webp">
   <meta property="og:image:width" content="696">
   <meta property="og:image:height" content="600">
   <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Structured data: this page is the professional identity, "Tan Guan Yi (Chris)". The homepage describes the singer-songwriter "Chris Tan" as a
+       separate entity, by design (two names, two voices); sameAs links the two. worksFor is left out on purpose: NHB is a client (consultant), not an employer. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": "https://ct907.com/portfolio#person",
+    "name": "Tan Guan Yi",
+    "alternateName": "Chris Tan",
+    "jobTitle": "Product & UX Designer (Consultant)",
+    "description": "UX designer for Singapore government digital services since 2022.",
+    "url": "https://ct907.com/portfolio/",
+    "image": "https://ct907.com/assets/images/chris-tan-profile.webp",
+    "address": { "@type": "PostalAddress", "addressCountry": "SG" },
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Nanyang Technological University" },
+    "knowsAbout": ["UX design", "accessibility", "WCAG", "SEO", "design systems", "gamification", "Digital Service Standards"],
+    "sameAs": ["https://ct907.com/"]
+  }
+  </script>
+  <!-- TODO: add your LinkedIn URL to "sameAs" above once you have it. -->
 
   <!-- ==========================================================
        The look of this page is the homepage's (index.html): same palette, riso graph paper and grain, frosted plates,
@@ -222,11 +243,7 @@
 
     /* ---------- hero ---------- */
     /* Two columns: the text stack on the left, the portrait bottom-right beside the sub-headline and copy (single column on phones). */
-    .hero { position: relative; padding-block: .6rem 4.5rem; display: grid; grid-template-columns: minmax(0, 1fr) min(34vw, 20rem); column-gap: 3rem; align-items: end; }
-    .greet { display: grid; justify-items: start; gap: .35rem; }
-    .hello, .welcome { --gx: .5em; --gy: .15em; --gr: .7em; font: 300 1.25rem/1.4 var(--display); margin: 0; }
-    .hello .wave { display: inline-block; transform: rotate(35deg); margin-left: .35rem; }
-    .welcome { color: var(--accent-text); }
+    .hero { position: relative; padding-block: 2.4rem 4.5rem; display: grid; grid-template-columns: minmax(0, 1fr) min(34vw, 20rem); column-gap: 3rem; align-items: end; }
     h1 {
       --gx: .2em; --gy: .06em; --gr: .22em;
       font: 300 clamp(3.4rem, 12vw, 5.25rem)/1.1 var(--display);
@@ -304,11 +321,11 @@
     /* A small riso shape above each heading, at every width (the homepage's decor shapes; its grey badge squares are gone). Pale at desktop,
        full strength and a little smaller on tablets and phones, as there. */
     .deco { display: block; height: auto; opacity: 1; pointer-events: none; user-select: none; }
-    #design-work .deco { width: 4.8rem; }
+    #experience .deco { width: 4.8rem; }
     #contact .deco { width: 6rem; }
     @media (min-width: 1100px) {
       .deco { opacity: .4; }
-      #design-work .deco { width: 5.4rem; }
+      #experience .deco { width: 5.4rem; }
       #contact .deco { width: 6.1rem; }
     }
     h2 {
@@ -335,6 +352,32 @@
               mask: var(--arrow) center / contain no-repeat;
     }
 
+    /* ---------- the content sections (copy from the SEO copy deck) ---------- */
+    /* The sub-headline here is a whole phrase ("Product & UX Designer (Consultant) for Singapore government digital services"), so it is set smaller than the
+       homepage's one-liner. */
+    .hero .lede { font-size: clamp(1.45rem, 4.4vw, 1.95rem); line-height: 1.3; max-width: 34rem; }
+    .aka { --gx: 1rem; --gy: .5rem; --gr: .9rem; font-size: .9rem; color: var(--muted); margin: .9rem 0 0; }
+    .copy .kicker { font: 500 .78rem/1 var(--text); letter-spacing: .18em; text-transform: uppercase; margin: 0 0 .9rem; }
+    .panel { --gx: 1.3rem; --gy: 1.1rem; --gr: 1.2rem; max-width: 44rem; }
+    .panel p { margin: 0 0 1rem; line-height: 1.65; }
+    .panel > :last-child { margin-bottom: 0; }
+    .plain { margin: 0; padding-left: 1.15rem; }
+    .plain li { margin: 0 0 .65rem; line-height: 1.55; }
+    .plain li:last-child { margin-bottom: 0; }
+    .glance li { font-size: 1.05rem; }
+    .skills { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .8rem 1.6rem; margin: 0; }
+    .skills dt { font: 500 .78rem/1.7 var(--text); letter-spacing: .14em; text-transform: uppercase; }
+    .skills dd { margin: 0; line-height: 1.55; }
+    @media (max-width: 40rem) { .skills { grid-template-columns: 1fr; gap: .15rem; } .skills dd { margin-bottom: .8rem; } }
+    /* Roles: every heading carries the title, employer and dates, so it is longer than a normal H2 and set smaller. */
+    .role-h { font-size: clamp(1.5rem, 4.4vw, 2.1rem); line-height: 1.25; max-width: 46rem; margin: 3rem 0 1rem; }
+    .roles .label + .role .role-h { margin-top: .9rem; }
+    .role .note { margin-bottom: .2rem; }
+    .more { --gx: 1.2rem; --gy: .75rem; --gr: 1rem; max-width: 44rem; margin-top: 1.2rem; }
+    .more summary { cursor: pointer; font-weight: 600; }
+    .more[open] summary { margin-bottom: .9rem; }
+    .more .plain { padding-left: 1.1rem; }
+    .refs li { margin-bottom: .9rem; }
     .strip-line { border: 0; height: 2px; background: var(--rule); margin: 0 auto; max-width: 56rem; }
 
     footer { text-align: center; padding-block: 1.6rem 3rem; }
@@ -349,7 +392,6 @@
       /* The sub-headline is set in the body face, light, like the homepage's. */
       .lede { font-family: var(--text); font-weight: 300; font-size: 2.449rem; --riso-yellow-x: -2px; --riso-yellow-y: -.5px; --riso-yellow-a: 1; --riso-magenta-x: 2px; --riso-magenta-y: 2px; --riso-magenta-a: .4; }
       h2 { --riso-yellow-x: -2px; --riso-yellow-y: -1px; --riso-yellow-a: 1; --riso-magenta-x: 2px; --riso-magenta-y: 2.5px; --riso-magenta-a: .4; }
-      .hello, .welcome { font-family: var(--text); font-size: 1.0204rem; font-weight: 400; }
       .copy p { font-weight: 300; }
       .copy .small { font-size: 1.25rem; }
       .arrow-link { font-weight: 600; }
@@ -412,15 +454,17 @@
 
 <header class="wrap hero">
   <div class="hero-text">
-    <div class="greet">
-      <p class="hello glass">Hello there, <span class="wave" aria-hidden="true">👋</span></p>
-      <p class="welcome glass">welcome to my portfolio page.</p>
-    </div>
-    <h1 class="glass">Chris Tan</h1>
-    <p class="lede glass">is a UX Designer.</p>
+    <h1 class="glass">Tan Guan Yi (Chris)</h1>
+    <p class="lede glass">Product &amp; UX Designer (Consultant) for Singapore government digital services</p>
+    <p class="aka glass">Also known as Chris Tan</p>
     <div class="copy glass">
-      <p class="big">I have over 3 years of experience in UX, starting from UX Research on AI Interaction Design. I moved on to doing website revamps for gov agencies.</p>
-      <p class="small">A lot of what I do is confidential, please reach out to me to find out more about my experience :)</p>
+      <p class="kicker">At a glance</p>
+      <ul class="plain glance">
+        <li>Product and UX designer for Singapore government digital services since January 2022.</li>
+        <li>Define requirements, wireframe, and review vendor builds for accessibility, SEO and usability.</li>
+        <li>At NHB: lead design and business analysis for a reusable gamification platform, and NHB's agency representative for GovTech's WISE suite.</li>
+        <li>Earlier: UX researcher at Nanyang Technological University (2018–2021), studying AI interaction in driverless vehicles.</li>
+      </ul>
     </div>
   </div>
   <div class="portrait glass">
@@ -431,42 +475,132 @@
 
 
 <main>
-  <section id="design-work" class="block wrap reveal" aria-labelledby="work-h">
+  <section id="about" class="block wrap reveal" aria-labelledby="about-h">
+    <h2 id="about-h" class="glass">In more detail</h2>
+    <div class="panel glass">
+      <p>I'm a product and UX designer working on Singapore government digital services. Since January 2022 I have defined requirements and designed websites and web apps for government and public-sector clients, and since 2023 I have governed design systems and reviewed builds for usability, accessibility and search performance. At the National Heritage Board (NHB) I lead design and business analysis for a reusable gamification platform, and I am NHB's agency representative for GovTech's WISE suite. Before UX design I was a UX researcher at Nanyang Technological University (2018–2021), studying how passengers interact with AI in driverless vehicles.</p>
+    </div>
+  </section>
+
+
+  <section id="how-i-work" class="block wrap reveal" aria-labelledby="how-h">
+    <h2 id="how-h" class="glass">How I work</h2>
+    <div class="panel glass">
+      <ul class="plain">
+        <li>Define and clarify requirements with business users, and validate them against what the platform can do.</li>
+        <li>Wireframe key screens in Figma so vendors have a clear visual reference.</li>
+        <li>Hand off to vendors, then review drafts with the business user and the vendor before anything is built.</li>
+        <li>Review every build for accessibility, SEO and usability, using analytics to report on how it performs.</li>
+        <li>Audit each build against GovTech's System Security Plan (SSP) Digital Services checklist, which includes the Digital Service Standards and WCAG accessibility controls.</li>
+      </ul>
+    </div>
+  </section>
+
+
+  <section id="skills" class="block wrap reveal" aria-labelledby="skills-h">
+    <h2 id="skills-h" class="glass">Skills and platforms</h2>
+    <dl class="skills panel glass">
+      <dt>Government platforms</dt>
+      <dd>Isomer, WebSG, WebSG Custom, GovTech WISE (formerly WOGAA), VICA, WebAssist, CrowdTask, Directus</dd>
+      <dt>Standards</dt>
+      <dd>Digital Service Standards, WCAG, System Security Plan</dd>
+      <dt>Design</dt>
+      <dd>Figma, design systems, information architecture, wireframing, prototyping, usability testing, content strategy</dd>
+      <dt>Analytics and audits</dt>
+      <dd>Google Analytics and Google Tag Manager (AI-assisted tag setup), accessibility audit, SEO, GEO audit</dd>
+      <dt>Tools</dt>
+      <dd>Figma, Adobe CC, Jira, Confluence, Lovable, Claude Code</dd>
+    </dl>
+  </section>
+
+
+  <section id="experience" class="block wrap reveal roles" aria-label="Experience, newest first">
     <img class="deco" src="/assets/images/riso-shapes-deco-copy-4-3a9ac58e.webp" alt="" aria-hidden="true" width="495" height="111" loading="lazy">
-    <h2 id="work-h" class="glass">Design Work</h2>
+    <p class="label glass">Experience, newest first</p>
 
-    <h3 class="label glass">2023 - Now</h3>
-    <ul class="links">
-      <li><a class="glass arrow-link" href="/nhb-games/">NHB - Gamification Platform</a></li>
-    </ul>
+    <article class="role">
+      <h2 id="role-nhb" class="role-h glass">Product &amp; UX Designer (Consultant), National Heritage Board (ITD), March 2023 to present</h2>
+      <p class="note glass">Lead designer and business analyst for NHB's gamification platform, and NHB's agency representative for GovTech WISE.</p>
+      <ul class="links">
+        <li><a class="glass arrow-link" href="/nhb-games/">NHB - Gamification Platform</a></li>
+      </ul>
+      <details class="more glass">
+        <summary>Details</summary>
+        <ul class="plain">
+          <li>Lead designer for NHB's engagement platform, a reusable toolkit for gamified visitor experiences across events, campaigns and museums. It grew from a location-based game into a platform with AR, QR scanning, digital rewards and quizzes. <a href="/nhb-games/">NHB gamification case study</a></li>
+          <li>Govern the token-based design system behind every campaign, so internal teams launch new experiences faster with consistent branding and UX.</li>
+          <li>Designed and delivered the ACM Garden of Senses digital trail (March 2026) from ideation to launch in one week.</li>
+          <li>Act as business analyst: validate stakeholder requirements against platform capabilities and scope new game modes against user KPIs and organisational strategy.</li>
+          <li>Streamline CMS workflows and the admin UI for game content, and set up analytics tracking and performance reports, using AI-assisted tools for tag setup.</li>
+          <li>NHB's agency representative for GovTech's WISE suite (formerly WOGAA), driving website performance and accessibility.</li>
+          <li>Awards, as NHB's UX consultant: NHB won three WOGAA Digital Service Awards 2023 (Best Page Load Time, SEO, and Accessibility, Large Agency), and the ACM interactive Fashion Try-On won Gold (UX-AR) at the 2023 London Design Awards.</li>
+        </ul>
+      </details>
+    </article>
 
-    <h3 class="label glass">2022</h3>
-    <ul class="links">
-      <li><a class="glass arrow-link" href="/private-capital-management-website/">Mapletree PCM - Website POC</a></li>
-    </ul>
+    <article class="role">
+      <h2 id="role-wph" class="role-h glass">UX Designer, WPH Digital Pte Ltd, January 2022 to January 2023</h2>
+      <p class="note glass">Design lead, as a vendor, for website revamps across government agencies, statutory boards and real-estate clients, including the Mapletree Private Capital Management website and NLB Research Gateway.</p>
+      <ul class="links">
+        <li><a class="glass arrow-link" href="/private-capital-management-website/">Mapletree PCM - Website POC</a></li>
+        <li><a class="glass arrow-link" href="/research-gateway-design/">NLB - Research Gateway POC</a></li>
+      </ul>
+      <details class="more glass">
+        <summary>Details</summary>
+        <ul class="plain">
+          <li>Design lead, as a vendor, for end-to-end website revamps for government agencies, statutory boards and real-estate clients. Turned high-level requirements into problem statements, wireframes, prototypes and stakeholder presentations.</li>
+          <li>Ran stakeholder sessions, technical requirement gathering and user interviews across client teams.</li>
+          <li>Selected work: <a href="/private-capital-management-website/">Mapletree Private Capital Management website</a> and <a href="/research-gateway-design/">NLB Research Gateway</a>, both 2022.</li>
+        </ul>
+      </details>
+    </article>
 
-    <h3 class="label glass">2021</h3>
-    <ul class="links">
-      <li><a class="glass arrow-link" href="/research-gateway-design/">NLB - Research Gateway POC</a></li>
-    </ul>
+    <article class="role">
+      <h2 id="role-ntu" class="role-h glass">UX Researcher, Nanyang Technological University, August 2018 to March 2021</h2>
+      <p class="note glass">Researched and designed passenger experiences for driverless vehicles, including in-vehicle visuals and AI conversation design.</p>
+      <ul class="links">
+        <li><a class="glass arrow-link" href="/aria-driverless-car-app/">ARIA Autonomous Car - Rideshare App</a></li>
+        <li><a class="glass arrow-link" href="/ai-interaction-design/">AI Driver - Interaction Design</a></li>
+        <li><a class="glass arrow-link" href="/ai-driver-interaction-surface/">AI Driver - Interaction Surfaces</a></li>
+        <li><a class="glass arrow-link" href="/ai-driver-visual-language/">AI Driver - Visual Language</a></li>
+        <li><a class="glass arrow-link" href="/ai-visual-identity/">AI Visual Identity</a></li>
+      </ul>
+      <details class="more glass">
+        <summary>Details</summary>
+        <ul class="plain">
+          <li>Designed passenger experiences for driverless vehicles, and researched in-vehicle visuals and AI conversation design to reduce passenger anxiety.</li>
+          <li>Pilot tests with 20+ users returned positive feedback on a first-time rideshare experience.</li>
+          <li>Earlier UX research projects: <a href="/aria-driverless-car-app/">ARIA Autonomous Car rideshare app</a>, AI Driver (<a href="/ai-interaction-design/">interaction design</a>, <a href="/ai-driver-interaction-surface/">interaction surfaces</a>, <a href="/ai-driver-visual-language/">visual language</a>) and <a href="/ai-visual-identity/">AI Visual Identity</a>.</li>
+        </ul>
+      </details>
+    </article>
+  </section>
 
-    <h3 class="label glass">2018 - 2020: AI Driver Series</h3>
-    <ul class="links">
-      <li><a class="glass arrow-link" href="/aria-driverless-car-app/">ARIA Autonomous Car - Rideshare App</a></li>
-      <li><a class="glass arrow-link" href="/ai-interaction-design/">AI Driver - Interaction Design</a></li>
-      <li><a class="glass arrow-link" href="/ai-driver-interaction-surface/">AI Driver - Interaction Surfaces</a></li>
-      <li><a class="glass arrow-link" href="/ai-driver-visual-language/">AI Driver - Visual Language</a></li>
-      <li><a class="glass arrow-link" href="/ai-visual-identity/">AI Visual Identity</a></li>
-    </ul>
+
+  <section id="publications" class="block wrap reveal" aria-labelledby="pub-h">
+    <h2 id="pub-h" class="glass">Publications from the research years</h2>
+    <div class="panel glass">
+      <ul class="plain refs">
+        <li>Sathikh, P. M., &amp; Tan, G. Y. (2021). It is not a Driverless Car!—A Framework for Interacting with the AI in Autonomous Vehicles. In Design for Tomorrow—Volume 1. Springer, Singapore. <a href="https://doi.org/10.1007/978-981-16-0041-8_16">DOI 10.1007/978-981-16-0041-8_16</a></li>
+        <li>Sathikh, P., Fang, Z. R. D., &amp; Tan, G. Y. (2021). Achieving Trust in Future Human Interactions with Omnipresent AI: Some Postulates. In Intelligent Systems and Applications (IntelliSys 2021), Lecture Notes in Networks and Systems, vol. 294, pp. 700–718. Springer, Cham. <a href="https://doi.org/10.1007/978-3-030-82193-7_47">DOI 10.1007/978-3-030-82193-7_47</a></li>
+      </ul>
+    </div>
+  </section>
+
+
+  <section id="education" class="block wrap reveal" aria-labelledby="edu-h">
+    <h2 id="edu-h" class="glass">Education</h2>
+    <p class="note glass">Bachelor of Fine Arts in Product Design, Nanyang Technological University, 2014–2018.</p>
   </section>
 
 
   <section id="contact" class="block wrap reveal" aria-labelledby="contact-h">
     <img class="deco" src="/assets/images/riso-shapes-deco-copy-2-da6dac41.webp" alt="" aria-hidden="true" width="562" height="111" loading="lazy">
-    <h2 id="contact-h" class="glass">Contact Me</h2>
-    <p class="note glass">I'm Chris Tan, nice to meet you!</p>
+    <h2 id="contact-h" class="glass">Contact</h2>
+    <p class="note glass">I'm Tan Guan Yi, but please call me Chris.</p>
+    <!-- The address stays out of the visible text on purpose: it is a button, not printed. TODO: add a LinkedIn link here once you have the URL. -->
     <ul class="links">
-      <li><a class="glass arrow-link" href="mailto:gax907@gmail.com">gax907@gmail.com</a></li>
+      <li><a class="glass arrow-link" href="mailto:gax907@gmail.com">Email me</a></li>
     </ul>
   </section>
 
