@@ -114,6 +114,11 @@
   .fsel select { background: #15171a; border: 1px solid var(--line); border-radius: 5px; padding: 3px 5px; min-width: 0; width: 100%; }
   .fsel .x { visibility: hidden; padding: 0; border: 0; background: none; color: var(--muted); font-size: 14px; }
   .fsel.on .x { visibility: visible; }
+  .tf { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 6px; align-items: center; margin-top: 8px; }
+  .tf .lab { color: var(--muted); font-size: 13px; line-height: 1.25; }
+  .tf input[type=text], .tf input[type=url] { width: 100%; background: #15171a; border: 1px solid var(--line); border-radius: 5px; padding: 4px 7px; min-width: 0; }
+  .tf select { background: #15171a; border: 1px solid var(--line); border-radius: 5px; padding: 3px 5px; min-width: 0; width: 100%; }
+  .tf.on input { border-color: #3d6fb7; }
   #panel .tg { display: inline-flex; }
   #panel .tgb { min-width: 28px; padding: 4px 6px; border-radius: 0; margin-left: -1px; line-height: 1.1; }
   #panel .tg .tgb:first-child { border-radius: 6px 0 0 6px; margin-left: 0; } #panel .tg .tgb:last-child { border-radius: 0 6px 6px 0; }
@@ -252,7 +257,8 @@
    - Every tweak is stored as  { scope: { selector: { property: value } } }.
      "scope" is the screen-width range you were previewing (or '' for global design tokens).
    - On push, the tweaks are written into ONE managed block at the end of the page's <style>
-     (between two marker comments), and text edits into the HTML. Nothing else in the file is touched.
+     (between two marker comments), and text edits, attribute edits (a link's address, an embed's photo layout) and picture swaps into the HTML.
+     New layers, copies and embeds are inserted, deleted elements cut out. Nothing else in the file is touched.
    ===================================================================== */
 
 const RANGES = [
@@ -448,9 +454,10 @@ let settings = Object.assign({ owner: 'ct907', repo: 'ct907-site', base: 'main',
 let token = settings.remember ? (lsGet(LS.token) || '') : '';
 let source0 = '';
 let baseline = {};                 // tweaks that are already in the deployed page
-let state = { css: {}, text: [], images: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], fonts: [] }; // baseline + this session's tweaks (images: replaced pictures, files in `assets`; layers: new text/images; removed: pushed layers to delete)
+let state = { css: {}, text: [], images: [], attrs: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], fonts: [] }; // baseline + this session's tweaks (images: replaced pictures, files in `assets`; layers: new text/images; removed: pushed layers to delete)
 const originals = new Map();       // element -> its original innerHTML (text edits). Keyed by element, not selector: a selector's :nth-child can shift when a copy is inserted
 const imgOrig = new Map();         // img element -> its original src attribute (image replacements)
+const attrOrig = new Map();        // element -> { attribute name: its value in the page as served, or null } (attribute edits: a link's address, an embed's photo layout)
 const assets = new Map();          // repo path -> { blob, url, file, ... }: the replacement files (too big for the undo history)
 let pageFonts = new Map();         // Google fonts the page itself already loads (lower-case name -> weights/italics)
 let guarded = new Set();           // site-wide tokens the page overrides for increased contrast (see GUARD)
@@ -847,6 +854,15 @@ function renderLive() {
     const want = a ? a.url : orig;
     if (want && node.getAttribute('src') !== want) { node.removeAttribute('srcset'); node.setAttribute('src', want); }
   }
+  for (const [node, orig] of attrOrig) {   // attribute edits: the new value while it is recorded, the page's own value once it is not
+    if (!node.isConnected) continue;
+    const s = selectorFor(node);
+    for (const name of Object.keys(orig)) {
+      const e = state.attrs.find((x) => x.sel === s && x.name === name), want = e ? e.now : orig[name];
+      if (want == null) { if (node.hasAttribute(name)) node.removeAttribute(name); } else if (node.getAttribute(name) !== want) node.setAttribute(name, want);
+    }
+  }
+  try { if (win.ct907Embeds) win.ct907Embeds(doc); } catch {}   // embeds added or re-linked in the preview get their live content (GitHub numbers, the Instagram post)
   updateOverlay(); schedulePanelSync();
   // The page draws each frosted plate's soft-edge mask in script: ask it to redo them (once per frame) after a plate, --blur or --edge changed.
   if (win.ct907Feather && !featherQueued) { featherQueued = true; win.requestAnimationFrame(() => { featherQueued = false; try { win.ct907Feather(); } catch {} }); }
@@ -981,7 +997,7 @@ function startPage(text) {
   q('#empty').style.display = 'grid'; q('#empty').textContent = 'Loading…';
   source0 = text; fields = [];   // the old panel's fields must not sync against the new page while it loads
   baseline = parseBlock(source0);
-  state = { css: clone(baseline), text: [], images: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], fonts: [] }; originals.clear(); imgOrig.clear(); history = []; hIndex = -1; risoMem = {};
+  state = { css: clone(baseline), text: [], images: [], attrs: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], fonts: [] }; originals.clear(); imgOrig.clear(); attrOrig.clear(); history = []; hIndex = -1; risoMem = {};
   for (const a of assets.values()) URL.revokeObjectURL(a.url);
   assets.clear(); push = null;
   sel = null; selMore = []; hover = null; editing = null;
@@ -1068,12 +1084,13 @@ function onFrameLoad() {
   const draft = safeJSON(lsGet(LS.draft), null);
   const hasDraft = draft && draft.path === settings.path && history.length === 0 && (draft.ops.set.length || draft.ops.del.length || draft.text.length);
   if (hasDraft) pendingDraft = draft;
-  buildOverlay(); bindFrameEvents();
+  buildOverlay(); bindFrameEvents(); win.addEventListener('message', onFrameMessage);
   // After a Reload of the preview the elements are new objects: find the ones recorded text edits and picture swaps belong to again.
   syncAnchors();   // selectors recorded under [data-ed=…] need the attributes back before anything is looked up by them
-  originals.clear(); imgOrig.clear();
+  originals.clear(); imgOrig.clear(); attrOrig.clear();
   for (const t of state.text) { const el = safeQuery(t.sel); if (el) originals.set(el, t.before); }
   for (const x of state.images) { const el = safeQuery(x.sel); if (el) imgOrig.set(el, x.was); }
+  for (const x of state.attrs) { const el = safeQuery(x.sel); if (el) attrOrig.set(el, Object.assign(attrOrig.get(el) || {}, { [x.name]: x.was })); }
   renderLive(); tokBase = {}; for (const n of [...Object.keys(INKS), '--grain', ...RISO.map((r) => r.name), ...RISO_TOKENS, ...RISO_BLUR.map(([n]) => n), ...PHOTO_TOKENS, ...BLURS.map((b) => b.name)]) tokBase[n] = tokenValue(n);
   commit(); layoutFrame(); buildPanel();
   if (hasDraft) offerDraft(draft); else offerHealth();
@@ -1448,7 +1465,7 @@ function sanitize(node) {
 }
 function startTextEdit(el) {
   if (!isTextual(el)) { toast("This element has no editable text. Double-click the text itself.", 2600); return; }
-  const s = selectorFor(el); if (!layerOf(el) && !cloneRootOf(el) && !originals.has(el)) originals.set(el, noAnch(el.innerHTML));
+  const s = selectorFor(el); if (!layerOf(el) && !cloneRootOf(el) && !originals.has(el)) originals.set(el, el.hasAttribute('data-filled') ? '' : noAnch(el.innerHTML));
   editing = { el, sel: s, start: el.innerHTML };
   el.setAttribute('contenteditable', 'true'); el.spellcheck = false;
   const paste = (ev) => { ev.preventDefault(); doc.execCommand('insertText', false, (ev.clipboardData || win.clipboardData).getData('text/plain')); };
@@ -1467,6 +1484,38 @@ function endTextEdit(save) {
   state.text = state.text.filter((t) => t.sel !== s);
   if (after !== sanitize(tmp)) state.text.push({ sel: s, before: orig, after });
   renderLive(); commit();
+}
+
+/* ---------- changing attributes and text from the panel (not by typing on the page) ----------
+   The same recording as a retyped text, for edits made from a field: an element of the page is recorded (text edits by selector, attribute edits by
+   its position in the page's own source so the push can find it again); an element inside a copy or a new embed has its markup re-saved, since the
+   copy's markup is what gets written. The caller renders and commits. */
+const ATTR_WORDS = { href: 'Link address', 'data-photo': 'Photo layout', alt: 'Alt text' };
+const describeAttr = (a) => (a.now == null ? `${a.name} removed` : a.was == null ? `${a.name} = ${a.now}` : `${a.name}: ${a.was} → ${a.now}`);
+function refreshClone(CR) {
+  const L = layerOf(CR); if (!L || L.kind !== 'clone') return;
+  const c = cleanClone(CR, ''), paths = srcToPaths(c);
+  L.html = c.outerHTML; L.assets = [...new Set(paths)]; L.count = 1 + c.querySelectorAll('*').length;
+}
+function setAttr(el, name, value) {   // value null: remove the attribute
+  const CR = cloneRootOf(el);
+  if (CR) { if (value == null) el.removeAttribute(name); else el.setAttribute(name, value); refreshClone(CR); return; }
+  const L = layerOf(el);
+  if (L && L.kind === 'image' && name === 'alt') { L.alt = value || ''; return; }
+  const s = selectorFor(el), o = attrOrig.get(el) || {};
+  if (!(name in o)) o[name] = el.hasAttribute(name) ? el.getAttribute(name) : null;
+  attrOrig.set(el, o);
+  state.attrs = state.attrs.filter((x) => !(x.sel === s && x.name === name));
+  if ((o[name] ?? null) !== (value ?? null)) state.attrs.push({ sel: s, name, was: o[name], now: value, path: pathOf(el), sig: sigOf(el), label: label(el) });
+}
+function setTextHtml(el, after) {   // after: the element's new inner HTML, in the editor's own tidy form (text escaped with esc())
+  const CR = cloneRootOf(el);
+  if (CR) { el.innerHTML = after; refreshClone(CR); return; }
+  if (!originals.has(el)) originals.set(el, el.hasAttribute('data-filled') ? '' : el.innerHTML);   // a description the page's script filled in from GitHub is not in the source
+  el.removeAttribute('data-filled');   // typed or chosen here, so the page's script must not blank it again
+  const s = selectorFor(el), orig = originals.get(el), tmp = doc.createElement('div'); tmp.innerHTML = orig;
+  state.text = state.text.filter((t) => t.sel !== s);
+  if (after !== sanitize(tmp)) state.text.push({ sel: s, before: orig, after });
 }
 
 /* ---------- keyboard ---------- */
@@ -1918,11 +1967,11 @@ function buildPanel() {
   if (!doc) return;
   panel.append(applyToBar());
   if (!sel) {
-    panel.append(...[h('p', { class: 'hint', style: 'padding-top:12px' }, 'Click anything on the page to select it. Drag to move, use the handles to resize, arrow keys to nudge (Shift = 10px), double-click text to retype, select a picture and choose Replace image… (or drop an image file onto it). Shift+click or Ctrl/Cmd+click adds to the selection (then whatever you change applies to all of it); Alt+click picks the innermost element. Duplicate and Delete are the buttons at the top of the panel for a selected element.'), addSection(), layersSection(), pageSection(true), textStylesSection(true), healthSection(), tokensSection(), changesSection()].filter(Boolean));
+    panel.append(...[h('p', { class: 'hint', style: 'padding-top:12px' }, 'Click anything on the page to select it. Drag to move, use the handles to resize, arrow keys to nudge (Shift = 10px), double-click text to retype, select a picture and choose Replace image… (or drop an image file onto it). Shift+click or Ctrl/Cmd+click adds to the selection (then whatever you change applies to all of it); Alt+click picks the innermost element. Duplicate and Delete are the buttons at the top of the panel for a selected element.'), embedsOverview(), addSection(), layersSection(), pageSection(true), textStylesSection(true), healthSection(), tokensSection(), changesSection()].filter(Boolean));
     syncFields(); afterChange(); return;
   }
   const r = rangeFor(frameW), cs = win.getComputedStyle(sel), all = targets(), many = all.length > 1;
-  const resetAll = () => { for (const t of all) { const s = selectorFor(t); for (const sc of appScopes()) for (const p of Object.keys(state.css[sc]?.[s] || {})) delTweak(state.css, sc, s, p); state.text = state.text.filter((x) => x.sel !== s); state.images = state.images.filter((x) => x.sel !== s); } renderLive(); commit(); buildPanelSoon(); };
+  const resetAll = () => { for (const t of all) { const s = selectorFor(t); for (const sc of appScopes()) for (const p of Object.keys(state.css[sc]?.[s] || {})) delTweak(state.css, sc, s, p); state.text = state.text.filter((x) => x.sel !== s); state.images = state.images.filter((x) => x.sel !== s); state.attrs = state.attrs.filter((x) => x.sel !== s); } renderLive(); commit(); buildPanelSoon(); };
   const head = h('div', { class: 'sel-head' },
     h('div', { class: 'muted', text: many ? `${all.length} elements selected · tweaks apply to all of them, at ${r.label}` : `Selected · tweaks apply to ${r.label}` }),
     many ? h('div', { class: 'crumbs', role: 'group', 'aria-label': 'Selected elements: pick the active one' }, ...all.map((t) => h('button', { class: t === sel ? 'cur' : '', title: 'Make this the active element (the fields show its values)', text: label(t), onclick: () => selectMany(all, t) })))
@@ -1936,6 +1985,7 @@ function buildPanel() {
       h('button', { text: many ? `Delete ${all.length}` : 'Delete', title: 'Delete ' + (many ? 'these elements' : 'this element') + ' from the page (Del). Ctrl/Cmd+Z brings it back.', style: 'color:#ff8b8b', onclick: () => deleteSelection() })),
     many ? null : crumbs());
   panel.append(head);
+  const em = many ? null : embedSection(); if (em) panel.append(em);   // an embed's own link, caption, look and photo come first
   const ib = many ? null : layerClass(sel) ? layerSection(sel) : imageBlock(); if (ib) panel.append(ib);   // a picture's / layer's own controls come first
   const pr = many ? null : photoRisoSection(); if (pr) panel.append(pr);
   if (!many) panel.append(addSection());
@@ -2057,7 +2107,7 @@ function photoRisoSection() {
   if (!win.ct907RisoPhoto) return null;   // this page has no riso-print filter (the portfolio page): a switch would do nothing
   const img = sel.localName === 'img' ? sel : sel.querySelectorAll('img').length === 1 ? sel.querySelector('img') : null;
   if (!img) return null;
-  const inScope = () => !!img.closest('.portrait, .release, .strip figure');   // the pictures the global switch covers
+  const inScope = () => !!img.closest('.portrait, .release, .strip figure, .embed');   // the pictures the global switch covers
   const box = h('input', { type: 'checkbox', 'aria-label': 'Print this picture in riso inks' });
   box.addEventListener('change', () => {
     const byDefault = photoOn() && inScope();
@@ -2067,7 +2117,7 @@ function photoRisoSection() {
   fields.push({ sync() { if (!sel) return; box.checked = /riso-photo/.test(win.getComputedStyle(img).filter); } });
   return sec('Riso print (this picture)', true,
     h('label', { class: 'tick', style: 'margin-top:2px' }, box, 'Print this picture in riso inks'),
-    h('p', { class: 'muted', style: 'margin:6px 0 0', text: inScope() ? 'The Photos switch under Page & background covers this picture; tick or untick it here to override that for this one.' : 'The Photos switch under Page & background does not cover this picture (only the portrait, the Slow Food card picture and the photo strip). Tick it to print just this one. The inks and shift are set there.' }));
+    h('p', { class: 'muted', style: 'margin:6px 0 0', text: inScope() ? 'The Photos switch under Page & background covers this picture; tick or untick it here to override that for this one.' : 'The Photos switch under Page & background does not cover this picture (only the portrait, the Slow Food card picture, the photo strip and the photos on embed cards). Tick it to print just this one. The inks and shift are set there.' }));
 }
 const risoStyle = () => (parseFloat(tokenValue('--riso-z')) > 0 ? 'over' : 'classic');
 function setRisoStyle(next) {
@@ -2238,14 +2288,15 @@ function newLayerId() {
   }
 }
 const DEFAULT_TEXT = { text: 'New text', heading: 'New heading', deco: 'Decorative text' };
-// o = { where: 'in' | 'deco', kind: 'text' | 'heading' | 'image', prep? }
+// o = { where: 'in' | 'deco', kind: 'text' | 'heading' | 'image', prep?, container?, pos?, classes?, photo?, keepSel? }
+// (container / pos / classes / photo / keepSel: used by the Embed panel to put a photo at the start of an embed's viewport without changing the selection)
 function addLayer(o) {
   const deco = o.where === 'deco', image = o.kind === 'image';
   let C = null;
-  if (!deco) { C = sel ? containerFor(sel) : null; if (!C) { toast('Select a div, section or other box first: new text and images go inside it.', 3800, 'warn'); return null; } }
+  if (!deco) { C = o.container || (sel ? containerFor(sel) : null); if (!C) { toast('Select a div, section or other box first: new text and images go inside it.', 3800, 'warn'); return null; } }
   const id = newLayerId(), cls = deco ? `ed-deco-${id}` : `ed-${o.kind}-${id}`;
   const L = { id, cls, where: o.where, kind: image ? 'image' : 'text', tag: image ? 'img' : o.kind === 'heading' ? 'h3' : deco ? 'span' : 'p',
-    classes: deco ? ['ed-deco', cls] : image ? [cls] : ['glass', cls], text: image ? '' : DEFAULT_TEXT[deco ? 'deco' : o.kind], alt: '', path: '', w: 0, h: 0 };
+    classes: deco ? ['ed-deco', cls] : image ? [...(o.classes || []), cls] : ['glass', cls], text: image ? '' : DEFAULT_TEXT[deco ? 'deco' : o.kind], alt: '', path: '', w: 0, h: 0 };
   if (image) { Object.assign(L, { path: o.prep.path, w: o.prep.w, h: o.prep.h }); assets.set(o.prep.path, o.prep); }
   const css = state.css, S = '.' + cls, rp = rootPx();
   if (deco) {
@@ -2256,16 +2307,18 @@ function addLayer(o) {
     else for (const [p, v] of [['font-family', 'var(--display)'], ['font-weight', '300'], ['font-size', '4rem'], ['line-height', '1'], ['white-space', 'nowrap']]) setTweak(css, '', S, p, v);
   } else {
     L.parent = pathOf(C); L.psig = sigOf(C);
-    if (addPos === 'after' && sel !== C) {
+    const where = o.pos || addPos;
+    if (where === 'after' && !o.container && sel !== C) {
       let ref = sel; while (ref.parentElement !== C) ref = ref.parentElement;
       const rl = layerOf(ref);
       L.anchor = rl ? { after: { layer: rl.id } } : { after: { path: pathOf(ref), sig: sigOf(ref) } };
-    } else L.anchor = addPos === 'start' ? { start: true } : { end: true };
-    if (image) setTweak(css, '', S, 'width', '12rem');
+    } else L.anchor = where === 'start' ? { start: true } : { end: true };
+    if (image && !o.photo) setTweak(css, '', S, 'width', '12rem');
   }
   withRekey(() => { state.layers.push(L); renderLive(); });
   const n = doc.querySelector(`[data-ed-layer="${id}"]`); if (!n) return null;
-  select(n, true); commit();
+  if (!o.keepSel) select(n, true);
+  commit();
   if (!image) { freshLayer = id; startTextEdit(n); }
   return n;
 }
@@ -2280,10 +2333,11 @@ async function addImageLayer(where, file) {
 function withRekey(change, opts = {}) {
   const extra = new Set(opts.extra || []);
   const pos = (sl) => { let m; try { m = doc.querySelectorAll(sl); } catch { return null; } return m.length === 1 && (/:nth-child\(/.test(sl) || extra.has(m[0])) ? m[0] : null; };
-  const css = [], text = [], imgs = [];
+  const css = [], text = [], imgs = [], attrs = [];
   for (const sc of Object.keys(state.css)) for (const k of Object.keys(state.css[sc])) { const e = pos(k); if (e) css.push([sc, k, e]); }
   for (const t of state.text) { const e = pos(t.sel); if (e) text.push([t, e]); }
   for (const x of state.images) { const e = pos(x.sel); if (e) imgs.push([x, e]); }
+  for (const x of state.attrs) { const e = pos(x.sel); if (e) attrs.push([x, e]); }
   if (!opts.keepPush) push = null;
   change();
   const moves = css.map(([sc, k, e]) => [sc, k, selectorFor(e), state.css[sc] && state.css[sc][k]]).filter(([sc, k, nk, props]) => props && nk !== k);
@@ -2296,6 +2350,7 @@ function withRekey(change, opts = {}) {
   for (const sc of Object.keys(state.css)) if (!Object.keys(state.css[sc]).length) delete state.css[sc];
   for (const [t, e] of text) t.sel = selectorFor(e);
   for (const [x, e] of imgs) x.sel = selectorFor(e);
+  for (const [x, e] of attrs) x.sel = selectorFor(e);
   renderLive();
 }
 // Forget a layer (a new one) or schedule its removal (one an earlier push put in the page). The caller commits.
@@ -2324,7 +2379,7 @@ function scriptRefs(el) {   // ids inside el that the page's own script looks fo
 }
 function markDeleted(el) {
   const inside = (n) => !!n && el.contains(n);
-  const entry = { path: pathOf(el), sig: sigOf(el), label: label(el), sel: selectorFor(el), gone: { css: [], text: [], images: [], layers: [], removed: [] } };
+  const entry = { path: pathOf(el), sig: sigOf(el), label: label(el), sel: selectorFor(el), gone: { css: [], text: [], images: [], attrs: [], layers: [], removed: [] } };
   try { const idx = indexHtml(source0), body = findBody(idx), node = body && srcAt(body, entry.path); if (node && sameSig(srcSig(node), entry.sig)) entry.fp = fpOf(source0, node); } catch {}
   for (const sc of Object.keys(state.css)) {
     for (const k of Object.keys(state.css[sc])) {
@@ -2336,6 +2391,7 @@ function markDeleted(el) {
   entry.gone.anchors = (state.anchors || []).filter((a) => inside(liveAt(a.path))); state.anchors = (state.anchors || []).filter((a) => !entry.gone.anchors.includes(a));
   entry.gone.text = state.text.filter((t) => inside(safeQuery(t.sel))); state.text = state.text.filter((t) => !entry.gone.text.includes(t));
   entry.gone.images = state.images.filter((x) => inside(safeQuery(x.sel))); state.images = state.images.filter((x) => !entry.gone.images.includes(x));
+  entry.gone.attrs = state.attrs.filter((x) => inside(safeQuery(x.sel))); state.attrs = state.attrs.filter((x) => !entry.gone.attrs.includes(x));
   entry.gone.layers = state.layers.filter((l) => l.where !== 'deco' && inside(liveAt(l.parent)));
   for (const l of entry.gone.layers) { state.layers = state.layers.filter((x) => x !== l); entry.gone.css.push(...cssOfCls(l.cls)); dropCss(state.css, l.cls); }
   entry.gone.removed = state.removed.filter((r) => inside(doc.querySelector('.' + r.cls))); state.removed = state.removed.filter((r) => !entry.gone.removed.includes(r));
@@ -2349,7 +2405,7 @@ function restoreDeleted(d) {
   state.deleted = state.deleted.filter((x) => x !== d);
   const g = d.gone || {};
   for (const [sc, k, props] of g.css || []) for (const [pr, v] of Object.entries(props)) setTweak(state.css, sc, k, pr, v);
-  (state.anchors ||= []).push(...(g.anchors || [])); state.text.push(...(g.text || [])); state.images.push(...(g.images || [])); state.layers.push(...(g.layers || [])); state.removed.push(...(g.removed || [])); state.deleted.push(...(g.deleted || []));
+  (state.anchors ||= []).push(...(g.anchors || [])); state.text.push(...(g.text || [])); state.images.push(...(g.images || [])); state.attrs.push(...(g.attrs || [])); state.layers.push(...(g.layers || [])); state.removed.push(...(g.removed || [])); state.deleted.push(...(g.deleted || []));
 }
 function deleteSelection(list = targets()) {
   list = list.filter((e) => e && e.isConnected); if (!list.length) return;
@@ -2387,6 +2443,7 @@ function cleanClone(el, suffix) {
     if (n.style && n.style.getPropertyValue('--riso-dy')) n.style.removeProperty('--riso-dy');         // likewise the heading-ghost alignment
     if (n.hasAttribute('style') && !n.getAttribute('style').trim()) n.removeAttribute('style');
   }
+  try { if (win.ct907EmbedClean) win.ct907EmbedClean(c); } catch {}   // an embed's live content (the Instagram iframe, GitHub numbers) is the page's script's, not markup to save
   if (suffix) {
     const ids = new Map();
     for (const n of all) if (n.id) { const nid = n.id + '-' + suffix; ids.set(n.id, nid); n.id = nid; }
@@ -2515,6 +2572,267 @@ function layerSection(el) {
   }
   kids.push(h('div', { class: 'btnrow' }, h('button', { type: 'button', text: 'Delete layer', title: 'Delete (Del)', style: 'color:#ff8b8b', onclick: () => deleteLayer(el) })));
   return sec('Layer', true, ...kids);
+}
+
+/* ---------- Embeds: the Personal Projects module (link, caption, look, photo; adding new ones) ----------
+   An embed is <figure class="embed" data-embed="github|instagram|…">: a viewport (.embed-view) holding one link card (.embed-card, whose href is the one
+   address it needs) and a caption (<figcaption class="embed-cap">), and optionally a photo (<img class="embed-photo"> first in the viewport, with
+   data-photo="banner|full" on the figure). The page's own script (ct907Embeds) gives the card its live content (GitHub numbers, the Instagram post);
+   this section changes what is written down: the link (an attribute edit, with the card's name and description following it), the caption (a text
+   edit), the look (custom properties, per screen width like every tweak), the photo (an image layer placed inside the viewport, or the picture
+   swapped when one is already there) and new embeds (a copy-kind layer built from the kind's markup). Instagram draws its own post in an iframe, so
+   it can't be restyled from here; its picture ratio can be measured from what it reports about itself (MEASURE) to size the viewport exactly. */
+const EI = {
+  github: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>',
+  instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>',
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+  star: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg>',
+  fork: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="4" cy="3.4" r="1.6"/><circle cx="12" cy="3.4" r="1.6"/><circle cx="8" cy="12.6" r="1.6"/><path d="M4 5v1.4c0 1 .7 1.7 1.7 1.7h4.6c1 0 1.7-.7 1.7-1.7V5M8 8.1V11"/></svg>',
+};
+const KIND_WORDS = { github: 'GitHub project', instagram: 'Instagram', link: 'Link' };
+const embedOf = (el) => (el && el.closest ? el.closest('.embed') : null);
+const embedKind = (fig) => { const k = fig.getAttribute('data-embed'); return k === 'github' || k === 'instagram' ? k : 'link'; };
+// A pasted address, checked and tidied for the kind of embed: { url, … } or { err }.
+function parseEmbedUrl(kind, raw) {
+  raw = String(raw || '').trim(); if (!raw) return { err: 'Paste the address first.' };
+  let u; try { u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : 'https://' + raw); } catch { return { err: 'That doesn’t look like a web address.' }; }
+  if (!/^https?:$/.test(u.protocol)) return { err: 'Use a web address that starts with https://' };
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  if (kind === 'github') {
+    const m = host === 'github.com' && /^\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/.*)?$/.exec(u.pathname);
+    return m ? { url: `https://github.com/${m[1]}/${m[2]}`, owner: m[1], repo: m[2] } : { err: 'A GitHub project address looks like github.com/owner/repo.' };
+  }
+  if (kind === 'instagram') {
+    if (!/(^|\.)instagram\.com$/.test(host)) return { err: 'An Instagram address looks like instagram.com/p/… (a post) or instagram.com/reel/… (a reel).' };
+    const m = /^\/(?:[^/]+\/)?(p|reels?|tv)\/([\w-]+)/i.exec(u.pathname);
+    if (m) return { url: `https://www.instagram.com/${/^reel/i.test(m[1]) ? 'reel' : m[1].toLowerCase()}/${m[2]}/`, post: true };
+    const pr = /^\/([\w.]+)\/?$/.exec(u.pathname);
+    return pr ? { url: `https://www.instagram.com/${pr[1]}/`, post: false, handle: pr[1] } : { err: 'That Instagram address isn’t a post, a reel or a profile.' };
+  }
+  return { url: u.href, host };
+}
+// A repository's own name, owner and description (the editor may call GitHub's API: that is what its page policy allows). { missing } / { error } when it can't.
+async function ghRepoInfo(owner, repo) {
+  const get = (auth) => fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, { headers: Object.assign({ Accept: 'application/vnd.github+json' }, auth ? { Authorization: 'Bearer ' + token } : {}) });
+  let res = await get(!!token); if (token && res.status === 401) res = await get(false);
+  if (res.status === 404) return { missing: true };
+  if (!res.ok) return { error: 'HTTP ' + res.status };
+  const d = await res.json();
+  return { name: d.name, owner: d.owner && d.owner.login, description: d.description || '' };
+}
+// The markup of a new embed, as the page has it for each kind. o: { kind, cls, url, src, nameHtml, desc, caption, style }
+function embedHtml(o) {
+  const meta = o.kind === 'github' ? ['<span data-gh="lang" hidden><i class="dot"></i><span class="n"></span></span>', `<span data-gh="stars" hidden>${EI.star}<span class="n"></span></span>`, `<span data-gh="forks" hidden>${EI.fork}<span class="n"></span></span>`, '<span data-gh="updated" hidden>Updated <span class="n"></span></span>'] : [];
+  return [
+    `<figure class="embed ${o.cls}" data-embed="${o.kind}" style="${o.style}">`,
+    '  <div class="embed-view">',
+    `    <a class="embed-card" href="${escAttr(o.url)}">`,
+    `      <span class="embed-src">${EI[o.kind]}${esc(o.src)}</span>`,
+    `      <span class="embed-name">${o.nameHtml}</span>`,
+    `      <span class="embed-desc"${o.kind === 'github' ? ' data-gh="desc"' : ''}>${esc(o.desc)}</span>`,
+    ...(meta.length ? ['      <span class="embed-meta">', ...meta.map((m) => '        ' + m), '      </span>'] : ['      <span class="embed-meta"></span>']),
+    '    </a>', '  </div>',
+    `  <figcaption class="embed-cap">${esc(o.caption)}</figcaption>`,
+    '</figure>'].join('\n');
+}
+/* Instagram tells the page how tall its post is (a MEASURE message from the iframe): with the viewport's width that gives the picture's ratio. */
+const igHeights = new WeakMap(), igWaiters = new Map(), IG_MARGIN = 12;
+function onFrameMessage(e) {
+  if (e.origin !== 'https://www.instagram.com' || typeof e.data !== 'string') return;
+  let d; try { d = JSON.parse(e.data); } catch { return; }
+  if (!d || d.type !== 'MEASURE' || !d.details || !(d.details.height > 0)) return;
+  const f = [...doc.querySelectorAll('iframe')].find((x) => x.contentWindow === e.source); if (!f) return;
+  igHeights.set(f, d.details.height);
+  const w = igWaiters.get(f); if (w) { igWaiters.delete(f); w(d.details.height); }
+}
+const igMeasured = (f, ms = 25000) => new Promise((res) => {
+  if (igHeights.has(f)) return res(igHeights.get(f));
+  const t = setTimeout(() => { igWaiters.delete(f); res(null); }, ms);
+  igWaiters.set(f, (v) => { clearTimeout(t); res(v); });
+});
+function fitInstagram(fig, quiet) {
+  const f = fig.querySelector('iframe[data-embed-live]'), view = fig.querySelector('.embed-view');
+  if (!f || !view) { if (!quiet) toast('There is no Instagram post loaded in this embed to measure (a profile link shows a card, not a post).', 4600, 'warn'); return false; }
+  const H = igHeights.get(f);
+  if (!H) { if (!quiet) toast('Instagram hasn’t reported this post’s size yet. Give it a few seconds to load and try again.', 4200, 'warn'); return false; }
+  const chrome = parseFloat(win.getComputedStyle(fig).getPropertyValue('--chrome')) || 220;
+  const ratio = Math.round(((H + IG_MARGIN + 2 - chrome) / view.offsetWidth) * 100) / 100;   // 2 = the viewport's border
+  if (!(ratio > 0.2 && ratio < 3)) { if (!quiet) toast('That size doesn’t look right; set the ratio by hand.', 3600, 'warn'); return false; }
+  if (Math.abs((parseFloat(win.getComputedStyle(fig).getPropertyValue('--ratio')) || 0) - ratio) < 0.005) { if (!quiet) toast(`Already fits the post (picture ratio ${ratio}).`, 2400); return true; }   // nothing to record
+  setProp('--ratio', String(ratio), '', fig); commit(); buildPanelSoon();
+  if (!quiet) toast(`Height fitted to the post (picture ratio ${ratio}).`, 2400);
+  return true;
+}
+
+/* ---- the photo ---- */
+function setPhotoMode(fig, mode) { setAttr(fig, 'data-photo', mode); renderLive(); commit(); buildPanelSoon(); }
+async function setEmbedPhoto(fig, file, mode) {
+  const view = fig.querySelector('.embed-view'), photo = view && view.querySelector('.embed-photo'), CR = cloneRootOf(fig);
+  if (!view) return;
+  if (photo && !CR && !layerOf(photo)) { await replaceImage(photo, file); if (mode) setPhotoMode(fig, mode); return; }   // a picture already in the page: swap its file
+  toast('Preparing the photo…', 0);
+  let prep; try { prep = await prepareImage(file, { optimise: imgOpts.optimise, maxSide: imgOpts.maxSide || 1600 }); } catch (err) { toast(err.message || String(err), 4500, 'err'); return; }
+  assets.set(prep.path, prep);
+  if (photo && CR) { photo.setAttribute('src', prep.url); photo.setAttribute('width', prep.w); photo.setAttribute('height', prep.h); refreshClone(CR); }
+  else if (photo) { const L = layerOf(photo); Object.assign(L, { path: prep.path, w: prep.w, h: prep.h }); }
+  else if (CR) {   // a new embed: the photo is part of its saved markup
+    const img = doc.createElement('img'); img.className = 'embed-photo'; img.setAttribute('src', prep.url); img.setAttribute('alt', ''); img.setAttribute('loading', 'lazy');
+    if (prep.w) { img.setAttribute('width', prep.w); img.setAttribute('height', prep.h); }
+    view.prepend(img); refreshClone(CR);
+  } else addLayer({ where: 'in', kind: 'image', prep, container: view, pos: 'start', classes: ['embed-photo'], photo: true, keepSel: true });
+  setAttr(fig, 'data-photo', mode || fig.getAttribute('data-photo') || 'banner');
+  renderLive(); commit(); buildPanelSoon();
+  toast(`Photo added (${fmtBytes(prep.bytes)}${prep.w ? `, ${prep.w}×${prep.h}` : ''}). Describe it under Alt text. It is uploaded when you push.`, 4200);
+}
+function removeEmbedPhoto(fig) {
+  const view = fig.querySelector('.embed-view'), photo = view && view.querySelector('.embed-photo'), CR = cloneRootOf(fig);
+  if (photo) {
+    if (CR) { photo.remove(); refreshClone(CR); }
+    else {
+      const ps = selectorFor(photo);   // what was recorded for the photo (a swapped file, its alt text) goes with it
+      state.images = state.images.filter((x) => x.sel !== ps); state.attrs = state.attrs.filter((x) => x.sel !== ps);
+      withRekey(() => { if (layerClass(photo)) dropLayer(photo); else markDeleted(photo); renderLive(); });
+    }
+  }
+  setAttr(fig, 'data-photo', null);
+  renderLive(); commit(); buildPanelSoon();
+}
+
+/* ---- adding an embed ---- */
+async function addEmbed(kind, rawUrl, caption, near) {
+  const fig0 = embedOf(near), row = (fig0 && fig0.parentElement) || doc.querySelector('.embeds');
+  if (!row) { toast('This page has no row of embeds to add to.', 3600, 'warn'); return null; }
+  if (fig0 && cloneRootOf(fig0) && cloneRootOf(fig0) !== fig0) { toast('Select an embed on the page itself to add one beside it.', 3600, 'warn'); return null; }
+  const p = parseEmbedUrl(kind, rawUrl); if (p.err) { toast(p.err, 4600, 'warn'); return null; }
+  let info = null;
+  if (kind === 'github') {
+    toast('Looking the repository up on GitHub…', 0);
+    try { info = await ghRepoInfo(p.owner, p.repo); } catch { info = { error: 'offline' }; }
+    if (info.missing) { toast(`GitHub has no public repository ${p.owner}/${p.repo}. Check the address.`, 5200, 'warn'); return null; }
+    if (info.error) toast('Couldn’t reach GitHub to read the description; the embed is added without one (the page fills it in for visitors).', 4600, 'warn');
+  }
+  const id = newLayerId(), cls = `ed-copy-${id}`, n = row.querySelectorAll(':scope > .embed').length, tilt = (n % 2 ? -1 : 1) * 1.2;
+  const own = (info && info.owner) || p.owner, repo = (info && info.name) || p.repo;
+  const o = { kind, cls, url: p.url, caption: (caption || '').trim() || (kind === 'github' ? repo : kind === 'instagram' ? (p.post ? 'New post' : '@' + p.handle) : p.host),
+    style: `--tilt:${tilt}deg` + (kind === 'instagram' ? '; --ratio:1.25' : '') };
+  if (kind === 'github') Object.assign(o, { src: 'GitHub', nameHtml: `<span class="own">${esc(own)} /</span> ${esc(repo)}`, desc: (info && info.description) || '' });
+  else if (kind === 'instagram') Object.assign(o, { src: 'Instagram', nameHtml: p.post ? 'Instagram post' : esc('@' + p.handle), desc: p.post ? 'View this post on Instagram.' : 'Follow along on Instagram.' });
+  else Object.assign(o, { src: p.host, nameHtml: esc(p.host), desc: '' });
+  const html = embedHtml(o);
+  const L = { id, cls, where: 'in', kind: 'clone', tag: 'figure', classes: ['embed', cls], html, assets: [], count: countHtml(html), label: `a new ${KIND_WORDS[kind]} embed`, alt: '', text: '', path: '', w: 0, h: 0, live: [], parent: pathOf(row), psig: sigOf(row) };
+  if (fig0) { const rl = layerOf(fig0); L.anchor = rl ? { after: { layer: rl.id } } : { after: { path: pathOf(fig0), sig: sigOf(fig0) } }; } else L.anchor = { end: true };
+  withRekey(() => { state.layers.push(L); renderLive(); });
+  const node = doc.querySelector(`[data-ed-layer="${id}"]`); if (!node) { toast('Couldn’t add it to the preview.', 3600, 'err'); return null; }
+  select(node, true); commit();
+  toast(`Added. ${kind === 'instagram' && p.post ? 'Fitting its height to the post once it loads…' : 'Adjust it with the controls below.'}`, 3600);
+  if (kind === 'instagram' && p.post) { const f = node.querySelector('iframe[data-embed-live]'); if (f) igMeasured(f).then((v) => { if (v && node.isConnected && state.layers.includes(L)) fitInstagram(node, true); }); }
+  return node;
+}
+function addEmbedForm(near) {
+  const kind = h('select', { 'aria-label': 'Kind of embed' }, h('option', { value: 'github', text: 'GitHub project' }), h('option', { value: 'instagram', text: 'Instagram post or reel' }), h('option', { value: 'link', text: 'Other link' }));
+  const hints = { github: 'github.com/owner/repo', instagram: 'instagram.com/p/… or /reel/…', link: 'https://…' };
+  const url = h('input', { type: 'text', spellcheck: 'false', placeholder: hints.github, 'aria-label': 'Address of the new embed' });
+  const cap = h('input', { type: 'text', placeholder: 'optional', 'aria-label': 'Caption of the new embed' });
+  kind.addEventListener('change', () => { url.placeholder = hints[kind.value]; });
+  const go = h('button', { type: 'button', class: 'primary', text: '＋ Add embed' });
+  const run = async () => { go.disabled = true; try { if (await addEmbed(kind.value, url.value, cap.value, near)) { url.value = ''; cap.value = ''; } } finally { go.disabled = false; } };
+  go.addEventListener('click', run); url.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
+  return [h('div', { class: 'sub', text: 'Add an embed' }),
+    h('label', { class: 'tf' }, h('span', { class: 'lab', text: 'Kind' }), kind),
+    h('label', { class: 'tf' }, h('span', { class: 'lab', text: 'Address' }), url),
+    h('label', { class: 'tf' }, h('span', { class: 'lab', text: 'Caption' }), cap),
+    h('div', { class: 'btnrow' }, go),
+    h('p', { class: 'muted', style: 'margin:6px 0 0', text: near ? 'It goes right after the selected embed. A new embed is saved with the page when you push; copy and style it like any other.' : 'It goes at the end of the row. Select an embed first to put it right after that one.' })];
+}
+function embedsOverview() {
+  const row = doc.querySelector('.embeds'); if (!row) return null;
+  const n = row.querySelectorAll(':scope > .embed').length;
+  return sec('Embeds', true, h('p', { class: 'muted', style: 'margin:0' }, `${n} embed${n === 1 ? '' : 's'} on this page. Click one to change its link, caption, look and photo.`), ...addEmbedForm(null));
+}
+
+/* ---- the panel section for a selected embed ---- */
+function embedSection() {
+  const fig = embedOf(sel); if (!fig || fig.closest('[data-ed-del],[data-ed-gone]')) return null;
+  const kind = embedKind(fig), card = fig.querySelector('.embed-card'), cap = fig.querySelector('.embed-cap'), view = fig.querySelector('.embed-view');
+  if (!card || !cap || !view) return null;
+  const cs = (e, pe) => win.getComputedStyle(e, pe), isNew = !!cloneRootOf(fig), kids = [];
+  kids.push(h('p', { class: 'muted', style: 'margin:0 0 4px', text: `${KIND_WORDS[kind]} embed.${isNew ? ' Added in this session: it goes into the page when you push.' : ''}` }));
+  // link address
+  const link = h('input', { type: 'text', spellcheck: 'false', 'aria-label': 'Link address', placeholder: kind === 'github' ? 'github.com/owner/repo' : kind === 'instagram' ? 'instagram.com/p/…' : 'https://…' });
+  const applyLink = async () => {
+    const p = parseEmbedUrl(kind, link.value); if (p.err) { toast(p.err, 4600, 'warn'); return; }
+    if (p.url === card.getAttribute('href')) { toast('That is the link already.', 1800); syncFields(); return; }
+    let info = null;
+    if (kind === 'github') {
+      toast('Looking the repository up on GitHub…', 0);
+      try { info = await ghRepoInfo(p.owner, p.repo); } catch { info = { error: 'offline' }; }
+      if (info.missing) { toast(`GitHub has no public repository ${p.owner}/${p.repo}. Check the address.`, 5200, 'warn'); return; }
+    }
+    setAttr(card, 'href', p.url);
+    if (kind === 'github') {   // the card's name and description are the old project's: they follow the link
+      const name = card.querySelector('.embed-name'), desc = card.querySelector('.embed-desc');
+      if (name) setTextHtml(name, `<span class="own">${esc((info && info.owner) || p.owner)} /</span> ${esc((info && info.name) || p.repo)}`);
+      if (desc) setTextHtml(desc, esc((info && info.description) || ''));
+    }
+    renderLive(); commit(); buildPanelSoon();
+    toast(kind === 'github' ? `Now linked to ${p.owner}/${p.repo}; the name and description follow it${info && info.description ? '' : ' (GitHub has no description for it: the page fills it in for visitors)'}.` : kind === 'instagram' && p.post ? 'Link changed. Fitting the height to the new post once it loads…' : 'Link changed.', 4200);
+    if (kind === 'instagram' && p.post) { const f = fig.querySelector('iframe[data-embed-live]'); if (f) igMeasured(f).then((v) => { if (v && fig.isConnected) fitInstagram(fig, true); }); }
+  };
+  link.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyLink(); } });
+  fields.push({ sync() { if (document.activeElement !== link) link.value = card.getAttribute('href') || ''; } });
+  kids.push(h('label', { class: 'tf' }, h('span', { class: 'lab', text: 'Link address' }), link),
+    h('div', { class: 'btnrow' }, h('button', { type: 'button', text: 'Apply link', onclick: applyLink })),
+    h('p', { class: 'muted', style: 'margin:4px 0 0', text: kind === 'github' ? 'A github.com/owner/repo address. The card’s name and description change to that project’s; the numbers on it are live.' : kind === 'instagram' ? 'An instagram.com/p/… or /reel/… address shows that post; a profile address shows a plain card.' : 'Any web address.' }));
+  // caption
+  const capIn = h('input', { type: 'text', 'aria-label': 'Caption' });
+  fields.push({ sync() { if (document.activeElement !== capIn) capIn.value = cap.textContent.trim(); } });
+  capIn.addEventListener('change', () => { const v = capIn.value.trim(); if (!v) { syncFields(); return; } setTextHtml(cap, esc(v)); renderLive(); commit(); });
+  kids.push(h('label', { class: 'tf' }, h('span', { class: 'lab', text: 'Caption' }), capIn));
+  // look
+  const rp = () => rootPx();
+  const pf = (label, aria, prop, unit, step, read) => numField({ label, aria, prop, unit, step, target: () => fig, read, write: (v) => setProp(prop, r4(v) + unit, scopeKey(), fig) });
+  kids.push(h('div', { class: 'sub', text: 'Look' }),
+    g2(pf('Tilt', 'Tilt in degrees', '--tilt', 'deg', 0.5, () => parseFloat(cs(fig).getPropertyValue('--tilt')) || 0),
+       pf('Space above', 'Space above this embed in rem (staggers a row)', '--drop', 'rem', 0.25, () => parseFloat(cs(fig).getPropertyValue('--drop')) || 0),
+       pf('Width', 'Viewport width in rem', '--w', 'rem', 0.5, () => view.offsetWidth / rp()),
+       pf('Height', 'Viewport height in rem', '--h', 'rem', 0.5, () => view.offsetHeight / rp()),
+       pf('Corner radius', 'Viewport corner radius in rem', '--r', 'rem', 0.05, () => (parseFloat(cs(view).borderTopLeftRadius) || 0) / rp()),
+       pf('Caption tilt', 'Caption tilt in degrees', '--cap-tilt', 'deg', 0.5, () => parseFloat(cs(fig).getPropertyValue('--cap-tilt')) || 2)));
+  const capColor = (label, prop, get) => colorField(label, prop, { aria: label, get: () => parseColor(get()), set: (hex, a) => setProp(prop, colorSpec(hex, a), scopeKey(), fig), on: () => isTweaked([prop], fig), reset: () => resetProps([prop], fig) });
+  kids.push(capColor('Caption plate colour', '--cap-bg', () => cs(cap).backgroundColor), capColor('Caption text colour', '--cap-ink', () => cs(cap).color), capColor('Caption pin colour', '--cap-pin', () => cs(cap, '::before').backgroundColor));
+  // Instagram: the viewport's height follows the picture
+  if (kind === 'instagram') {
+    kids.push(h('div', { class: 'sub', text: 'Instagram post' }),
+      numField({ label: 'Picture ratio', aria: 'Instagram picture height as a multiple of its width (1.25 is a 4:5 portrait, 1 a square, about 0.68 a landscape photo)', prop: '--ratio', unit: '× wide', step: 0.05, target: () => fig,
+        read: () => parseFloat(cs(fig).getPropertyValue('--ratio')) || 1.25, write: (v) => setProp('--ratio', String(r3(v)), '', fig),
+        on: () => state.css['']?.[selectorFor(fig)]?.['--ratio'] != null, reset: () => { delTweak(state.css, '', selectorFor(fig), '--ratio'); renderLive(); } }),
+      h('div', { class: 'btnrow' }, h('button', { type: 'button', text: 'Fit height to the post', title: 'Measure the post Instagram has loaded and set the picture ratio from it', onclick: () => fitInstagram(fig) })),
+      h('p', { class: 'muted', style: 'margin:4px 0 0', text: 'Instagram draws the post itself (header, picture, footer), so it can be sized, tilted and captioned here but not restyled. The viewport is the picture’s height plus Instagram’s own header and footer.' }));
+  } else {
+    // the photo
+    const photo = view.querySelector('.embed-photo'), mode = photo ? (fig.getAttribute('data-photo') === 'full' ? 'full' : 'banner') : 'none';
+    const file = h('input', { type: 'file', accept: 'image/*,.avif', hidden: true, 'aria-label': 'Choose a photo for this embed' });
+    let want = null;
+    file.addEventListener('change', () => { const f = file.files[0]; file.value = ''; if (f) setEmbedPhoto(fig, f, want || (mode === 'none' ? 'banner' : mode)); });
+    const seg = (m, text, title) => h('button', { type: 'button', text, title, 'aria-pressed': String(mode === m), onclick: () => { if (m === 'none') removeEmbedPhoto(fig); else if (photo) setPhotoMode(fig, m); else { want = m; file.click(); } } });
+    kids.push(h('div', { class: 'sub', text: 'Photo' }),
+      h('div', { class: 'btnrow' }, h('span', { class: 'muted', style: 'align-self:center', text: 'Layout' }), h('div', { class: 'seg' }, seg('none', 'None', 'No photo'), seg('banner', 'Banner', 'The photo across the top of the card, the text below it'), seg('full', 'Full-bleed', 'The photo fills the whole card, the text sits on a fade at the bottom'))),
+      file);
+    if (!photo) kids.push(h('p', { class: 'muted', style: 'margin:6px 0 0', text: 'Choose Banner or Full-bleed, then pick a photo from your computer. It is resized and saved as WebP in ' + IMG_DIR + '/ when you push.' }));
+    else {
+      kids.push(h('div', { class: 'btnrow' }, h('button', { type: 'button', text: 'Choose another photo…', onclick: () => { want = null; file.click(); } }), h('button', { type: 'button', text: 'Select the photo', title: 'Select the picture itself (more image controls)', onclick: () => select(photo, true) })));
+      const alt = h('input', { type: 'text', spellcheck: 'true', 'aria-label': 'Alt text', placeholder: 'Describe the photo for screen readers' });
+      fields.push({ sync() { if (document.activeElement !== alt) alt.value = photo.getAttribute('alt') || ''; } });
+      alt.addEventListener('change', () => { setAttr(photo, 'alt', alt.value.trim()); renderLive(); commit(); });
+      kids.push(h('label', { class: 'tf' }, h('span', { class: 'lab', text: 'Alt text' }), alt));
+      if (mode === 'banner') kids.push(g2(pf('Banner height', 'Banner height in rem', '--photo-h', 'rem', 0.5, () => parseFloat(cs(fig).getPropertyValue('--photo-h')) || 7.5)));
+      const pos = () => cs(photo).objectPosition.split(/\s+/).map((v) => (v.endsWith('%') ? parseFloat(v) : 50));
+      const fp = (label, aria, i) => numField({ label, aria, unit: '%', step: 5, props: ['object-position'], target: () => photo, read: () => pos()[i], write: (v) => { const p = pos(); p[i] = r3(v); setProp('object-position', `${p[0]}% ${p[1]}%`, scopeKey(), photo); } });
+      kids.push(g2(fp('Focal point, horizontal', 'Photo focal point, horizontal in percent', 0), fp('Focal point, vertical', 'Photo focal point, vertical in percent', 1)));
+    }
+  }
+  kids.push(...addEmbedForm(fig));
+  return sec('Embed', true, ...kids);
 }
 
 /* ---- Image: replace, optimise, fit ---- */
@@ -2674,9 +2992,9 @@ function summary() {
       if (m) { rows.splice(rows.indexOf(m), 1); rows.splice(rows.indexOf(d), 1); }
     }
   }
-  const count = rows.length + state.text.length + state.images.length + state.layers.length + state.removed.length + state.deleted.length;
+  const count = rows.length + state.text.length + state.images.length + state.attrs.length + state.layers.length + state.removed.length + state.deleted.length;
   const used = (state.anchors || []).filter((a) => Object.values(state.css).some((rules) => `[${ANCHOR}="${a.id}"]` in rules));
-  return { rows, text: state.text, images: state.images, layers: state.layers, removed: state.removed, deleted: state.deleted, anchors: used, count: count || (used.length ? 1 : 0) };
+  return { rows, text: state.text, images: state.images, attrs: state.attrs, layers: state.layers, removed: state.removed, deleted: state.deleted, anchors: used, count: count || (used.length ? 1 : 0) };
 }
 let changesHost = null;
 function changesSection() {
@@ -2696,6 +3014,8 @@ function renderChanges() {
     h('button', { title: 'Undo this change', 'aria-label': 'Undo this change', text: '×', onclick: () => { state.removed = state.removed.filter((x) => x !== r); renderLive(); commit(); buildPanelSoon(); } })));
   for (const d of s.deleted) ul.append(h('li', {}, h('div', {}, h('span', { class: 'scope', text: 'Delete' }), h('code', { text: 'delete ' + d.label, title: d.sel })),
     h('button', { title: 'Bring it back (with the tweaks and edits it had)', 'aria-label': 'Undo this deletion', text: '×', onclick: () => { restoreDeleted(d); renderLive(); commit(); buildPanelSoon(); } })));
+  for (const a of s.attrs) ul.append(h('li', {}, h('div', {}, h('span', { class: 'scope', text: ATTR_WORDS[a.name] || 'Attribute' }), h('code', { text: `${a.label}: ${describeAttr(a)}`, title: a.sel })),
+    h('button', { title: 'Undo this change', 'aria-label': 'Undo this change', text: '×', onclick: () => { state.attrs = state.attrs.filter((x) => x !== a); renderLive(); commit(); buildPanelSoon(); } })));
   for (const im of s.images) ul.append(h('li', {}, h('div', {}, h('span', { class: 'scope', text: 'Image' }), h('code', { text: `${im.sel}: → ${im.path}` })),
     h('button', { title: 'Undo this change', 'aria-label': 'Undo this change', text: '×', onclick: () => { state.images = state.images.filter((x) => x !== im); renderLive(); commit(); buildPanelSoon(); } })));
   changesHost.replaceChildren(ul);
@@ -2806,7 +3126,7 @@ function placeInFlow(src, L, pagePath, ign = null) {
   } else if (a.start) { at = parent.openEnd; indent = kids.length ? lineIndent(src, kids[0].start) : lineIndent(src, parent.start) + '  '; nb = { prev: null, next: kids.length ? srcSig(kids[0]) : null }; }
   else if (kids.length) { const last = kids[kids.length - 1]; at = last.end; indent = lineIndent(src, last.start); nb = { prev: srcSig(last), next: null }; }
   else { at = parent.openEnd; indent = lineIndent(src, parent.start) + '  '; nb = { prev: null, next: null }; }
-  const html = layerHtml(L, pagePath);
+  const html = layerHtml(L, pagePath).replace(/\n/g, '\n' + indent);
   const out = !kids.length && /^\s*$/.test(src.slice(parent.openEnd, parent.closeStart))
     ? src.slice(0, parent.openEnd) + '\n' + indent + html + '\n' + lineIndent(src, parent.start) + src.slice(parent.closeStart)
     : src.slice(0, at) + '\n' + indent + html + src.slice(at);
@@ -2926,6 +3246,39 @@ function applyImageEdits(src, edits, pagePath) {
   }
   return { src: out, applied, failed };
 }
+/* An attribute edit (a link's address, an embed's photo layout) is written into the element's own start tag. The element is found by its position
+   among the page's elements (the path measured on the preview, so layers and copies being added in the same push don't count) and checked against
+   its tag / id / classes and the value the attribute had when the editor opened; the result is re-read and must show exactly that value on that
+   element, with every other element untouched. Anything that doesn't line up is not applied and is listed in the pull request. */
+const decodeAttr = (v) => (v == null ? null : v.replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
+function setAttrInTag(src, node, name, value) {   // the source with one attribute of one start tag set (value null: taken off)
+  const tag = src.slice(node.start, node.openEnd), nm = /^<[^\s/>]+/.exec(tag)[0];
+  const re = /(\s+)([^\s"'<>\/=]+)(\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?/g; re.lastIndex = nm.length;
+  let m, hit = null;
+  while ((m = re.exec(tag))) if (m[2].toLowerCase() === name.toLowerCase()) { hit = m; break; }
+  let next;
+  if (hit) next = tag.slice(0, hit.index) + (value == null ? '' : `${hit[1]}${name}="${escAttr(value)}"`) + tag.slice(hit.index + hit[0].length);
+  else if (value != null) { const end = /\s*\/?>$/.exec(tag).index; next = tag.slice(0, end) + ` ${name}="${escAttr(value)}"` + tag.slice(end); }   // a new attribute goes last, before the closing >
+  else next = tag;
+  return src.slice(0, node.start) + next + src.slice(node.openEnd);
+}
+function applyAttrEdits(src, edits) {
+  let out = src; const applied = [], failed = [];
+  for (const e of edits) {
+    try {
+      const idx = indexHtml(out); assertSameStructure(out, idx);
+      const body = findBody(idx), node = body && srcAt(body, e.path);
+      if (!node || !sameSig(srcSig(node), e.sig)) throw new Error('the element is not where it was when you opened the editor (the page changed)');
+      if ((decodeAttr(attrOf(node, e.name)) ?? null) !== (e.was ?? null)) throw new Error(`its ${e.name} is not what it was when you opened the editor (the page changed)`);
+      const next = setAttrInTag(out, node, e.name, e.now);
+      const idx2 = indexHtml(next); assertSameStructure(next, idx2);
+      const n2 = srcAt(findBody(idx2), e.path);
+      if (!n2 || !sameSig(srcSig(n2), e.sig) || (decodeAttr(attrOf(n2, e.name)) ?? null) !== (e.now ?? null) || countEls(idx2) !== countEls(idx)) throw new Error('the result would not read back as expected, so it was not applied');
+      out = next; applied.push(e);
+    } catch (err) { failed.push({ ...e, why: err.message || String(err) }); }
+  }
+  return { src: out, applied, failed };
+}
 /* The Google Fonts <link> for fonts picked in the editor: one managed block in <head>. Fonts the page already loads are not added;
    fonts no CSS mentions any more are taken out again; the block disappears when it would be empty. */
 function applyFonts(src, merged) {
@@ -2955,8 +3308,8 @@ function buildNewSource(remoteSrc) {
   const used = (id) => Object.values(merged).some((rules) => `[${ANCHOR}="${id}"]` in rules);
   const an = applyAnchors(remoteSrc, (state.anchors || []).filter((a) => used(a.id)));   // an element whose tweaks were all undone needs no attribute
   for (const f of an.failed) { const key = `[${ANCHOR}="${f.id}"]`; if (f.sel0) moveKey(merged, key, f.sel0); else dropKey(merged, key); }   // never leave rules that point at an anchor that could not be written: use the selector it had before
-  const t = applyTextEdits(an.src, state.text), im = applyImageEdits(t.src, state.images, settings.path);
-  let out = im.src; const layersPlaced = [], layersFailed = [], removedDone = [], removedFailed = [], deletedDone = [], deletedFailed = [];
+  const t = applyTextEdits(an.src, state.text), im = applyImageEdits(t.src, state.images, settings.path), at = applyAttrEdits(im.src, state.attrs);
+  let out = at.src; const layersPlaced = [], layersFailed = [], removedDone = [], removedFailed = [], deletedDone = [], deletedFailed = [];
   // New layers go in first and deletions last: every path is measured on the preview, where the doomed elements are still present.
   const placed = new Set();
   for (const L of state.layers) {
@@ -2978,7 +3331,7 @@ function buildNewSource(remoteSrc) {
   let fonts = { added: [], removed: [], failed: '' };
   try { const fr = applyFonts(out, merged); out = fr.src; fonts = { added: fr.added, removed: fr.removed, failed: '' }; } catch (err) { fonts.failed = err.message || String(err); }
   out = replaceBlock(out, blockText(merged));
-  return { src: out, merged, fonts, anchorsDone: an.done, anchorsFailed: an.failed, applied: t.applied, failed: t.failed, imgApplied: im.applied, imgFailed: im.failed, layersPlaced, layersFailed, removedDone, removedFailed, deletedDone, deletedFailed };
+  return { src: out, merged, fonts, anchorsDone: an.done, anchorsFailed: an.failed, applied: t.applied, failed: t.failed, imgApplied: im.applied, imgFailed: im.failed, attrApplied: at.applied, attrFailed: at.failed, layersPlaced, layersFailed, removedDone, removedFailed, deletedDone, deletedFailed };
 }
 function prBody(s, built) {
   const lines = ['Visual tweaks made with the page editor (`/editor/`).', ''];
@@ -2987,6 +3340,8 @@ function prBody(s, built) {
   if (built.applied.length) { lines.push('**Text**'); for (const t of built.applied) lines.push(`- \`${t.sel}\`: “${stripTags(t.after)}”`); lines.push(''); }
   if (built.failed.length) { lines.push('**Text edits that could not be placed automatically** (edit by hand):'); for (const t of built.failed) lines.push(`- \`${t.sel}\`: “${stripTags(t.before)}” → “${stripTags(t.after)}”`); lines.push(''); }
   if (built.imgApplied.length) { lines.push('**Images** (uploaded in this pull request)'); for (const e of built.imgApplied) lines.push(`- \`${e.sel}\`: \`${shortSrc(e.was)}\` → \`${e.path}\` (${fmtBytes(e.bytes)}${e.w ? `, ${e.w}×${e.h}` : ''})`); lines.push(''); }
+  if (built.attrApplied.length) { lines.push('**Links and attributes**'); for (const a of built.attrApplied) lines.push(`- \`${a.sel}\` (${a.label}): ${describeAttr(a)}`); lines.push(''); }
+  if (built.attrFailed.length) { lines.push('**Link or attribute changes that could not be made automatically** (do by hand):'); for (const a of built.attrFailed) lines.push(`- \`${a.sel}\` (${a.label}): ${describeAttr(a)}: ${a.why}`); lines.push(''); }
   if (built.layersPlaced.length || built.removedDone.length) {
     lines.push('**Layers**');
     for (const l of built.layersPlaced) lines.push(`- Added ${l.where === 'deco' ? 'decorative ' : ''}${describeLayer(l)} as \`.${l.cls}\`${l.where === 'deco' ? ' (`aria-hidden`, not clickable)' : ''}`);
@@ -3030,7 +3385,7 @@ async function pushChanges(title, statusEl, built0) {
     const remote = b64decode(file.content);
     const built = buildNewSource(remote);
     if (built.src === remote) {
-      const what = [built.failed.length && (built.failed.length === 1 ? 'your text edit' : 'your text edits'), built.imgFailed.length && (built.imgFailed.length === 1 ? 'your picture' : 'your pictures'), (built.layersFailed.length + built.removedFailed.length) && 'your layers', built.deletedFailed.length && (built.deletedFailed.length === 1 ? 'your deletion' : 'your deletions')].filter(Boolean).join(' or ');
+      const what = [built.failed.length && (built.failed.length === 1 ? 'your text edit' : 'your text edits'), built.attrFailed.length && (built.attrFailed.length === 1 ? 'your link change' : 'your link changes'), built.imgFailed.length && (built.imgFailed.length === 1 ? 'your picture' : 'your pictures'), (built.layersFailed.length + built.removedFailed.length) && 'your layers', built.deletedFailed.length && (built.deletedFailed.length === 1 ? 'your deletion' : 'your deletions')].filter(Boolean).join(' or ');
       const find = built.failed.length ? 'the original text' + (built.imgFailed.length ? ' or picture address' : '') : built.imgFailed.length ? 'the picture’s old address' : 'where they go';
       set(what
         ? `Couldn't place ${what}: ${find} isn't found exactly once in ${settings.path} on ${settings.base} (the page may have changed since you opened the editor). Nothing was pushed. Reload the editor and try again.`
@@ -3092,6 +3447,8 @@ function openReview() {
     (() => { const d = diffCss(baseline, state.css); return d.set.length || d.del.length ? [h('div', { class: 'sub', text: 'Style changes (written into one managed block)' }), h('pre', { text: blockText(built.merged) })] : null; })(),
     s.text.length ? [h('div', { class: 'sub', text: 'Text changes' }), h('ul', {}, state.text.map((t) => h('li', {}, `${t.sel}: “${stripTags(t.before)}” → “${stripTags(t.after)}”`)))] : null,
     built.failed.length ? h('p', { class: 'warn', text: `${built.failed.length} text edit(s) can't be placed automatically (the original text isn't found exactly once in the file). They'll be listed in the PR description for you to apply by hand.` }) : null,
+    s.attrs.length ? [h('div', { class: 'sub', text: 'Links and attributes' }), h('ul', {}, built.attrApplied.map((a) => h('li', {}, `${a.label}: ${describeAttr(a)}`)))] : null,
+    built.attrFailed.length ? h('p', { class: 'warn', text: `${built.attrFailed.length} link or attribute change(s) can't be made automatically (${built.attrFailed[0].why}). They won't be applied; they're listed in the PR description.` }) : null,
     s.images.length ? [h('div', { class: 'sub', text: `Images (${built.imgApplied.length} will be uploaded to ${IMG_DIR}/)` }),
       h('ul', { class: 'thumbs' }, built.imgApplied.map((e) => h('li', {}, assets.get(e.path) ? h('img', { src: assets.get(e.path).url, alt: '' }) : h('span'),
         h('div', {}, h('div', {}, h('code', { text: e.path })), h('div', { class: 'muted', text: `${shortSrc(e.was)} → ${fmtBytes(e.bytes)}${e.w ? `, ${e.w}×${e.h}` : ''}` })))))] : null,
@@ -3133,7 +3490,7 @@ window.addEventListener('resize', () => { layoutFrame(); updateOverlay(); });
 layoutFrame(); renderPageSelect(); loadPage().then(discoverPages);
 
 // handy for debugging and for the automated tests
-window.__editor = { get anchorsEnabled() { return anchorsEnabled; }, set anchorsEnabled(v) { anchorsEnabled = !!v; }, appScopes, scopeFor, findTweak, putTweak, peelTweak, tweakKind, useAtAllSizes, get applyTo() { return applyTo; }, set applyTo(v) { applyTo = v; updatePill(); }, scanHealth, anchorFragile, layoutSnapshot, layoutDiff, ensureAnchors, applyAnchors, renderLive, commit, switchPage, discoverPages, fetchPage, normPage, redirectOf, get pageList() { return pageList; }, get state() { return state; }, get baseline() { return baseline; }, selectorFor, select: (e, reveal) => select(e, reveal), setWidth, scopeKey, undo, redo, summary, blockText, cssText, parseBlock, parseRules, replaceBlock, stripBlock, diffCss, applyOps, applyTextEdits, applyImageEdits, applyFonts, applyCustom, safeCssValue, qInfo, gfQ, GFONTS, loadCustomFont, ensureFont, get pageFonts() { return pageFonts; }, indexHtml, placeInFlow, placeDecor, removeLayerFromSource, addLayer, addImageLayer, deleteLayer, layerOf, layerClass, pathOf, liveAt, containerFor, buildNewSource, ensurePush, pushTo, pageLen, replaceImage, prepareImage, assets, inkAlpha, inkFor, tokScope, get guarded() { return guarded; }, get doc() { return doc; }, get sel() { return sel; }, get selMore() { return selMore; }, targets, selectMany, clearSel, toggleSel, deleteSelection, duplicateSelection, restoreDeleted, get history() { return history; }, setToken: (t) => { token = t; }, settings: () => settings };
+window.__editor = { get anchorsEnabled() { return anchorsEnabled; }, set anchorsEnabled(v) { anchorsEnabled = !!v; }, appScopes, scopeFor, findTweak, putTweak, peelTweak, tweakKind, useAtAllSizes, get applyTo() { return applyTo; }, set applyTo(v) { applyTo = v; updatePill(); }, scanHealth, anchorFragile, layoutSnapshot, layoutDiff, ensureAnchors, applyAnchors, renderLive, commit, switchPage, discoverPages, fetchPage, normPage, redirectOf, get pageList() { return pageList; }, get state() { return state; }, get baseline() { return baseline; }, selectorFor, select: (e, reveal) => select(e, reveal), setWidth, scopeKey, undo, redo, summary, blockText, cssText, parseBlock, parseRules, replaceBlock, stripBlock, diffCss, applyOps, applyTextEdits, applyImageEdits, applyAttrEdits, setAttrInTag, setAttr, setTextHtml, refreshClone, parseEmbedUrl, addEmbed, fitInstagram, setEmbedPhoto, removeEmbedPhoto, setPhotoMode, embedHtml, igHeights, applyFonts, applyCustom, safeCssValue, qInfo, gfQ, GFONTS, loadCustomFont, ensureFont, get pageFonts() { return pageFonts; }, indexHtml, placeInFlow, placeDecor, removeLayerFromSource, addLayer, addImageLayer, deleteLayer, layerOf, layerClass, pathOf, liveAt, containerFor, buildNewSource, ensurePush, pushTo, pageLen, replaceImage, prepareImage, assets, inkAlpha, inkFor, tokScope, get guarded() { return guarded; }, get doc() { return doc; }, get sel() { return sel; }, get selMore() { return selMore; }, targets, selectMany, clearSel, toggleSel, deleteSelection, duplicateSelection, restoreDeleted, get history() { return history; }, setToken: (t) => { token = t; }, settings: () => settings };
 })();
 </script>
 </body>
