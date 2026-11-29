@@ -211,6 +211,47 @@ editor for it (see `editor/README.md`).
   `font-weight: N !important`) freezes it, as `font-weight: 600 !important` did until it was removed from the tweak block.
   The editor's preview always runs with motion reduced, so the animation is only seen on the real page.
 
+## Personal projects (embeds) in "And Everything In Between" (`#personal-projects` in `index.html`)
+
+- **What it is.** A freeform flex row of embeds under the photo strip: `.projects > h3.label + .embeds > figure.embed*`. Each `.embed` is a
+  **display viewport** (`.embed-view`: fixed size, clips what is inside, 1px ink border, the strip's drop shadow) with a small **caption**
+  (`<figcaption class="embed-cap">`) pinned over its top-right corner. CSS is under "personal projects (embeds)" (after the strip rules), script
+  is the last IIFE at the bottom of `index.html`. Homepage only (not copied to `portfolio/`: it is content, not part of the design system).
+- **Not "a webhook".** GitHub Pages has no server, so nothing can push to the page. It is pull-based instead: the embed list is plain HTML
+  (so it works with no JS and in the editor), GitHub cards read GitHub's public API in the visitor's browser, Instagram posts load Instagram's own
+  embed page. Auto-pulling the *latest* Instagram posts would need a token and a server or scheduled job (the Basic Display API is gone); selected
+  posts by URL need neither.
+- **One address per embed**: the `href` of the `.embed-card` link inside the viewport. `data-embed="github"` + a `github.com/owner/repo` link: the
+  script tops the card up with language, stars, forks and last push (stars/forks hidden at 0; a description typed into the card wins, an empty one is
+  filled from GitHub; the answer is cached 6h in `localStorage` as `ct907-gh:owner/repo` because unauthenticated calls are 60/hour/IP; any failure
+  leaves the card as written). `data-embed="instagram"` + an `instagram.com/p/…`, `/reel/…` or `/tv/…` link: a lazy `<iframe>` on `…/embed/` is laid
+  over the card and fades in on load (the card is the fallback, and what a profile link or any other URL stays). Anything else: a plain link card.
+  Every card ends with a `.embed-meta` row (empty is fine): it carries the facts and the accent arrow.
+- **Per-embed controls** are custom properties in the figure's `style=""`, all optional: `--w` / `--h` (viewport size in rem; defaults by
+  `data-embed`: github 20x12, instagram 22x34), `--tilt` (deg), `--drop` (stagger above it, rem; ignored on phones), `--r` (corner radius), and for the
+  caption `--cap-bg`, `--cap-ink`, `--cap-pin` (the dot), `--cap-tilt`. The caption's text is the figcaption's text.
+- **What can be styled.** The viewport, caption and the GitHub/link card are our markup: fully stylable (the editor can select and restyle them like
+  anything else). **Instagram's content is a cross-origin iframe**: from outside it can only be sized, clipped, tilted, shadowed or have a
+  filter/blend/opacity applied; its header, picture, footer and typography are Instagram's. Its attribution is left visible on purpose.
+- **Why not `.glass`.** The editor's tweak block has rules keyed by position that would catch them (`figure.glass:nth-child(n)`, `p.label.glass:nth-child(n)`,
+  `li > a.glass > img`), and plates over pictures are invisible anyway. The caption is a `<figcaption>`, and the card text sets its own fonts and colours,
+  because the editor's desktop `p` / `a` rules (Merriweather, `!important`) would otherwise reach them (they only reach the `<a>` itself, not its children).
+  The "Personal Projects" heading is `h3.label` (as on `portfolio/`) with `text-shadow: none` so it gets no riso plates. `.embed` is in the
+  reveal-on-scroll rules next to `.glass` and `.badge`.
+- **Layout is deterministic per breakpoint on purpose.** The row's width is fixed in rem (desktop: the natural 57.5rem column; 721-1099px: `max-width:
+  45rem`; phones: one column, `max-width: 22.5rem`), so wrapping, and with it the module's height, is identical at every width within a breakpoint (measured:
+  18.36rem desktop and tablet, 30.16rem phone, at widths from 320 to 2400px). That is what lets the editor's fixed `body { height }` stay exact.
+- **Coupling to the editor block (hand-tuned, re-do if you change the module's height).** The editor shifts things with `translate`, which does not move
+  what follows. So the editor block carries, per breakpoint, `.projects { translate }` (leaves 3.2rem under the strip's un-rotated photos),
+  `footer.wrap { translate }` (tablet and phone; 3.6rem between the module and the footer name; desktop 5.45rem, as the strip had) and
+  `body { height }` (the old value plus how far the footer moved: module height + its 3.4rem margin + the change of footer offset). **Adding, removing or
+  resizing an embed changes the module's height, so change `body { height }` by the same amount** (the editor's "Page length" does this when you use it).
+  On phones the grid already ended above the footer before the module existed; that was left as it was.
+- **Not verified here.** Instagram is blocked from the sandbox this was built in, so no real Instagram embed was ever loaded: the post-URL to iframe
+  mapping was tested against a stubbed host, and the default 22x34rem viewport is a first guess to tune with a real post (their embed is the header, a
+  1:1 or 4:5 picture and a footer; too short clips the footer, too tall leaves white). Not measured on a real GPU or in Firefox/Zen. Loading the iframe
+  makes the visitor's browser talk to Instagram (Meta), which is also why it is lazy.
+
 ## Site structure
 
 - `index.html` (homepage) and `portfolio/index.html` are real pages. Every other folder besides `assets/` and `editor/`
