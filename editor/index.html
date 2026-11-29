@@ -2533,7 +2533,7 @@ const countHtml = (h2) => { const t = document.createElement('template'); t.inne
 function assertSameStructure(src, idx) {
   const tok = []; (function walk(n, d) { for (const c of n.children) { tok.push([c.tag, d]); walk(c, d + 1); } })(idx, 0);
   const depth = (e) => { let d = 0; for (let n = e.parentElement; n; n = n.parentElement) d++; return d; };
-  const dom = [...parseDoc(src).documentElement.querySelectorAll('*')].map((e) => [e.localName, depth(e)]);
+  const dom = [...parseDoc(src).documentElement.querySelectorAll('*')].map((e) => [e.localName.toLowerCase(), depth(e)]);   // SVG keeps camelCase (feColorMatrix); the indexer lower-cases every tag
   const t = tok[0] && tok[0][0] === 'html' ? tok.slice(1) : tok.map(([n, d]) => [n, d + 1]);
   if (t.length !== dom.length || t.some((x, i) => x[0] !== dom[i][0] || x[1] !== dom[i][1])) throw new Error('the page’s markup has unclosed or implied tags, which can’t be edited safely');
 }
