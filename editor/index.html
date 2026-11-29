@@ -190,6 +190,9 @@
       <option value="fit">Fit</option><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option>
     </select>
   </label>
+  <label title="Which colours to preview. Light is the design; dark is worked out from it, so colours are edited in Light and Dark follows">Colours
+    <select id="theme" aria-label="Preview colours"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Match my computer</option></select>
+  </label>
   <button id="reload" title="Reload the preview (your recorded tweaks are kept)">Reload</button>
   <div class="spacer"></div>
   <button id="undo" title="Undo (Ctrl/Cmd+Z)" disabled>Undo</button>
@@ -273,7 +276,8 @@ const MARK_END = '/* ===== editor tweaks: end ===== */';
 // The block, with the line break(s) before it, so that adding and removing it are exact inverses.
 // Groups: 1 = leading newline(s), 2 = indentation, 3 = the CSS inside the markers.
 const BLOCK_RE = /(\n\n?)?([ \t]*)\/\* ===== editor tweaks: start[^\n]*?\*\/([\s\S]*?)\/\* ===== editor tweaks: end ===== \*\//;
-const LS = { settings: 'ct907-editor-settings', token: 'ct907-editor-token', draft: 'ct907-editor-draft', applyTo: 'ct907-editor-applyto' };
+let previewTheme = 'light';   // 'light' | 'dark' | 'auto': which colours the preview shows (set from the saved choice further down)
+const LS = { settings: 'ct907-editor-settings', token: 'ct907-editor-token', draft: 'ct907-editor-draft', applyTo: 'ct907-editor-applyto', theme: 'ct907-editor-theme' };
 // Site-wide tokens that the page itself overrides for people who ask for more contrast (--ink-c, --ink-m, --glass…) are
 // written inside this condition, so a tweak never defeats that accessibility fallback (an !important rule would).
 const GUARD = '(prefers-contrast: no-preference)';
@@ -362,6 +366,32 @@ function delTweak(css, scope, sel, prop) {
 }
 const scopeRank = (s) => (s === '' ? -1 : s === DOWN ? -0.5 : RANGES.findIndex((r) => r.cond === s) >= 0 ? RANGES.findIndex((r) => r.cond === s) : 99);   // all sizes, then tablet-and-smaller, then the exact ranges: later wins at equal specificity
 
+/* ---------- dark twins ----------
+   The page's dark mode is computed from its light colours (see "Dark mode" in index.html). Colour TOKENS follow by themselves; a colour written
+   for one element (color, background-color, border-color…) is a plain value, so the editor writes a dark counterpart for each one: the same
+   colour with its lightness flipped by the page's own line (--dk-a, --dk-b), under :root[data-theme="dark"]. They sit in one marked region at the
+   end of the block, are rebuilt from the rules above on every push and are skipped when the block is read, so they never count as edits. Edit the
+   light colour and the dark one moves with it. Not covered: values with var() or relative colours, shorthands (background, border), shadows. */
+const DARK_PROPS = new Set(['color', 'background-color', 'border-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'outline-color', 'text-decoration-color', 'caret-color', 'accent-color', 'fill', 'stroke', 'column-rule-color']);
+const PLAIN_COLOR = /^(#[0-9a-f]{3,8}|(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch)\([^()]*\))$/i;
+const TWIN_START = '/* dark twins: made from the rules above (each plain colour gets a dark counterpart); rebuilt on every push, do not edit */';
+const TWIN_END = '/* end dark twins */';
+const TWIN_RE = /\/\* dark twins:[^\n]*\*\/[\s\S]*?\/\* end dark twins \*\/\s*/;
+// k = 1 for a vivid colour of middling lightness (an accent: it reads on both papers, so it is kept), 0 for everything else, which gets the page's lightness flip.
+const KEEP = 'clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1)';   // hypot(a, b) is the chroma
+const darkOf = (v) => `oklab(from ${v} calc(l * ${KEEP} + (var(--dk-a, 1.315) - var(--dk-b, 1.197) * l) * (1 - ${KEEP})) a b)`;   // OKLab, not OKLCH: a near-neutral colour (the cream page) has no usable hue
+function twinText(css) {
+  let out = '';
+  for (const scope of Object.keys(css).sort((a, b) => scopeRank(a) - scopeRank(b))) {
+    const rules = [];
+    for (const [sel, props] of Object.entries(css[scope])) {
+      const ds = Object.entries(props).filter(([p, v]) => DARK_PROPS.has(p) && PLAIN_COLOR.test(String(v).trim())).map(([p, v]) => `${p}: ${darkOf(String(v).trim())} !important;`);
+      if (ds.length) rules.push(`:root[data-theme="dark"] ${sel} { ${ds.join(' ')} }`);
+    }
+    if (rules.length) out += `@media screen and (forced-colors: none)${scope ? ' and ' + scope : ''} {\n${rules.map((r) => '  ' + r).join('\n')}\n}\n`;
+  }
+  return out ? `${TWIN_START}\n${out}${TWIN_END}\n` : '';
+}
 function cssText(css) {
   let out = '';
   for (const scope of Object.keys(css).sort((a, b) => scopeRank(a) - scopeRank(b))) {
@@ -369,7 +399,7 @@ function cssText(css) {
       `${sel} { ${Object.entries(props).map(([p, v]) => `${p}: ${v} !important;`).join(' ')} }`);
     out += scope ? `@media ${scope} {\n${rules.map((r) => '  ' + r).join('\n')}\n}\n` : rules.join('\n') + '\n';
   }
-  return out;
+  return out + twinText(css);
 }
 const blockText = (css) => { const t = cssText(css); return t ? `${MARK_START}\n${t}${MARK_END}` : ''; };
 
@@ -409,7 +439,7 @@ function parseRules(src) {
   };
   rules(css, ''); return out;
 }
-function parseBlock(src) { const m = src.match(BLOCK_RE); return m ? parseRules(m[3]) : {}; }
+function parseBlock(src) { const m = src.match(BLOCK_RE); return m ? parseRules(m[3].replace(TWIN_RE, '')) : {}; }
 function stripBlock(src) { return src.replace(BLOCK_RE, ''); }
 function replaceBlock(src, block) {
   const m = src.match(BLOCK_RE);
@@ -921,6 +951,7 @@ function peelTweak(sl, prop) { const f = findTweak(sl, prop); if (f) delTweak(st
 // With no element given these act on everything that is selected; with one, on just that element. `scope` null = by the Applies to setting.
 function setProp(prop, value, scope = null, el = null) {
   const list = el ? [el] : targets(); if (!list.length) return;
+  noteDarkEdit(prop, value);
   ensureAnchors(list);
   const sc = scope == null ? scopeFor(prop) : scope;
   for (const t of list) putTweak(selectorFor(t), prop, value, sc);
@@ -1094,12 +1125,24 @@ q('#pageSel').addEventListener('change', async (e) => {
 });
 q('#pCancel').addEventListener('click', () => q('#dlgPage').close());
 q('#fPage').addEventListener('submit', (e) => { if (e.submitter && e.submitter.value !== 'ok') return; const v = q('#pPath').value; setTimeout(() => switchPage(v), 0); });
+/* The page sets <html data-theme="light|dark"> itself from the OS; the editor overrides it so either mode can be previewed. Light is the default:
+   the colours are edited in light mode and dark mode is computed from them (see "Dark mode" in the page and "dark twins" in cssText). */
+function applyTheme() {
+  if (!root) return;
+  const dark = previewTheme === 'auto' ? !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) : previewTheme === 'dark';
+  root.setAttribute('data-theme', dark ? 'dark' : 'light');
+}
+let darkNoted = false;
+function noteDarkEdit(prop, value) {   // a colour set while previewing dark is still a LIGHT colour: say so once
+  if (previewTheme === 'light' || darkNoted || !(DARK_PROPS.has(prop) || (/^--/.test(prop) && PLAIN_COLOR.test(String(value).trim())))) return;
+  darkNoted = true; toast('You are previewing dark mode. A colour you set is a light-mode colour: dark mode is worked out from it.', 5200);
+}
 function onFrameLoad() {
   if (!frame.contentWindow || frame.src === 'about:blank' || !frame.src) return;
   win = frame.contentWindow; doc = win.document; root = doc.documentElement;
   q('#empty').style.display = 'none';
   // Make the page a calm, static canvas: its own cursor effects, reveal-on-scroll and animations get in the way of editing.
-  root.setAttribute('data-motion', 'reduced'); root.classList.remove('fx');
+  root.setAttribute('data-motion', 'reduced'); root.classList.remove('fx'); applyTheme();
   doc.querySelectorAll('.reveal').forEach((e) => e.classList.add('in'));
   const css = doc.createElement('style'); css.id = '__ed_css';
   css.textContent = '*,*::before,*::after{transition:none!important} html .ed-deco{pointer-events:auto!important} html [data-ed-gone],html [data-ed-del]{display:none!important} #fx{display:none!important} html{scroll-behavior:auto!important} .aside{opacity:1!important;transform:none!important;pointer-events:auto!important;transition:none!important}';
@@ -3523,6 +3566,8 @@ function openReview() {
 for (const w of WIDTHS) q('#widths').append(h('button', { type: 'button', 'data-w': w, text: w, 'aria-pressed': 'false', title: `${rangeFor(w).label} preview`, onclick: () => setWidth(w) }));
 q('#w').addEventListener('change', (e) => setWidth(+e.target.value));
 q('#zoom').addEventListener('change', (e) => { zoomMode = e.target.value; layoutFrame(); setTimeout(updateOverlay, 30); });
+previewTheme = ['light', 'dark', 'auto'].includes(lsGet(LS.theme)) ? lsGet(LS.theme) : 'light'; q('#theme').value = previewTheme;
+q('#theme').addEventListener('change', (e) => { previewTheme = e.target.value; lsSet(LS.theme, previewTheme); darkNoted = false; applyTheme(); setTimeout(updateOverlay, 30); });
 q('#undo').addEventListener('click', undo); q('#redo').addEventListener('click', redo);
 q('#settings').addEventListener('click', openSettings); q('#review').addEventListener('click', openReview);
 // Reload only the preview: the recorded tweaks live in the editor, so they are simply re-applied to the fresh page.
@@ -3534,7 +3579,7 @@ window.addEventListener('resize', () => { layoutFrame(); updateOverlay(); });
 layoutFrame(); renderPageSelect(); loadPage().then(discoverPages);
 
 // handy for debugging and for the automated tests
-window.__editor = { get anchorsEnabled() { return anchorsEnabled; }, set anchorsEnabled(v) { anchorsEnabled = !!v; }, appScopes, scopeFor, findTweak, putTweak, peelTweak, tweakKind, useAtAllSizes, get applyTo() { return applyTo; }, set applyTo(v) { applyTo = v; updatePill(); }, scanHealth, unusedAnchors, removeUnusedAnchors, pendingUnanchor, anchorFragile, layoutSnapshot, layoutDiff, ensureAnchors, applyAnchors, renderLive, commit, switchPage, discoverPages, fetchPage, normPage, redirectOf, get pageList() { return pageList; }, get state() { return state; }, get baseline() { return baseline; }, selectorFor, select: (e, reveal) => select(e, reveal), setWidth, scopeKey, undo, redo, summary, blockText, cssText, parseBlock, parseRules, replaceBlock, stripBlock, diffCss, applyOps, applyTextEdits, applyImageEdits, applyAttrEdits, setAttrInTag, setAttr, setTextHtml, refreshClone, parseEmbedUrl, addEmbed, fitInstagram, setEmbedPhoto, removeEmbedPhoto, setPhotoMode, embedHtml, igHeights, applyFonts, applyCustom, safeCssValue, qInfo, gfQ, GFONTS, loadCustomFont, ensureFont, get pageFonts() { return pageFonts; }, indexHtml, placeInFlow, placeDecor, removeLayerFromSource, addLayer, addImageLayer, deleteLayer, layerOf, layerClass, pathOf, liveAt, containerFor, buildNewSource, ensurePush, pushTo, pageLen, replaceImage, prepareImage, assets, inkAlpha, inkFor, tokScope, get guarded() { return guarded; }, get doc() { return doc; }, get sel() { return sel; }, get selMore() { return selMore; }, targets, selectMany, clearSel, toggleSel, deleteSelection, duplicateSelection, restoreDeleted, get history() { return history; }, setToken: (t) => { token = t; }, settings: () => settings };
+window.__editor = { get anchorsEnabled() { return anchorsEnabled; }, set anchorsEnabled(v) { anchorsEnabled = !!v; }, appScopes, scopeFor, findTweak, putTweak, peelTweak, tweakKind, useAtAllSizes, get applyTo() { return applyTo; }, set applyTo(v) { applyTo = v; updatePill(); }, scanHealth, unusedAnchors, applyTheme, get previewTheme() { return previewTheme; }, set previewTheme(v) { previewTheme = v; applyTheme(); }, removeUnusedAnchors, pendingUnanchor, anchorFragile, layoutSnapshot, layoutDiff, ensureAnchors, applyAnchors, renderLive, commit, switchPage, discoverPages, fetchPage, normPage, redirectOf, get pageList() { return pageList; }, get state() { return state; }, get baseline() { return baseline; }, selectorFor, select: (e, reveal) => select(e, reveal), setWidth, scopeKey, undo, redo, summary, blockText, cssText, parseBlock, parseRules, replaceBlock, stripBlock, diffCss, applyOps, applyTextEdits, applyImageEdits, applyAttrEdits, setAttrInTag, setAttr, setTextHtml, refreshClone, parseEmbedUrl, addEmbed, fitInstagram, setEmbedPhoto, removeEmbedPhoto, setPhotoMode, embedHtml, igHeights, applyFonts, applyCustom, safeCssValue, qInfo, gfQ, GFONTS, loadCustomFont, ensureFont, get pageFonts() { return pageFonts; }, indexHtml, placeInFlow, placeDecor, removeLayerFromSource, addLayer, addImageLayer, deleteLayer, layerOf, layerClass, pathOf, liveAt, containerFor, buildNewSource, ensurePush, pushTo, pageLen, replaceImage, prepareImage, assets, inkAlpha, inkFor, tokScope, get guarded() { return guarded; }, get doc() { return doc; }, get sel() { return sel; }, get selMore() { return selMore; }, targets, selectMany, clearSel, toggleSel, deleteSelection, duplicateSelection, restoreDeleted, get history() { return history; }, setToken: (t) => { token = t; }, settings: () => settings };
 })();
 </script>
 </body>

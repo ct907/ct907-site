@@ -23,6 +23,7 @@ and it is never written into the page.
 | Do this | To |
 |---|---|
 | **Page** drop-down in the top bar | Switch to another page of the site (see *Switching pages*) |
+| **Colours** in the top bar | Preview the page in Light or Dark (Light is the default; dark is computed from the light colours, see *Dark mode*) |
 | **Edits apply to** at the top of the panel | Choose which screen sizes the next edit is written for (see *Which sizes an edit applies to*) |
 | **Tweak health** in the panel | Find tweaks that no longer fit the page, and anchor position-keyed ones (see *Stable anchors*) |
 | Click an element | Select it (the label shows its name; the right-hand panel shows its settings) |
@@ -349,6 +350,20 @@ edited*, because there is nothing here to edit. **Another page…** takes a path
   uploaded from a page in a sub-folder gets a path relative to that page (`../assets/images/…`).
 - A page needs a `<style>` element for the editor to write its tweaks into. The sliders for the home page's own design tokens
   (grid, grain, glass, riso) are hidden on pages that don't define them.
+
+### Dark mode
+
+The page has a dark mode that follows the visitor's computer. **Light is the main mode and dark is computed from it**, so the colours are edited in light
+mode and dark follows:
+
+- **Colours** in the top bar switches the preview between **Light**, **Dark** and **Match my computer** (Light is the default, and the choice is remembered).
+- The page's colour settings (page and ink colours, the paper, the grid inks, the glass) are the light colours. Change one and its dark counterpart
+  changes with it: same hue and saturation, lightness flipped. Nothing else to do.
+- A colour you give one element (text colour, background colour, border colour…) also gets a dark counterpart, written for you in a marked part at the end of
+  the editor block (**dark twins**). They are rebuilt from your rules every time you push, are skipped when the block is read back, and never show up as
+  changes. Dark counterparts are not made for shorthands such as `background` or `border`, for shadows, or for colours that use `var()`.
+- A colour you choose while previewing **Dark** is still a light colour: the preview then shows its dark counterpart, and the editor reminds you once.
+- Bright, mid-tone colours (an orange accent) are kept as they are in dark; other colours are flipped. Print and forced colours always stay light.
 
 ### Which sizes an edit applies to
 

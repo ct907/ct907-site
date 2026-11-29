@@ -60,6 +60,44 @@ editor for it (see `editor/README.md`).
   (#F2EEEA), roughly `#FCFAF5`. Retune `--paper` (the grid inks multiply over it, so they would shift with it) if the
   exact background matters.
 
+## Dark mode (homepage and portfolio)
+
+- **Light is the design; dark is computed from it.** The colour tokens in `:root` (`--bg`, `--paper`, `--ink`, `--muted`, `--green`, `--rule`, `--outline`,
+  `--ink-c`, `--ink-m`, `--glass`; on the portfolio also `--ink-p`, `--ink-a`, `--ink-label`, `--rule-soft`) are the **light** colours and the only ones to
+  edit. Each has a dark twin `--d-*`, a formula over it; the CSS reads the **effective** token `--c-*` (the light colour, or its twin in dark). So editing a
+  light colour moves its dark twin with it. **Never write `var(--ink)` etc. in a rule: use `var(--c-ink)`** (the same for every token above), or dark mode
+  skips it.
+- **The formula.** `oklab(from var(--x) calc(var(--dk-a) - var(--dk-b) * l) a b)`: the colour's own hue and chroma are kept (OKLab's `a` and `b`; OKLCH's `h`
+  is lost for near-neutral colours such as the cream page, which turned the dark page pink) and its lightness is flipped by one straight line,
+  `dark L = 1.315 - 1.197 x light L`: cream page L .94 -> .19 (about `#13100e`), brown ink .33 -> .92, muted text .43 -> .80. `--dk-a` / `--dk-b` retune the
+  whole mode. The paper is lifted by `--dk-paper-lift` so it sits level with the page. Contrast was measured on both pages: every text colour is 9:1 or better
+  on the dark paper.
+- **Not mapped on purpose:** `--accent`, `--glass-hover` / `--glass-press`, the riso yellow and magenta plates (they read on both papers) and the grain overlay.
+  **Different in dark:** the grid inks print with `screen` instead of `multiply`, at `--dk-grid-l` lightness and `--dk-grid-c` chroma gain (light ink on dark
+  paper); the heading plates (`[data-riso]::before/::after`) use `mix-blend-mode: screen` (overprinted inks add light on dark paper, so the headings become
+  bright with yellow and magenta fringes); the riso text ink is never darker than `--dk-ink-floor`. `--riso-ink` is worked out **on the heading**, not on
+  `:root`, because `#between-h` sets its own `--riso-ink`. The same trap applies to every token above: a derived token on `:root` does not see an
+  override on a lower element, so anything that is overridden below the root has to be derived where it is used.
+- **How it switches.** The script in `<head>` sets `<html data-theme="light|dark">` before first paint from `prefers-color-scheme` and follows changes. One
+  mechanism, no duplicated media query. Everything is inside `@supports (color: oklab(from red l a b))` (the dark colours need relative colours, as the
+  riso plates already do) and `@media screen and (forced-colors: none)`, so **print and forced colours stay light** even on a dark computer (tested).
+  Increased contrast keeps working: its token overrides feed the twins. There is no visitor toggle yet (a button next to the motion switch would be easy to
+  add). Without JavaScript the page stays light. `color-scheme` is set so scrollbars and form controls follow. The dark `<meta name="theme-color">` is a
+  fixed `#13100e` (a meta tag cannot compute it): update it if `--bg` changes. Photos, the decor shapes and the Instagram embeds are not recoloured.
+- **Colours the editor writes for single elements** (the homepage's editor block has several: paragraph, link and label text, a heading, borders) are plain
+  literals, so the editor writes a **dark twin** for each: the same formula with the value pasted in, under `:root[data-theme="dark"] <selector>`, in one
+  marked region at the end of the managed block (`dark twins: …` … `end dark twins`), wrapped in `@media screen and (forced-colors: none)` (and the rule's own
+  width range). It is rebuilt from the rules on every push and **skipped when the block is read** (`parseBlock` strips it), so twins are never edits.
+  Covered: `color`, `background-color`, the border colours, `outline-color`, `text-decoration-color`, `caret-color`, `accent-color`, `fill`, `stroke`, when
+  the value is a plain colour. Not covered: values with `var()` or relative colours, shorthands (`background`, `border`), shadows and gradients. Vivid
+  colours of middling lightness (an accent such as the orange switch) are kept as they are; everything else is flipped. The portfolio's four warm text
+  colours are tokens instead, because that page has no editor block.
+- **Editor.** The top bar has **Colours: Light | Dark | Match my computer** (default Light, remembered per browser). A colour set while previewing dark is
+  still a light colour; the editor says so once.
+- **Keep both pages in step**, like the rest of the design system: the dark block in `index.html` is copied into `portfolio/index.html` (without
+  `--outline`, with the four extra tokens). Checked: light mode is pixel-identical to before on both pages at 1440 and 390px; dark was reviewed on both.
+  Not measured on a real GPU or in Firefox/Safari (relative colours need Chrome 119+, Safari 16.4+, Firefox 128+).
+
 ## Riso shift on headings
 
 - `h1`, `h2` and `.lede` (the big sub-headline) have a **yellow plate up-left (up to 2px) and a magenta plate down-right (up to 4px),
