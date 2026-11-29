@@ -91,8 +91,8 @@ editor for it (see `editor/README.md`).
   to the page's ink (`[data-riso] { color: inherit }`), and `--riso-ink` is reset in the `prefers-contrast: more` block so the editor
   writes it inside the no-preference guard. The cyan ink alone is ~3.9:1 on the paper (fine for large display text); where the plates
   overlap it is near-black. A per-heading `--riso-*-x/-y/-a` always wins over the global sliders (the page ships several, tuned for
-  classic), which is why the editor has a **Clear their own settings** button. `portfolio/index.html` carries the same tokens at their
-  classic defaults (no editor there).
+  classic), which is why the editor has a **Clear their own settings** button. `portfolio/index.html` carries the same tokens and the homepage's
+  current Overprint values (see Site structure).
 - **Ink bleed (blur on the plates only).** `--riso-yellow-blur` and `--riso-magenta-blur` (a length, e.g. `.6px`) put `filter: blur(var(--riso-*-blur))` on the
   yellow (`::before`) and magenta (`::after`) plates. The text itself is never blurred, so the cyan ink in overprint and the black text in classic
   stay sharp (there is no separate black plate on headings: the text is it). They are deliberately **not declared in `:root`**: unset, the `var()` makes the
@@ -222,30 +222,36 @@ editor for it (see `editor/README.md`).
   with the project list and contact details) and then restyled to **look like the homepage**. It is a standalone file with
   its own inline CSS. The editor can edit it too: pick it in the **Page** drop-down (tweaks go into a managed block like on the homepage).
   - **It copies the homepage's design system, it does not share it.** From `index.html`, with the homepage's *live* values:
-    the `:root` tokens (palette, `--ink-c` #cdf6ff / `--ink-m` #f6ecf5, `--grain` .08, riso and glass tokens), the fluid
+    the `:root` tokens (palette and warm `--ink` #3c341e, the pale grid `--ink-c` #e6fbff / `--ink-m` #fbf6fa at `--cell` 2rem, `--grain` .2 at 800px, blur 8px / 2px, the Overprint riso tokens, the ink-bleed and photo-riso tokens), the fluid
     root font size and `--pad`, the grid + grain layers, `.glass` plates and their soft edges, the riso heading plates, the
-    animated h1 weight, `.arrow-link`, `.label`, `.badge`, the footer, the reduce-motion toggle, reveal-on-scroll, the hover
+    animated h1 weight, `.arrow-link`, `.label`, the decor shapes, the live photo-riso filter (`#riso-photo` and its script, on the portrait), the footer, the reduce-motion toggle, reveal-on-scroll, the hover
     and press tints and the contrast / print / forced-colours fallbacks. **If you change any of those in `index.html`,
     change the copy in `portfolio/index.html` too.** (Pulling them into shared files under `assets/` would remove the
     duplication, but it means refactoring `index.html`, which the editor reads and writes; not done.)
   - **Not copied:** the liquid cursor effect (the lens that follows the pointer and the poured hover tint) — hover and press
     use the plain CSS tints the homepage itself falls back to on touch — and the editor's per-element `translate` nudges.
-    From 1100px the editor's live *values* are reproduced as plain rules in the "desktop values" block (stronger yellow
-    plate and a 40% magenta plate on h1, h2 and the sub-headline, light 300 weights, Merriweather on the greeting, the
-    riso decor shapes in place of the badges, 2px blur on link plates).
+    From 1100px the editor's live *values* are reproduced as plain rules in the "desktop values" block (per-heading plate
+    offsets, the sub-headline in the body face at 2.449rem / weight 300, the warm text colours `p` #4a4422, `a` #565028 and
+    `.label` #554f27, 2px blur on link plates). **When the homepage's editor tweaks change, re-sync both the tokens and that
+    block** (compare computed values on both pages: the tokens should match exactly; only `--accent-text`, which the orange
+    "welcome" line needs, and the phone body font below should differ).
   - Riso plates apply to `h1`, `h2` and `.lede` only. The period labels are `h3.label` (small uppercase plates like the
     homepage's `.label`), which deliberately get no riso plates; labels never do.
   - Fonts follow the standing rule through the same `--display` / `--text` tokens, but here **Merriweather is the `--text`
     token itself from 1100px up** (`@media (min-width: 1100px) { :root { --text: "Merriweather", … } }`), with its own
-    `<link media="(min-width: 1100px)">`. So there are no per-element Merriweather rules to maintain.
+    `<link media="(min-width: 1100px)">`. So there are no per-element Merriweather rules to maintain. **The homepage currently
+    differs on phones and tablets**: its editor tweaks set `--text` to Merriweather at every width (the Body font control), so
+    there it is Merriweather below 1100px where the rule above says Lora. The portfolio follows the rule; making them match
+    means loading the Merriweather `<link>` at all widths and setting `--text` to it unconditionally.
   - Orange text uses `--accent-text` (#c2370f, 4.7:1 on `--bg`) because the accent #ff6546 is only 2.5:1; the accent stays
     for arrows and shapes. Keep any text at 4.5:1 or better.
   - Layout: the hero is a two-column grid (text stack | tilted portrait) that stacks at **960px**, not the homepage's 720px:
     beside the portrait the title wraps on a tablet. The toggle shares the homepage's `ct907-motion` key, so a visitor's
     choice carries over between the two pages.
   - The portrait is `assets/images/chris-tan-profile.webp` (696×600, the same crop Readymag used). The decor shapes are the
-    homepage's `riso-shapes-deco-copy-4` / `-copy-2` images; they are `display: none` (so never fetched) below 1100px, where
-    the grey `.badge` squares show instead, as on the homepage.
+    homepage's `riso-shapes-deco-copy-4` / `-copy-2` images, shown above the two headings at **every width** (the homepage dropped
+    its grey `.badge` squares): faded to 40% at desktop, full strength and about 4.8rem / 6rem wide on tablets and phones. The hero
+    sub-headline has no caret any more, as on the homepage.
   - The footer adds a "Home" link (the Readymag page had no way back); Instagram, Linktree and Email are the homepage's.
   - The eight project links are root-relative (`/nhb-games/` …), so they go through the redirect stubs today and start
     pointing at the real pages automatically once those are migrated.
