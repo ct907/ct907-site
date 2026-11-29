@@ -92,6 +92,10 @@ editor for it (see `editor/README.md`).
   the value is a plain colour. Not covered: values with `var()` or relative colours, shorthands (`background`, `border`), shadows and gradients. Vivid
   colours of middling lightness (an accent such as the orange switch) are kept as they are; everything else is flipped. The portfolio's four warm text
   colours are tokens instead, because that page has no editor block.
+- **Overriding one dark colour.** Every twin is `--d-x: var(--dark-x, <formula>)`, so setting `--dark-x` (in the editor block) replaces that one dark colour and unset
+  falls back to the formula. The editor's Design tokens list has a **Dark mode** row under each light colour that has a twin (`darkOverrideRow`: Auto | Custom, a colour
+  field on `--dark-x` and a brightness slider that moves the colour's HSL lightness). It hides the worked-out `--c-*` / `--d-*` / `--dark-*` tokens from the list; the
+  `--dk-*` numbers are listed with readable names. `--dark-*` values are plain colours, so they are not twinned again.
 - **Editor.** The top bar has **Colours: Light | Dark | Match my computer** (default Light, remembered per browser). A colour set while previewing dark is
   still a light colour; the editor says so once.
 - **Keep both pages in step**, like the rest of the design system: the dark block in `index.html` is copied into `portfolio/index.html` (without

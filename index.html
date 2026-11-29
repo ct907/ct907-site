@@ -225,7 +225,8 @@
        --d-* that is a formula over it, and the page reads the effective --c-* token, which is the light colour or its twin. So changing a light
        colour changes its dark twin with it: the hue and saturation carry over, and the lightness is flipped by one straight line,
        dark L = --dk-a - --dk-b x light L (OKLCH lightness), which turns the warm cream page (L .94) into a warm charcoal (.19) and the dark
-       brown ink (L .33) into cream (.92), and keeps every colour in between in the same order. Tune the whole mode with --dk-a / --dk-b.
+       brown ink (L .33) into cream (.92), and keeps every colour in between in the same order. Tune the whole mode with --dk-a / --dk-b. To set one dark colour by hand, set its --dark-* token (--dark-bg, --dark-ink, …: the editor's
+       "Dark mode" row under each colour); unset, the twin is the formula.
        Not mapped on purpose: --accent, the hover / press tints (--glass-hover / -press) and the riso yellow and magenta plates, which read well on
        both papers. The grid inks print with SCREEN instead of multiply in the dark (light ink on dark paper), the riso text ink is kept light
        (--dk-ink-floor), and the grain stays as it is. The mode is <html data-theme="dark|light">, set before first paint by the script in <head>
@@ -245,16 +246,16 @@
     }
     @supports (color: oklab(from red l a b)) {
       :root {
-        --d-bg: oklab(from var(--bg) calc(var(--dk-a) - var(--dk-b) * l) a b);
-        --d-paper: oklab(from var(--paper) calc(var(--dk-a) - var(--dk-b) * l + var(--dk-paper-lift)) a b);
-        --d-ink: oklab(from var(--ink) calc(var(--dk-a) - var(--dk-b) * l) a b);
-        --d-muted: oklab(from var(--muted) calc(var(--dk-a) - var(--dk-b) * l) a b);
-        --d-green: oklab(from var(--green) calc(var(--dk-a) - var(--dk-b) * l) a b);
-        --d-rule: oklab(from var(--rule) calc(var(--dk-a) - var(--dk-b) * l) a b);
-        --d-outline: oklab(from var(--outline) calc(var(--dk-a) - var(--dk-b) * l) a b);
-        --d-glass: oklab(from var(--glass) calc(var(--dk-a) - var(--dk-b) * l) a b);   /* keeps its own transparency */
-        --d-ink-c: oklab(from var(--ink-c) var(--dk-grid-l) calc(a * var(--dk-grid-c)) calc(b * var(--dk-grid-c)));
-        --d-ink-m: oklab(from var(--ink-m) var(--dk-grid-l) calc(a * var(--dk-grid-c)) calc(b * var(--dk-grid-c)));
+        --d-bg: var(--dark-bg, oklab(from var(--bg) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-paper: var(--dark-paper, oklab(from var(--paper) calc(var(--dk-a) - var(--dk-b) * l + var(--dk-paper-lift)) a b));
+        --d-ink: var(--dark-ink, oklab(from var(--ink) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-muted: var(--dark-muted, oklab(from var(--muted) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-green: var(--dark-green, oklab(from var(--green) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-rule: var(--dark-rule, oklab(from var(--rule) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-outline: var(--dark-outline, oklab(from var(--outline) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-glass: var(--dark-glass, oklab(from var(--glass) calc(var(--dk-a) - var(--dk-b) * l) a b));   /* keeps its own transparency */
+        --d-ink-c: var(--dark-ink-c, oklab(from var(--ink-c) var(--dk-grid-l) calc(a * var(--dk-grid-c)) calc(b * var(--dk-grid-c))));
+        --d-ink-m: var(--dark-ink-m, oklab(from var(--ink-m) var(--dk-grid-l) calc(a * var(--dk-grid-c)) calc(b * var(--dk-grid-c))));
       }
       @media screen and (forced-colors: none) {
         :root[data-theme="dark"] {

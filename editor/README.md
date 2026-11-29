@@ -362,6 +362,10 @@ mode and dark follows:
 - A colour you give one element (text colour, background colour, border colour…) also gets a dark counterpart, written for you in a marked part at the end of
   the editor block (**dark twins**). They are rebuilt from your rules every time you push, are skipped when the block is read back, and never show up as
   changes. Dark counterparts are not made for shorthands such as `background` or `border`, for shadows, or for colours that use `var()`.
+- To set one dark colour by hand, open **Design tokens**: under each light colour with a dark counterpart is a **Dark mode** row. **Auto** keeps the
+  computed colour; **Custom** starts from it, lets you pick any colour (with its opacity) and has a **Dark brightness** slider. **Auto** puts the computed
+  colour back. Choosing Custom switches the preview to Dark so you can see it. The numbers behind the formula (the lightness offset and slope, the paper lift,
+  the grid line strength) are listed there too, as *Dark mode: …*.
 - A colour you choose while previewing **Dark** is still a light colour: the preview then shows its dark counterpart, and the editor reminds you once.
 - Bright, mid-tone colours (an orange accent) are kept as they are in dark; other colours are flipped. Print and forced colours always stay light.
 
