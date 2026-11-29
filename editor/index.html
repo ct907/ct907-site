@@ -250,6 +250,9 @@ const RISO_STYLES = {
 };
 const RISO_TOKENS = [...Object.keys(RISO_STYLES.classic), '--riso-mask', '--riso-grain-size', '--riso-yellow', '--riso-magenta'];
 const RISO_MASK_URL = 'url("assets/images/paper-texture.webp")';
+// Ink bleed: a blur on the yellow and magenta PLATES only (never on the text, which is the cyan ink in overprint and the black text in classic).
+// Not declared in the page, so unset means no filter at all; 0 is therefore written only when something shipped needs overriding.
+const RISO_BLUR = [['--riso-yellow-blur', 'Yellow'], ['--riso-magenta-blur', 'Magenta']];
 const RISO_OWN = /^--riso-(yellow|magenta)-(x|y|a)$/;   // a heading's own plate offsets and opacity: they win over the global sliders
 // Riso print on PICTURES: a live SVG filter in the page (#riso-photo), nothing baked. --riso-photos switches it on for the photographs (the portrait, the
 // Slow Food card picture, the photo strip); --riso-photo on one element opts that picture in or out; the rest are its settings.
@@ -746,7 +749,7 @@ function onFrameLoad() {
   originals.clear(); imgOrig.clear();
   for (const t of state.text) { const el = safeQuery(t.sel); if (el) originals.set(el, t.before); }
   for (const x of state.images) { const el = safeQuery(x.sel); if (el) imgOrig.set(el, x.was); }
-  renderLive(); tokBase = {}; for (const n of [...Object.keys(INKS), '--grain', ...RISO.map((r) => r.name), ...RISO_TOKENS, ...PHOTO_TOKENS, ...BLURS.map((b) => b.name)]) tokBase[n] = tokenValue(n);
+  renderLive(); tokBase = {}; for (const n of [...Object.keys(INKS), '--grain', ...RISO.map((r) => r.name), ...RISO_TOKENS, ...RISO_BLUR.map(([n]) => n), ...PHOTO_TOKENS, ...BLURS.map((b) => b.name)]) tokBase[n] = tokenValue(n);
   commit(); layoutFrame(); buildPanel();
   if (hasDraft) offerDraft(draft);
 }
@@ -1372,9 +1375,10 @@ function risoSection() {
   const mk = (name, which, pre) => [
     g2(numField({ label: 'X', aria: `Heading ${name.toLowerCase()} ghost X offset in pixels`, props: [`--riso-${pre}-x`], unit: 'px', step: 0.5, read: () => off(which).x, write: (v) => setProp(`--riso-${pre}-x`, r3(v) + 'px') }),
        numField({ label: 'Y', aria: `Heading ${name.toLowerCase()} ghost Y offset in pixels`, props: [`--riso-${pre}-y`], unit: 'px', step: 0.5, read: () => off(which).y, write: (v) => setProp(`--riso-${pre}-y`, r3(v) + 'px') })),
-    g2(numField({ label: '%', aria: `Heading ${name.toLowerCase()} ghost opacity in percent`, props: [`--riso-${pre}-a`], unit: '%', step: 5, read: () => alpha(which), write: (v) => setProp(`--riso-${pre}-a`, String(r3(Math.max(0, Math.min(100, v)) / 100))) }))];
+    g2(numField({ label: '%', aria: `Heading ${name.toLowerCase()} ghost opacity in percent`, props: [`--riso-${pre}-a`], unit: '%', step: 5, read: () => alpha(which), write: (v) => setProp(`--riso-${pre}-a`, String(r3(Math.max(0, Math.min(100, v)) / 100))) }),
+       numField({ label: 'Bl', aria: `Heading ${name.toLowerCase()} ghost blur in pixels`, props: [`--riso-${pre}-blur`], unit: 'px', step: 0.1, read: () => { const m = /blur\(([\d.]+)px\)/.exec(ghost(which).filter); return m ? +m[1] : 0; }, write: (v) => setProp(`--riso-${pre}-blur`, r3(Math.max(0, v)) + 'px') }))];
   return sec('Riso plates (this heading)', false,
-    h('p', { class: 'muted', style: 'margin:0 0 4px', text: 'The off-register yellow and magenta copies of this heading, with the paper grain. Opacity 0 hides a plate. The sliders under Page & background set them for every heading.' }),
+    h('p', { class: 'muted', style: 'margin:0 0 4px', text: 'The off-register yellow and magenta copies of this heading, with the paper grain. Opacity 0 hides a plate; Bl blurs a plate (the text itself is never blurred). The sliders under Page & background set them for every heading.' }),
     h('div', { class: 'sub', text: 'Yellow' }), ...mk('Yellow', '::before', 'yellow'),
     h('div', { class: 'sub', text: 'Magenta' }), ...mk('Magenta', '::after', 'magenta'),
     h('div', { class: 'sub', text: 'Ink, overprint & grain' }),
@@ -1730,6 +1734,12 @@ function risoExtras() {
     ink('Text ink', '--riso-ink', () => win.getComputedStyle(doc.body).color),
     ink('Yellow', '--riso-yellow', () => '#ffe600'),
     ink('Magenta', '--riso-magenta', () => '#ff3d9a'),
+    h('div', { class: 'sub', text: 'Ink bleed (blur on the plates)' }),
+    h('p', { class: 'muted', style: 'margin:0 0 2px', text: 'Softens the yellow and magenta copies only. The text itself, which is the cyan ink in Overprint and the black text in Classic, stays sharp, and the grain on the plates stays crisp.' }),
+    ...RISO_BLUR.map(([n, label]) => rangeField({ label, aria: `${label} plate blur in pixels`, title: `Blur of the ${label.toLowerCase()} plate (0 = none, the page ships with none)`, min: 0, max: 4, step: 0.1, unit: 'px',
+      read: () => { const v = parseFloat(tokenValue(n)); return Number.isFinite(v) ? v : 0; },
+      write: (v) => { if (v > 0 || tokBase[n]) setTweak(state.css, tokScope(n), ':root', n, r3(v) + 'px'); else delTweak(state.css, tokScope(n), ':root', n); renderLive(); },
+      on: () => tokOn(n), reset: () => clearTok(n) })),
     h('div', { class: 'sub', text: 'Overprint & grain' }),
     selectField({ label: 'Blend', aria: 'Header riso blend mode', title: 'How the plates mix with the text and each other: Multiply is real overprint', global: true,
       options: () => [['multiply', 'Multiply (overprint)'], ['normal', 'Normal']], read: () => tokenValue('--riso-blend') || 'normal',

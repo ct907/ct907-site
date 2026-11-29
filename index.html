@@ -126,6 +126,10 @@
          Overprint puts the plates OVER the text (1), blends them with multiply (so yellow x magenta x the text ink mix like real
          overprinted inks, near-black where all three meet) and prints the heading's own text in a third ink (--riso-ink, cyan).
          --riso-mask is the grain that knocks specks out of the two plates (none = solid ink); --riso-grain-size is its tile size. */
+      /* Ink bleed: --riso-yellow-blur and --riso-magenta-blur (a length, e.g. .6px) soften the yellow and magenta PLATES only. The text itself is never
+         blurred, so the cyan ink in overprint and the black text in classic stay sharp. They are deliberately NOT declared here: unset, `filter:
+         blur(var(--riso-yellow-blur))` is invalid at computed-value time and so means no filter at all (blur(0) would still make a filter layer). The blur
+         happens before the grain mask, so the glyph edges soften but the grain specks stay crisp. A heading can override them like the other plate values. */
       --riso-z: -1;
       --riso-blend: normal;
       --riso-ink: currentColor;
@@ -249,8 +253,8 @@
        in the heading, like the sub-headline's caret, pushes the text down within its first line. Both are off for increased contrast, forced colours and print (below). */
     :is(h1, h2, h3, .lede):not([data-riso]) {
       text-shadow:
-        var(--riso-yellow-x, calc(var(--riso-yellow-shift) * -1)) var(--riso-yellow-y, calc(var(--riso-yellow-shift) * -1)) 0 rgb(from var(--riso-yellow) r g b / var(--riso-yellow-a, var(--riso-text))),
-        var(--riso-magenta-x, var(--riso-magenta-shift)) var(--riso-magenta-y, var(--riso-magenta-shift)) 0 rgb(from var(--riso-magenta) r g b / var(--riso-magenta-a, var(--riso-text)));
+        var(--riso-yellow-x, calc(var(--riso-yellow-shift) * -1)) var(--riso-yellow-y, calc(var(--riso-yellow-shift) * -1)) var(--riso-yellow-blur, 0px) rgb(from var(--riso-yellow) r g b / var(--riso-yellow-a, var(--riso-text))),
+        var(--riso-magenta-x, var(--riso-magenta-shift)) var(--riso-magenta-y, var(--riso-magenta-shift)) var(--riso-magenta-blur, 0px) rgb(from var(--riso-magenta) r g b / var(--riso-magenta-a, var(--riso-text)));
     }
     @supports (color: rgb(from red r g b)) and ((mask-image: url(x)) or (-webkit-mask-image: url(x))) {
       [data-riso] { position: relative; isolation: isolate; color: var(--riso-ink); }
@@ -262,10 +266,12 @@
         -webkit-mask-size: var(--riso-grain-size) var(--riso-grain-size); mask-size: var(--riso-grain-size) var(--riso-grain-size);
       }
       [data-riso]::before {
+        filter: blur(var(--riso-yellow-blur));   /* ink bleed, yellow plate only: unset = no filter at all (see --riso-*-blur in :root) */
         color: rgb(from var(--riso-yellow) r g b / var(--riso-yellow-a, var(--riso-text)));
         translate: var(--riso-yellow-x, calc(var(--riso-yellow-shift) * -1)) calc(var(--riso-yellow-y, calc(var(--riso-yellow-shift) * -1)) + var(--riso-dy, 0px));
       }
       [data-riso]::after {
+        filter: blur(var(--riso-magenta-blur));
         color: rgb(from var(--riso-magenta) r g b / var(--riso-magenta-a, var(--riso-text)));
         translate: var(--riso-magenta-x, var(--riso-magenta-shift)) calc(var(--riso-magenta-y, var(--riso-magenta-shift)) + var(--riso-dy, 0px));
       }

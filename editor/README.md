@@ -177,6 +177,9 @@ same paper grain as the page.
 - **Yellow** and **Magenta** (0 to 8px; the page ships at 2px and 4px) and **Opacity** (the page ships at 20%; Overprint starts at
   85%; 0% switches the effect off) write `--riso-yellow-shift`, `--riso-magenta-shift` and `--riso-text`.
 - **Inks**: *Text ink* (`--riso-ink`; Classic leaves the text as it is), *Yellow* and *Magenta* (`--riso-yellow`, `--riso-magenta`).
+- **Ink bleed**: *Yellow* and *Magenta* blur (0 to 4px; the page ships with none) soften those two plates only. The text itself, which is the
+  cyan ink in Overprint and the black text in Classic, stays sharp, and the grain on the plates stays crisp. They write `--riso-yellow-blur` and
+  `--riso-magenta-blur`; sliding back to 0 removes the tweak. A selected heading has its own *Bl* field per plate.
 - **Overprint & grain**: *Blend* (`--riso-blend`, Multiply or Normal), *Grain on the plates* (`--riso-mask`, off = solid ink) and
   *Grain size* (`--riso-grain-size`, the tile size; the page ships at 1126px). The Style switch also sets `--riso-z`
   (1 = plates over the text, -1 = behind it).

@@ -93,10 +93,18 @@ editor for it (see `editor/README.md`).
   overlap it is near-black. A per-heading `--riso-*-x/-y/-a` always wins over the global sliders (the page ships several, tuned for
   classic), which is why the editor has a **Clear their own settings** button. `portfolio/index.html` carries the same tokens at their
   classic defaults (no editor there).
+- **Ink bleed (blur on the plates only).** `--riso-yellow-blur` and `--riso-magenta-blur` (a length, e.g. `.6px`) put `filter: blur(var(--riso-*-blur))` on the
+  yellow (`::before`) and magenta (`::after`) plates. The text itself is never blurred, so the cyan ink in overprint and the black text in classic
+  stay sharp (there is no separate black plate on headings: the text is it). They are deliberately **not declared in `:root`**: unset, the `var()` makes the
+  declaration invalid at computed-value time, which is no filter at all, so the default adds no filter layer (a `blur(0)` would). CSS applies `filter` before
+  `mask`, so the glyph edges soften while the grain specks stay crisp. The flat `text-shadow` fallback (h3 card title, unsupported browsers) uses the same
+  tokens as its blur radius. A heading can override them like the other plate values (`--riso-yellow-blur` on its own rule). Measured in Chromium with the
+  title's weight animation running: no change in frame counts at 0.6px or 2px, also at 4x CPU slowdown. Not measured in Firefox/Zen: this puts a filter on
+  layers that repaint every frame there, so check it before relying on it. `portfolio/index.html` has the same rules.
 - The editor's **Page & background > Header riso** has a **Style: Classic | Overprint** switch (a live preview: Overprint writes
   `--riso-z: 1`, `--riso-blend: multiply`, `--riso-ink: #1a84c4`, opacity .85 and 3px/3px shifts; Classic puts the shipped values back,
   and each style remembers its own settings while you flip), the three global sliders, ink colours, Blend, Grain on/off and size, and
-  selecting a heading shows **Riso plates (this heading)** with X/Y/opacity per plate plus text ink, Blend, Plates over/behind and Grain. A text shadow typed on a heading (the Text shadow control) is an extra
+  **Ink bleed** sliders (blur of the yellow and magenta plates), and selecting a heading shows **Riso plates (this heading)** with X/Y/opacity/Bl per plate plus text ink, Blend, Plates over/behind and Grain. A text shadow typed on a heading (the Text shadow control) is an extra
   flat shadow on top. Everything is off for increased contrast, forced colours and print. Browser support: Chrome 120+,
   Safari 16.4+, Firefox 128+ for the textured ghosts.
 
