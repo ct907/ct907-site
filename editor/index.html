@@ -979,7 +979,7 @@ async function fetchPage(path) {
 // Show a fetched page in the preview and start a clean editing session on it.
 function startPage(text) {
   q('#empty').style.display = 'grid'; q('#empty').textContent = 'Loading…';
-  source0 = text;
+  source0 = text; fields = [];   // the old panel's fields must not sync against the new page while it loads
   baseline = parseBlock(source0);
   state = { css: clone(baseline), text: [], images: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], fonts: [] }; originals.clear(); imgOrig.clear(); history = []; hIndex = -1; risoMem = {};
   for (const a of assets.values()) URL.revokeObjectURL(a.url);
