@@ -129,13 +129,6 @@
   .cssrow { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr) 16px; gap: 6px; align-items: center; margin-top: 6px; }
   .cssrow code { font: 11px/1.3 ui-monospace, Menlo, Consolas, monospace; color: #9ec5ff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cssrow .x { padding: 0; border: 0; background: none; color: var(--muted); font-size: 14px; }
-  .pics { list-style: none; margin: 0; padding: 0; }
-  .pics li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
-  .pics .pth { width: 56px; height: 56px; border-radius: 6px; border: 1px solid var(--line); background: #15171a; display: block; }
-  .pics .pmeta { min-width: 0; font-size: 12px; }
-  .pics .ptitle { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pics .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pics .btnrow { margin-top: 6px; }
   .thumbs { list-style: none; margin: 0; padding: 0; }
   .thumbs li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); }
   .thumbs img { width: 48px; height: 48px; object-fit: cover; border-radius: 5px; border: 1px solid var(--line); }
@@ -1302,7 +1295,7 @@ function numField(spec) {
     row,
     sync() {
       if (!sel && !spec.global) return;
-      if (document.activeElement !== input) input.value = fmt(spec.read(sel, sel ? win.getComputedStyle(sel) : null));
+      if (document.activeElement !== input) { const v = spec.read(sel, sel ? win.getComputedStyle(sel) : null); input.value = v == null ? '' : fmt(v); input.placeholder = v == null ? 'mixed' : ''; }
       row.classList.toggle('on', spec.on ? spec.on() : isTweaked(spec.props || [spec.prop], spec.target ? spec.target() : sel));
     },
   };
@@ -1352,9 +1345,10 @@ function colorSpec(hex, a) {
   const n = parseInt(hex.slice(1), 16); return `rgb(${n >> 16} ${(n >> 8) & 255} ${n & 255} / ${r3(a)})`;
 }
 function colorField(labelText, prop, opts = {}) {
-  const pick = h('input', { type: 'color', 'aria-label': labelText });
-  const text = h('input', { type: 'text', spellcheck: 'false', 'aria-label': labelText + ' value' });
-  const alpha = h('input', { type: 'number', min: 0, max: 1, step: 0.05, 'aria-label': labelText + ' opacity', title: 'Opacity 0–1' });
+  const aria = opts.aria || labelText;
+  const pick = h('input', { type: 'color', 'aria-label': aria });
+  const text = h('input', { type: 'text', spellcheck: 'false', 'aria-label': aria + ' value' });
+  const alpha = h('input', { type: 'number', min: 0, max: 1, step: 0.05, 'aria-label': aria + ' opacity', title: 'Opacity 0–1' });
   const reset = h('button', { class: 'x', type: 'button', 'aria-label': 'Reset', title: 'Reset this tweak', text: '×' });
   const row = h('div', { class: 'fc' }, h('span', { class: 'lab', text: labelText }), pick, text, alpha, reset);
   // opts.read: the computed property to read (default `prop`); opts.write: the properties to write (default [prop]);
@@ -1369,7 +1363,7 @@ function colorField(labelText, prop, opts = {}) {
     else { if (opts.ensure) opts.ensure(); for (const p of wr) setProp(p, v); }
   };
   const f = { sync() {
-    if (!opts.token && !sel) return; const c = read();
+    if (!opts.token && !opts.get && !sel) return; const c = read();
     if (document.activeElement !== pick) pick.value = c.hex;
     if (document.activeElement !== text) text.value = c.a >= 1 ? c.hex : colorSpec(c.hex, c.a);
     if (document.activeElement !== alpha) alpha.value = r3(c.a);
@@ -1526,23 +1520,23 @@ function risoGrainTick(perHeading) {
   fields.push({ sync() { if (perHeading && !sel) return; box.checked = now(); } });
   return h('label', { class: 'tick' }, box, 'Grain on the plates');
 }
-function typeSection() {
-  const cs = () => win.getComputedStyle(sel), tw = () => state.css[scopeKey()]?.[selectorFor(sel)] || {};
-  const famNow = () => cs().fontFamily.split(',')[0].trim().replace(/^["']|["']$/g, '');
-  const nameFor = (key) => { const k = key.replace(/^f:/, ''); const p = pageFonts.get(k), s = state.fonts.find((f) => fontKey(f.family) === k), g = gfByName.get(k); return (p && p.family) || (s && s.family) || (g && g.n) || k; };
-  // family: the site's two roles, fonts already on the page, then Google Fonts
-  const cin = h('input', { type: 'text', placeholder: 'e.g. Bricolage Grotesque', spellcheck: 'false', 'aria-label': 'Google font name' });
+/* ---- A font-family choice: the site's two roles, fonts already on the page, Google Fonts, or any Google font by name.
+   o.read() gives the current choice ('var(--display)', 'var(--text)', 'f:<key>' or '__mixed'), o.write(cssValue) records a pick.
+   o.noSite leaves out the two role entries (for pickers that set those roles themselves). Returns [the select row, the "other font" box]. ---- */
+const fontNameFor = (key) => { const k = key.replace(/^f:/, ''); const p = pageFonts.get(k), s = state.fonts.find((f) => fontKey(f.family) === k), g = gfByName.get(k); return (p && p.family) || (s && s.family) || (g && g.n) || k; };
+function familyField(o) {
+  const cin = h('input', { type: 'text', placeholder: 'e.g. Bricolage Grotesque', spellcheck: 'false', 'aria-label': (o.aria || 'Font family') + ': Google font name' });
   const cbtn = h('button', { type: 'button', class: 'primary', text: 'Use' }), cst = h('div', { class: 'muted', style: 'margin-top:4px' });
   const custom = h('div', { class: 'customfont', style: 'display:none' }, h('div', { style: 'display:flex;gap:6px' }, cin, cbtn), cst);
   const useCustom = async () => {
     cst.className = 'muted'; cst.textContent = 'Checking Google Fonts…'; cbtn.disabled = true;
-    try { const name = await loadCustomFont(cin.value); setProp('font-family', famCss(name)); commit(); cst.className = 'ok'; cst.textContent = `✓ ${name} loaded`; custom.style.display = 'none'; cin.value = ''; syncFields(); }
+    try { const name = await loadCustomFont(cin.value); o.write(famCss(name)); commit(); cst.className = 'ok'; cst.textContent = `✓ ${name} loaded`; custom.style.display = 'none'; cin.value = ''; syncFields(); }
     catch (err) { cst.className = 'err'; cst.textContent = err.message || String(err); }
     cbtn.disabled = false;
   };
   cbtn.addEventListener('click', useCustom); cin.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); useCustom(); } });
   const groups = () => {
-    const out = [{ label: 'Site fonts', items: [['var(--display)', 'Heading font (site)'], ['var(--text)', 'Body font (site)']] }];
+    const out = o.noSite ? [] : [{ label: 'Site fonts', items: [['var(--display)', 'Heading font (site)'], ['var(--text)', 'Body font (site)']] }];
     const onPage = [...pageFonts.values()].map((i) => i.family); if (onPage.length) out.push({ label: 'On this page', items: onPage.map((n) => ['f:' + fontKey(n), n]) });
     const added = state.fonts.filter((f) => !pageFonts.has(fontKey(f.family))).map((f) => f.family); if (added.length) out.push({ label: 'Added in this session', items: added.map((n) => ['f:' + fontKey(n), n]) });
     const taken = new Set([...onPage, ...added].map(fontKey));
@@ -1551,14 +1545,20 @@ function typeSection() {
     }
     out.push({ label: 'More', items: [['__custom', 'Other Google font…']] }); return out;
   };
-  const family = selectField({ label: 'Font family', aria: 'Font family (Google Fonts)', props: ['font-family'], options: groups,
-    read: () => { const r = tw()['font-family']; return r === 'var(--display)' || r === 'var(--text)' ? r : 'f:' + fontKey(famNow()); },
-    unknown: (v) => (v.startsWith('f:') ? v.slice(2) + ' (not a Google font)' : v),
+  const row = selectField({ label: o.label || 'Font family', aria: o.aria || 'Font family (Google Fonts)', props: ['font-family'], global: !!o.global, on: o.on, reset: o.reset, options: groups, read: o.read,
+    unknown: (v) => (v === '__mixed' ? 'Mixed' : v.startsWith('f:') ? v.slice(2) + ' (not a Google font)' : v),
     write: (v) => {
       if (v === '__custom') { custom.style.display = 'block'; cin.focus(); return; }
-      if (v === 'var(--display)' || v === 'var(--text)') { setProp('font-family', v); return; }
-      const name = nameFor(v); ensureFont(name); setProp('font-family', famCss(name));
+      if (v === '__mixed') return;
+      if (v === 'var(--display)' || v === 'var(--text)') { o.write(v); return; }
+      const name = fontNameFor(v); ensureFont(name); o.write(famCss(name));
     } });
+  return [row, custom];
+}
+function typeSection() {
+  const cs = () => win.getComputedStyle(sel), tw = () => state.css[scopeKey()]?.[selectorFor(sel)] || {};
+  const famNow = () => cs().fontFamily.split(',')[0].trim().replace(/^["']|["']$/g, '');
+  const [family, custom] = familyField({ read: () => { const r = tw()['font-family']; return r === 'var(--display)' || r === 'var(--text)' ? r : 'f:' + fontKey(famNow()); }, write: (v) => setProp('font-family', v) });
   const weight = selectField({ label: 'Weight', aria: 'Font weight', props: ['font-weight'],
     options: () => weightChoices(famNow()).map((w) => [String(w), `${w} ${WEIGHT_NAMES[w]}`]),
     read: () => String(Math.round((parseFloat(cs().fontWeight) || 400) / 100) * 100), write: (v) => setProp('font-weight', v) });
@@ -1686,7 +1686,7 @@ function buildPanel() {
   const sections = [];
   if (!doc) return;
   if (!sel) {
-    panel.append(...[h('p', { class: 'hint', style: 'padding-top:12px' }, 'Click anything on the page to select it. Drag to move, use the handles to resize, arrow keys to nudge (Shift = 10px), double-click text to retype, replace any picture from Pictures on this page below (or drop an image file onto it). Shift+click or Ctrl/Cmd+click adds to the selection (then whatever you change applies to all of it); Alt+click picks the innermost element. Duplicate and Delete are the buttons at the top of the panel for a selected element.'), addSection(), picturesSection(true), layersSection(), pageSection(true), tokensSection(), changesSection()].filter(Boolean));
+    panel.append(...[h('p', { class: 'hint', style: 'padding-top:12px' }, 'Click anything on the page to select it. Drag to move, use the handles to resize, arrow keys to nudge (Shift = 10px), double-click text to retype, select a picture and choose Replace image… (or drop an image file onto it). Shift+click or Ctrl/Cmd+click adds to the selection (then whatever you change applies to all of it); Alt+click picks the innermost element. Duplicate and Delete are the buttons at the top of the panel for a selected element.'), addSection(), layersSection(), pageSection(true), textStylesSection(true), tokensSection(), changesSection()].filter(Boolean));
     syncFields(); afterChange(); return;
   }
   const r = rangeFor(frameW), cs = win.getComputedStyle(sel), all = targets(), many = all.length > 1;
@@ -1732,7 +1732,7 @@ function buildPanel() {
          numField({ label: 'Frosted glass blur', aria: 'Frosted-glass blur in pixels (frosted plates only)', prop: '--blur', unit: 'px', step: 0.5, read: (e, c) => parseFloat(c.getPropertyValue('--blur')) || 0, write: (v) => setProp('--blur', r3(v) + 'px') }))),
     ...(!many && sel.hasAttribute('data-riso') ? [risoSection()] : []),
     borderSection(), fxSection(!!layerClass(sel)), layoutSection(), cssSection(),   // rotation lives here, and is a main control for a decorative layer
-    ...[picturesSection(false), layersSection(), pageSection(false), tokensSection(), changesSection()].filter(Boolean));
+    ...[layersSection(), pageSection(false), textStylesSection(false), tokensSection(), changesSection()].filter(Boolean));
   syncFields(); afterChange();
 }
 function imageBlock() {
@@ -1912,6 +1912,78 @@ function pageSection(open) {
       read: () => pageLen(), on: () => state.css[scopeKey()]?.body?.height != null,
       write: (v) => { setTweak(state.css, scopeKey(), 'body', 'height', remv(Math.max(200, Math.min(100000, v)))); renderLive(); },
       reset: () => { delTweak(state.css, scopeKey(), 'body', 'height'); renderLive(); } })));
+}
+
+/* ---- Text styles: one style per kind of text, for the whole page ---- */
+// Each role is a tag or class (Heading 1 = every <h1> …). Its style is written as ONE rule on that selector, at the width range being
+// previewed, so a change reaches every element of that kind. A field shows "mixed" while the elements differ. An element with settings
+// of its own (a tweak recorded for it) keeps winning over the style, because its selector is more specific; the section says how many.
+const TEXT_ROLES = [
+  { sel: 'h1', label: 'Heading 1' }, { sel: 'h2', label: 'Heading 2' }, { sel: 'h3', label: 'Heading 3' },
+  { sel: 'p', label: 'Body text' }, { sel: 'a', label: 'Links' }, { sel: '.label', label: 'Labels' },
+];
+const TEXT_PROPS = ['font-family', 'font-weight', 'font-size', 'line-height', 'letter-spacing', 'text-transform', 'color'];
+function textStylesSection(open) {
+  const els = (sl) => [...doc.querySelectorAll(sl)].filter((e) => !e.closest('#__ed') && !e.closest('[data-ed-del]') && !e.hasAttribute('data-ed-gone'));
+  const roles = TEXT_ROLES.filter((r) => els(r.sel).length);
+  const firstFamily = (v) => (v || '').split(',')[0].trim().replace(/^["']|["']$/g, '');
+  const siteFont = (name, label) => {
+    const own = () => state.css[tokScope(name)]?.[':root']?.[name] != null;
+    return familyField({ label, aria: `${label} (site-wide)`, noSite: true, global: true, on: own, reset: () => { delTweak(state.css, tokScope(name), ':root', name); renderLive(); },
+      read: () => 'f:' + fontKey(firstFamily(tokenValue(name))), write: (v) => setTok(name, v) });
+  };
+  const block = (r) => {
+    const all = () => els(r.sel), sc = () => scopeKey(), mine = () => state.css[sc()]?.[r.sel] || {};
+    const set = (p, v) => { setTweak(state.css, sc(), r.sel, p, v); renderLive(); };
+    const clear = (ps) => { for (const p of ps) delTweak(state.css, sc(), r.sel, p); renderLive(); };
+    const on = (...ps) => () => ps.some((p) => mine()[p] != null);
+    const same = (fn) => { const v = new Set(all().map((e) => fn(win.getComputedStyle(e)))); return v.size === 1 ? [...v][0] : null; };
+    const aria = (t) => `${r.label} ${t}`, r2 = (x) => Math.round(x * 100) / 100, r1000 = (x) => Math.round(x * 1000) / 1000;
+    const mixed = (v) => (v == null ? '__mixed' : v);
+    const [family, custom] = familyField({ label: 'Font family', aria: aria('font family'), global: true, on: on('font-family'), reset: () => clear(['font-family']),
+      read: () => { const t = mine()['font-family']; if (t === 'var(--display)' || t === 'var(--text)') return t; const v = same((c) => fontKey(firstFamily(c.fontFamily))); return v == null ? '__mixed' : 'f:' + v; },
+      write: (v) => set('font-family', v) });
+    const weight = selectField({ label: 'Weight', aria: aria('font weight'), global: true, props: ['font-weight'], on: on('font-weight'), reset: () => clear(['font-weight']),
+      options: () => weightChoices(all()[0] ? firstFamily(win.getComputedStyle(all()[0]).fontFamily) : '').map((w) => [String(w), `${w} ${WEIGHT_NAMES[w]}`]),
+      unknown: (v) => (v === '__mixed' ? 'Mixed' : v), read: () => mixed(same((c) => String(Math.round((parseFloat(c.fontWeight) || 400) / 100) * 100))), write: (v) => { if (v !== '__mixed') set('font-weight', v); } });
+    const textCase = selectField({ label: 'Text case', aria: aria('text case'), global: true, props: ['text-transform'], on: on('text-transform'), reset: () => clear(['text-transform']),
+      options: () => [['none', 'As typed'], ['uppercase', 'UPPERCASE'], ['lowercase', 'lowercase'], ['capitalize', 'Capitalize']],
+      unknown: (v) => (v === '__mixed' ? 'Mixed' : v), read: () => mixed(same((c) => c.textTransform)), write: (v) => { if (v !== '__mixed') set('text-transform', v); } });
+    const colour = colorField('Text colour', null, { aria: aria('text colour'), get: () => (all()[0] ? parseColor(win.getComputedStyle(all()[0]).color) : { hex: '#000000', a: 1 }), set: (hex, a) => set('color', colorSpec(hex, a)), on: on('color'), reset: () => clear(['color']) });
+    // Elements of this kind that have a setting of their own for what this style sets (a recorded tweak on a selector that only matches elements of this kind).
+    // While the style sets nothing yet, any text setting counts.
+    const active = () => TEXT_PROPS.filter((p) => mine()[p] != null);
+    const NAMES = { 'font-family': 'font', 'font-weight': 'weight', 'font-size': 'size', 'line-height': 'line height', 'letter-spacing': 'letter spacing', 'text-transform': 'case', color: 'colour' };
+    const owners = () => {
+      const css = state.css[sc()] || {}, list = all(), hit = new Set(), keys = [], want = active().length ? active() : TEXT_PROPS;
+      for (const [k, props] of Object.entries(css)) {
+        if (k === ':root' || TEXT_ROLES.some((x) => x.sel === k) || !want.some((p) => props[p] != null)) continue;
+        let m; try { m = [...doc.querySelectorAll(k)]; } catch { continue; }
+        const inside = m.filter((e) => list.includes(e)); if (!inside.length) continue;
+        inside.forEach((e) => hit.add(e)); if (inside.length === m.length) keys.push(k);
+      }
+      return { n: hit.size, keys };
+    };
+    const note = h('p', { class: 'muted', style: 'margin:8px 0 0' });
+    const clearBtn = h('button', { type: 'button', text: 'Clear their own settings', title: 'Remove the tweaks recorded on individual elements of this kind for what this style sets (all text settings while it sets nothing yet). Undo with Ctrl/Cmd+Z. Shared rules that also style other elements are left alone.',
+      onclick: () => { const { keys } = owners(), want = active().length ? active() : TEXT_PROPS; for (const k of keys) for (const p of want) delTweak(state.css, sc(), k, p); renderLive(); commit(); syncFields(); } });
+    fields.push({ sync() {
+      const t = all().length, { n } = owners(), a = active(), what = a.length ? a.map((p) => NAMES[p]).join(', ') : 'text settings';
+      note.textContent = n ? (a.length ? `${n} of ${t} have their own ${what} and keep it.` : `${n} of ${t} have text settings of their own and keep them when you set a style.`) : `Applies to all ${t} ${t === 1 ? 'element' : 'elements'} (${r.sel}) on the page.`;
+      clearBtn.style.display = n ? '' : 'none';
+    } });
+    return nested(`${r.label} (${all().length})`, family, custom, weight,
+      g2(numField({ label: 'Font size', aria: aria('font size in pixels'), unit: 'px', step: 0.5, global: true, on: on('font-size'), reset: () => clear(['font-size']), read: () => same((c) => r2(parseFloat(c.fontSize))), write: (v) => set('font-size', remv(v)) }),
+         numField({ label: 'Line height', aria: aria('line height (ratio)'), unit: '×', step: 0.05, global: true, on: on('line-height'), reset: () => clear(['line-height']), read: () => same((c) => (c.lineHeight === 'normal' ? 1.2 : r2(parseFloat(c.lineHeight) / parseFloat(c.fontSize)))), write: (v) => set('line-height', String(r3(v))) }),
+         numField({ label: 'Letter spacing', aria: aria('letter spacing in em'), unit: 'em', step: 0.01, global: true, on: on('letter-spacing'), reset: () => clear(['letter-spacing']), read: () => same((c) => (c.letterSpacing === 'normal' ? 0 : r1000(parseFloat(c.letterSpacing) / parseFloat(c.fontSize)))), write: (v) => set('letter-spacing', r3(v) + 'em') })),
+      textCase, colour, note, h('div', { class: 'btnrow' }, clearBtn));
+  };
+  const showSite = tokenValue('--display') !== '' || tokenValue('--text') !== '';
+  return sec('Text styles (whole page)', open,
+    h('p', { class: 'muted', style: 'margin:0 0 4px', text: `One style for every element of a kind, at ${rangeFor(frameW).label} width. A field says “mixed” while the elements differ; typing a value gives them all the same one. An element with its own settings keeps them.` }),
+    ...(showSite ? [h('div', { class: 'sub', text: 'Site fonts' }), ...siteFont('--display', 'Heading font'), ...siteFont('--text', 'Body font'),
+      h('p', { class: 'muted', style: 'margin:4px 0 0', text: 'The two font roles every element falls back to. Elements with a font of their own (such as Merriweather on desktop) keep it.' })] : []),
+    ...(roles.length ? [h('div', { class: 'sub', text: 'Kinds of text' }), ...roles.map(block)] : [h('p', { class: 'muted', text: 'No headings, paragraphs or links on this page.' })]));
 }
 
 /* ---- Add layers: text / images inside a box, or floating decoration ---- */
@@ -2241,36 +2313,6 @@ function imageSection(img, via = false) {
     h('label', { class: 'tick', style: 'margin-top:4px' }, 'Longest side', ms, h('span', { class: 'muted', text: 'px (blank = automatic)' })),
     fitRow, g2(posField('Focal point, horizontal', 'Focal point, horizontal in percent', 0), posField('Focal point, vertical', 'Focal point, vertical in percent', 1)),
     h('p', { class: 'muted', style: 'margin:8px 0 0', text: 'The new file is uploaded to ' + IMG_DIR + '/ when you push. You can also drop an image file onto any picture.' }));
-}
-
-/* ---- Pictures on this page: every <img>, each with its own Replace button (no need to find and click it first) ---- */
-const pagePictures = () => [...doc.querySelectorAll('img')].filter((im) => !im.closest('#__ed') && !im.hasAttribute('data-ed-gone') && !im.closest('[data-ed-del]') && !layerClass(im) && !im.closest('[data-ed-layer]'));
-function drawThumb(cv, src) {   // a small preview of a picture from the page (drawn, not loaded: the editor's own policy only allows blob: images)
-  const paint = () => { try { const w = src.naturalWidth, h2 = src.naturalHeight; if (!w || !h2) return; const c = cv.getContext('2d'), k = Math.max(cv.width / w, cv.height / h2); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(src, (cv.width - w * k) / 2, (cv.height - h2 * k) / 2, w * k, h2 * k); cv.dataset.ready = '1'; } catch {} };
-  if (src.complete && src.naturalWidth) paint(); else src.addEventListener('load', paint, { once: true });
-}
-function picturesSection(open) {
-  const imgs = pagePictures(); if (!imgs.length) return null;
-  const ul = h('ul', { class: 'pics' });
-  imgs.forEach((im, i) => {
-    const s = selectorFor(im), entry = state.images.find((x) => x.sel === s), r = im.getBoundingClientRect();
-    const alt = (im.getAttribute('alt') || '').trim(), name = entry ? entry.name : shortSrc(imgOrig.get(im) ?? im.getAttribute('src') ?? '');
-    const thumb = h('canvas', { class: 'pth', width: 96, height: 96, 'aria-hidden': 'true' }); drawThumb(thumb, im);
-    const file = h('input', { type: 'file', accept: 'image/*,.avif', hidden: true, 'aria-label': `Choose a replacement for picture ${i + 1}` });
-    file.addEventListener('change', () => { const f = file.files[0]; file.value = ''; if (f) replaceImage(im, f); });
-    const inCopy = !!cloneRootOf(im);
-    ul.append(h('li', { 'data-pic': String(i) }, thumb,
-      h('div', { class: 'pmeta' },
-        h('div', { class: 'ptitle', text: alt || 'No description (alt text)', title: alt }),
-        h('div', { class: 'muted' }, entry ? h('b', { style: 'color:var(--ok)', text: 'Replaced' }) : null, entry ? ' · ' : '', name),
-        h('div', { class: 'muted', text: `Shown at ${Math.round(r.width)}×${Math.round(r.height)}${im.naturalWidth ? ` · file ${im.naturalWidth}×${im.naturalHeight}` : ''}` }),
-        h('div', { class: 'btnrow' },
-          h('button', { type: 'button', text: 'Show', title: 'Select this picture on the page', 'aria-label': `Show picture ${i + 1} on the page`, onclick: () => select(im, true) }),
-          h('button', { type: 'button', class: 'primary', text: entry ? 'Replace again…' : 'Replace…', 'aria-label': `Replace picture ${i + 1}`, disabled: inCopy, onclick: () => file.click() }),
-          entry ? h('button', { type: 'button', text: 'Revert', title: 'Go back to the original picture', onclick: () => { state.images = state.images.filter((x) => x.sel !== s); renderLive(); commit(); buildPanel(); } }) : null),
-        file)));
-  });
-  return sec(`Pictures on this page (${imgs.length})`, open, ul, h('p', { class: 'muted', style: 'margin:8px 0 0', text: 'Pick a new file for any picture: it is resized for the web and uploaded to ' + IMG_DIR + '/ when you push. You can also drop a file onto a picture in the preview.' }));
 }
 
 const slug = (n) => n.toLowerCase().replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'image';

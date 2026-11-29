@@ -185,9 +185,13 @@ editor for it (see `editor/README.md`).
   editable. Folders starting with `_` or `.` (e.g. `_tools/`) are left out. Switching with unsaved changes asks first and clears
   the saved draft. The home page's own token sliders (grid, grain, glass, riso) only show on a page that defines those tokens
   (`portfolio/` copies them, so it has them).
-- **Pictures.** `picturesSection` lists every `<img>` that isn't an editor layer, each with its own Replace; a frame holding exactly
-  one picture shows that picture's Image controls (`imageSection(img, true)`). Thumbnails are drawn onto a `<canvas>` because the
-  editor's Content-Security-Policy only allows `blob:` images.
+- **Pictures.** There is no list of the page's pictures: you select the picture on the page. A selected `<img>` shows the Image
+  section; a frame holding exactly one picture shows that picture's controls (`imageSection(img, true)`); a file can also be dropped
+  on a picture. (A list existed briefly and was removed on purpose: selecting on the page is the preferred workflow.)
+- **Global text styles.** `textStylesSection` writes one rule per kind of text (`TEXT_ROLES`: h1, h2, h3, p, a, .label) at the
+  previewed width, plus the `--display` / `--text` site font roles. Fields read `null` / `'__mixed'` when the elements differ
+  (`numField` shows a blank "mixed"). A per-element tweak is more specific than the role's tag selector, so it wins; the block counts
+  those and offers **Clear their own settings**. The font picker is the shared `familyField` (also used by the Type section).
 - **Labels are written in full, and headers are big (standing rule for the panel).** No abbreviations in a visible label: *Move
   horizontally*, *Letter spacing*, *Frosted glass blur*, not X / LS / Bl. New controls follow it (the design-token rows get names from
   `TOKEN_NAMES`, with the CSS variable in the tooltip). Section headers are 15px, nested ones 13.5px; number fields put the label above

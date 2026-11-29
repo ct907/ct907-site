@@ -35,7 +35,8 @@ and it is never written into the page.
 | Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z | Undo, redo |
 | Drag the orange **⇅ push this & below** grip (or use **Move this & everything below** in the panel) | Move the element and everything under it together |
 | **Page & background** in the panel (press Esc to deselect) | Grid, cyan, magenta and paper-grain opacity; frosted-glass blur; the riso style on headings (Classic / Overprint) and on pictures (live filter); page length |
-| **Pictures on this page** in the panel (every picture on the page, each with **Replace…**), **Replace image…** on a selected picture, or drop an image file onto a picture | Swap a picture for your own file |
+| Select a picture (or a frame with one picture in it) and choose **Replace image…**, or drop an image file onto a picture | Swap a picture for your own file |
+| **Text styles (whole page)** in the panel | Set the font, size, weight, spacing, case and colour of every heading, paragraph, link or label at once (see *Global text styles*) |
 | **Add layers** in the panel | Add new text, a heading or an image *inside a box*, or floating *decoration* |
 | The purple ✦ handle on a decorative layer, or the **Layers** list | Select a layer that sits behind the page content |
 | **390 / 820 / 1280 / 1440 / 1920** or the Width box | Preview at that screen width |
@@ -123,6 +124,25 @@ managed `<link>` to the page's `<head>`, between marker comments, asking Google 
 Fonts the page already loads (Signika and Lora) are never requested twice. A font that no CSS refers to any more is taken out of the
 link again, and the block disappears when it would be empty, so undoing every font choice gives back the original file byte for byte.
 Each font you add costs visitors a download, so use a few. (Keep the Slow Food Album pages' own fonts as they are; see `CLAUDE.md`.)
+
+### Global text styles
+
+**Text styles (whole page)** (the panel when nothing is selected, or collapsed below the other sections when something is) sets one
+style for every element of a kind, instead of selecting them one by one:
+
+- **Site fonts**: *Heading font* and *Body font* write the page's two font roles (`--display`, `--text`) and so reach everything that
+  falls back to them. An element with a font of its own (such as Merriweather on desktop) keeps it.
+- **Kinds of text**: *Heading 1*, *Heading 2*, *Heading 3*, *Body text* (`p`), *Links* (`a`) and *Labels* (`.label`), each with
+  *Font family*, *Weight*, *Font size*, *Line height*, *Letter spacing*, *Text case* and *Text colour*. Only the kinds that exist on
+  the page are listed, with how many elements there are.
+- A change is written as **one rule on that selector** (`h2 { font-size: … !important }`) for the width range you are previewing, so
+  it is one line in the pull request however many elements it reaches.
+- **Mixed.** While the elements of a kind differ (the page's paragraphs have many sizes) the field is blank and says *mixed*; typing
+  a value gives all of them the same one. Check the count before you do that to *Body text* or *Links*: they are not all alike.
+- **Elements with their own settings keep them.** A tweak recorded for one element wins over the kind's style. The block says how many
+  elements have their own setting for what the style sets (*2 of 12 have their own size and keep it*), and **Clear their own
+  settings** removes those tweaks so the whole kind follows the style (one undo step; a rule that also styles other elements is
+  left alone).
 
 ### Border, shadow, filters, transform, layout
 
@@ -258,15 +278,9 @@ layer's picture file stays in `assets/images/`.
 
 ### Replacing pictures
 
-There are three ways in; use whichever is easiest:
-
-- **Pictures on this page** (the panel when nothing is selected, or collapsed below the other sections when something is) lists
-  **every picture on the page**, each with a thumbnail, its alt text, the file name and how big it is shown. **Replace…** picks a
-  new file for that one; **Show** selects it in the preview; **Revert** (after a replacement) brings the original back. This is
-  the way to reach a picture that is hard to click.
-- **Select a picture**, or a frame with exactly one picture in it (a portrait box, a card), and choose **Replace image…** in the
-  Image section. A frame shows the same controls for the picture inside it, so you don't have to select the picture itself first.
-- **Drop an image file** onto a picture in the preview.
+Select the picture you want to change **on the page** and choose **Replace image…** in the Image section. If the picture sits in a
+frame (a portrait box, a card), selecting the frame is enough: it shows the same controls for the one picture inside. You can also
+**drop an image file** onto a picture in the preview. **Revert** (after a replacement) brings the original back.
 
 The preview shows the new picture immediately, in the same frame. By default the file is **optimised for the web**: resized so its longest side is about three times the size
 it's shown at (you can set that) and re-encoded as WebP, never making a file bigger than the one you picked. Untick it
