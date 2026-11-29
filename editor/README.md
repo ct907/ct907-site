@@ -211,7 +211,7 @@ same paper grain as the page.
   heading (Ctrl/Cmd+Z brings them back). That is a lot of lines in the pull request, so use it deliberately.
 
 **Photo riso (live filter)** prints the pictures in riso inks without touching the files. The **Photos: Off | Riso print** switch turns it on for the
-portrait, the Slow Food card picture and the photo strip (not the album covers, icons or decorations). Each picture is split into cyan, magenta, yellow
+portrait, the Slow Food card picture and the photos on embed cards (not the album covers, icons or decorations). Each picture is split into cyan, magenta, yellow
 and black plates, each printed in an ink you choose (*Cyan plate ink* … *Black plate ink*: 17 Riso inks, the defaults are Blue, Fluorescent Pink, Yellow and
 Black), shifted a little (*Plate shift*, 0 to 8px; ships at 2px) and multiplied; *Mix with original* blends the print with the original picture. Select a
 picture (or a frame holding exactly one) and **Riso print (this picture)** switches that picture on or off by itself, including the ones the switch does
