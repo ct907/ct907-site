@@ -435,7 +435,7 @@ let settings = Object.assign({ owner: 'ct907', repo: 'ct907-site', base: 'main',
 let token = settings.remember ? (lsGet(LS.token) || '') : '';
 let source0 = '';
 let baseline = {};                 // tweaks that are already in the deployed page
-let state = { css: {}, text: [], images: [], layers: [], removed: [], deleted: [], renames: [], fonts: [] }; // baseline + this session's tweaks (images: replaced pictures, files in `assets`; layers: new text/images; removed: pushed layers to delete)
+let state = { css: {}, text: [], images: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], fonts: [] }; // baseline + this session's tweaks (images: replaced pictures, files in `assets`; layers: new text/images; removed: pushed layers to delete)
 const originals = new Map();       // element -> its original innerHTML (text edits). Keyed by element, not selector: a selector's :nth-child can shift when a copy is inserted
 const imgOrig = new Map();         // img element -> its original src attribute (image replacements)
 const assets = new Map();          // repo path -> { blob, url, file, ... }: the replacement files (too big for the undo history)
@@ -479,7 +479,7 @@ function commit(amend = false) {
   afterChange(); saveDraft();
 }
 function restore(i) {
-  hIndex = i; state = JSON.parse(history[hIndex]); push = null;
+  hIndex = i; state = JSON.parse(history[hIndex]); state.anchors ||= []; push = null;
   renderLive();
   if (sel && !sel.isConnected) { sel = null; selMore = []; updateOverlay(); }   // e.g. undoing the copy that was selected
   afterChange(); saveDraft(); buildPanelSoon();
@@ -498,9 +498,138 @@ function saveDraft() {
   if (pendingDraft) return;
   const all = diffCss(baseline, state.css), ops = { set: all.set.filter((x) => !newLayerSel(x[1])), del: all.del.filter((x) => !newLayerSel(x[1])) };
   if (!ops.set.length && !ops.del.length && !state.text.length) { lsDel(LS.draft); return; }
-  lsSet(LS.draft, JSON.stringify({ path: settings.path, ops, text: state.text, originals: [...originals].filter(([el]) => el.isConnected).map(([el, v]) => [selectorFor(el), v]), fonts: state.fonts }));
+  lsSet(LS.draft, JSON.stringify({ path: settings.path, ops, text: state.text, originals: [...originals].filter(([el]) => el.isConnected).map(([el, v]) => [selectorFor(el), v]), fonts: state.fonts, anchors: state.anchors }));
 }
 window.addEventListener('beforeunload', (e) => { if (summary().count) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- stable anchors ----------
+   A tweak is keyed on a selector. A position (:nth-child) or a class that other elements may share would silently point at the WRONG
+   element after a reorder or an addition. So the first tweak on an element gives it a data-ed attribute (data-ed="big-k3f9"), and
+   every rule for it is keyed on that: [data-ed="big-k3f9"]. Elements with an id keep the id, editor layers keep their class.
+   The attribute is shown in the preview at once and written into the page's HTML on push (state.anchors: path + signature, like a deletion). */
+const ANCHOR = 'data-ed';
+const SVG_NS_OK = (el) => el.namespaceURI === 'http://www.w3.org/1999/xhtml';
+const noAnch = (h2) => h2.replace(/ data-ed="[^"]*" data-ed-added=""/g, '');   // the preview-only anchors, out of a piece of markup that is compared with the source
+function wantsAnchor(el) {
+  return !!el && el.nodeType === 1 && SVG_NS_OK(el) && el !== doc.body && el !== root && !el.id && !el.hasAttribute(ANCHOR) && !layerClass(el)
+    && !el.closest('[data-ed-layer],[data-ed-gone],[data-ed-del],#__ed');
+}
+function newAnchorId(el) {
+  const base = (stableClasses(el)[0] || el.localName).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 14) || 'el', a = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  for (;;) {
+    let r = ''; for (let i = 0; i < 4; i++) r += a[Math.floor(Math.random() * a.length)];
+    const id = base + '-' + r;
+    if (!state.anchors.some((x) => x.id === id) && !source0.includes(`${ANCHOR}="${id}"`) && !doc.querySelector(`[${ANCHOR}="${id}"]`)) return id;
+  }
+}
+// Give every element in the list its anchor (one structural step, so the rules, text edits and picture swaps recorded under the old
+// selector are re-pointed to the new one). Returns how many were tagged.
+function ensureAnchors(list, opts = {}) {
+  const need = [...new Set(list)].filter(wantsAnchor), made = [];
+  for (const el of need) {
+    const path = pathOf(el); if (!path) continue;
+    const entry = { id: newAnchorId(el), path, sig: sigOf(el), label: label(el) };
+    try { const body = findBody(indexHtml(source0)), node = body && srcAt(body, path); if (node && sameSig(srcSig(node), entry.sig)) entry.fp = fpOf(source0, node); } catch {}
+    state.anchors.push(entry); made.push([el, entry]);   // pushed one by one so two elements in the list never draw the same id
+  }
+  if (!made.length) return 0;
+  const added = made.map(([, e]) => e); state.anchors = state.anchors.filter((a) => !added.includes(a));
+  withRekey(() => { state.anchors.push(...added); syncAnchors(); }, { extra: made.map(([el]) => el), keepPush: true });
+  return made.length;
+}
+// Keep the preview's data-ed attributes in step with state.anchors (undo / redo / reload all go through renderLive).
+function syncAnchors() {
+  if (!doc) return;
+  const want = new Map();
+  for (const a of state.anchors || []) { const el = liveAt(a.path); if (el) want.set(el, a.id); }
+  for (const n of doc.querySelectorAll('[data-ed-added]')) if (!want.has(n)) { n.removeAttribute(ANCHOR); n.removeAttribute('data-ed-added'); }
+  for (const [el, id] of want) { if (el.getAttribute(ANCHOR) !== id) el.setAttribute(ANCHOR, id); if (!el.hasAttribute('data-ed-added')) el.setAttribute('data-ed-added', ''); }
+}
+
+/* ---------- health check: tweaks that no longer fit the page ----------
+   Rules drift out of step with the markup over time. This finds (1) rules whose selector matches nothing any more, (2) rules that find
+   their element by position (:nth-child …) and would land on a different one after a reorder, and (3) one data-ed value on two elements.
+   Position-keyed rules can be anchored in one click; the move is verified by measuring every element at three widths before and after. */
+const POSITIONAL = /:(nth-child|nth-last-child|nth-of-type|nth-last-of-type|first-child|last-child|only-child|first-of-type|last-of-type)\b/;
+const UNTESTABLE = /::|:(hover|focus|focus-within|focus-visible|active|visited|target)\b/;   // a pseudo-state can't be tested by looking for the element
+function scanHealth() {
+  const out = { orphans: [], fragile: [], dups: [], rules: 0, anchored: 0, total: 0 };
+  if (!doc) return out;
+  const orphan = new Map(), fragile = new Map();
+  for (const sc of Object.keys(state.css)) for (const k of Object.keys(state.css[sc])) {
+    out.rules++;
+    if (k === ':root' || k === 'html' || k === 'body' || k === DECO_BASE || UNTESTABLE.test(k)) continue;
+    if (k.startsWith('[' + ANCHOR + '=')) out.anchored++;
+    let m; try { m = [...doc.querySelectorAll(k)].filter((n) => !n.closest('#__ed')); } catch { continue; }
+    if (!m.length) { (orphan.get(k) || orphan.set(k, { key: k, scopes: [] }).get(k)).scopes.push(sc); continue; }
+    if (POSITIONAL.test(k)) { const f = fragile.get(k) || fragile.set(k, { key: k, scopes: [], els: m }).get(k); f.scopes.push(sc); }
+  }
+  out.orphans = [...orphan.values()]; out.fragile = [...fragile.values()];
+  const seen = new Map(); for (const n of doc.querySelectorAll(`[${ANCHOR}]`)) (seen.get(n.getAttribute(ANCHOR)) || seen.set(n.getAttribute(ANCHOR), []).get(n.getAttribute(ANCHOR))).push(n);
+  out.dups = [...seen].filter(([, l]) => l.length > 1).map(([id, l]) => ({ id, n: l.length }));
+  out.total = out.orphans.length + out.fragile.length + out.dups.length;
+  return out;
+}
+// Where every element is, at three widths, so a change that should only re-key rules can be proven not to move anything.
+function layoutSnapshot() {
+  const keep = frame.style.width, widths = [390, 900, 1440], snap = new Map();
+  try {
+    for (const w of widths) {
+      frame.style.width = w + 'px'; void doc.body.offsetHeight;
+      for (const e of doc.body.querySelectorAll('*')) {
+        if (e.closest('#__ed')) continue; const r = e.getBoundingClientRect();
+        (snap.get(e) || snap.set(e, []).get(e)).push([r.left, r.top + win.scrollY, r.width, r.height].map((v) => Math.round(v * 2) / 2).join(','));
+      }
+    }
+  } finally { frame.style.width = keep; void doc.body.offsetHeight; }
+  return snap;
+}
+function layoutDiff(a, b) { const bad = []; for (const [e, v] of a) { const w = b.get(e); if (w && w.join('|') !== v.join('|')) bad.push(e); } return bad; }
+function anchorFragile() {
+  const h2 = scanHealth(), all = [...new Set(h2.fragile.filter((f) => f.els.length === 1).map((f) => f.els[0]))].filter(wantsAnchor);
+  if (!all.length) { toast('Nothing to anchor: the position-keyed rules match several elements (or none), so they need a look by hand.', 4200, 'warn'); return; }
+  // Anchor everything, measure, and if something moved leave out just the elements that caused it (a shared rule that out-ranks a bare
+  // attribute selector is the usual reason) and try again. If it can't be made safe, nothing is changed.
+  const before = layoutSnapshot(); let todo = all; const skipped = [];
+  for (let round = 0; round < 4 && todo.length; round++) {
+    ensureAnchors(todo); commit();
+    const bad = layoutDiff(before, layoutSnapshot());
+    if (!bad.length) {
+      buildPanelSoon();
+      toast(`Anchored ${todo.length} element${todo.length === 1 ? '' : 's'}; the page measures exactly the same at 390, 900 and 1440 px.` + (skipped.length ? ` Left alone, because anchoring ${skipped.length === 1 ? 'it' : 'them'} would have moved something (a shared rule out-ranks an anchor): ${skipped.slice(0, 3).map(label).join(', ')}${skipped.length > 3 ? '…' : ''}.` : '') + ' Push to save it.', skipped.length ? 9000 : 5200);
+      return;
+    }
+    undo();
+    const culprits = todo.filter((e) => bad.some((x) => x === e || e.contains(x)));
+    if (!culprits.length) break;
+    skipped.push(...culprits); todo = todo.filter((e) => !culprits.includes(e));
+  }
+  buildPanelSoon();
+  toast(`Anchoring would have moved things on the page (first: ${skipped[0] ? label(skipped[0]) : 'something'}), so it was undone. Nothing changed.`, 7000, 'err');
+}
+function removeOrphans(list) {
+  for (const o of list) for (const sc of o.scopes) { for (const p of Object.keys(state.css[sc]?.[o.key] || {})) delTweak(state.css, sc, o.key, p); }
+  renderLive(); commit(); buildPanelSoon();
+}
+function healthSection(open) {
+  const hl = scanHealth(), bad = hl.total > 0;
+  const kids = [];
+  kids.push(h('p', { class: 'muted', style: 'margin:0 0 6px', text: bad ? 'Some tweaks may not fit the page any more. Nothing is changed until you press a button.' : `All ${hl.rules} recorded rules point at elements that exist, and none depends on an element’s position.` }));
+  if (hl.orphans.length) {
+    kids.push(h('div', { class: 'sub', text: `Match nothing (${hl.orphans.length})` }), h('p', { class: 'muted', style: 'margin:0 0 4px', text: 'The element they styled is gone from the page (deleted, or the markup changed). They do nothing.' }));
+    kids.push(h('ul', { class: 'changes' }, ...hl.orphans.map((o) => h('li', {}, h('div', {}, h('code', { text: o.key })), h('button', { title: 'Remove these rules', 'aria-label': `Remove the rules for ${o.key}`, text: '×', onclick: () => removeOrphans([o]) })))));
+    kids.push(h('div', { class: 'btnrow' }, h('button', { type: 'button', text: `Remove all ${hl.orphans.length}`, onclick: () => removeOrphans(hl.orphans) })));
+  }
+  if (hl.fragile.length) {
+    const one = hl.fragile.filter((f) => f.els.length === 1).length;
+    kids.push(h('div', { class: 'sub', text: `Found by position (${hl.fragile.length})` }), h('p', { class: 'muted', style: 'margin:0 0 4px', text: 'These rules find their element by where it sits (for example the 3rd list item). If the page is reordered they would style a different element.' }));
+    kids.push(h('div', { class: 'btnrow' }, h('button', { type: 'button', class: 'primary', disabled: !one, text: one ? `Anchor ${one} rule${one === 1 ? '' : 's'}` : 'Nothing to anchor automatically', title: 'Tag each element with a stable data-ed attribute and move its rules onto it. The page is measured at three widths before and after, and the change is undone if anything moves.', onclick: anchorFragile })));
+    if (hl.fragile.length > one) kids.push(h('p', { class: 'muted', style: 'margin:4px 0 0', text: `${hl.fragile.length - one} match several elements at once (for example one rule per list), so they can’t be anchored automatically.` }));
+  }
+  if (hl.dups.length) kids.push(h('div', { class: 'sub', text: `Shared anchor (${hl.dups.length})` }), h('p', { class: 'warn', style: 'margin:0', text: `The same data-ed value is on more than one element (${hl.dups.map((d) => d.id).join(', ')}): a copy-pasted element kept its anchor. Rename it in the page’s HTML.` }));
+  kids.push(h('div', { class: 'btnrow' }, h('button', { type: 'button', text: 'Check again', onclick: () => buildPanel() })));
+  return sec(bad ? `Tweak health (${hl.total} to look at)` : 'Tweak health: all good', open === undefined ? bad : open, ...kids);
+}
 
 /* ---------- selectors ---------- */
 const VOLATILE = new Set(['in', 'is-read', 'fx', 'js']);
@@ -510,6 +639,7 @@ function selectorFor(e) {
   const part = (n) => {
     const lc = layerClass(n); if (lc) return '.' + lc;
     if (n.id) return '#' + W.CSS.escape(n.id);
+    if (n.hasAttribute(ANCHOR)) return `[${ANCHOR}="${n.getAttribute(ANCHOR)}"]`;   // stable: survives reordering and additions
     let p = n.localName + stableClasses(n).map((c) => '.' + W.CSS.escape(c)).join('');
     const sibs = [...n.parentElement.children];
     const mine = stableClasses(n), same = sibs.filter((s) => s.localName === n.localName && mine.every((c) => s.classList.contains(c)));   // a sibling with extra classes (a copy) matches this selector too
@@ -690,12 +820,12 @@ function renderLive() {
   let st = doc.getElementById('__ed_live');
   if (!st) { st = doc.createElement('style'); st.id = '__ed_live'; doc.head.append(st); }
   st.textContent = cssText(state.css);
-  syncFonts(); syncLayers(); syncDeleted();
+  syncFonts(); syncLayers(); syncDeleted(); syncAnchors();
   try { if (win.ct907RisoPhoto) win.ct907RisoPhoto(); } catch {}   // the page keeps the riso-print filter's numbers in step with the --riso-photo-* tokens
   for (const [node, orig] of originals) {
     if (!node.isConnected || (editing && editing.el === node)) continue;
     const s = selectorFor(node), t = state.text.find((x) => x.sel === s);
-    const want = t ? t.after : orig; if (node.innerHTML !== want) node.innerHTML = want;
+    const want = t ? t.after : orig; if (noAnch(node.innerHTML) !== want) { node.innerHTML = want; syncAnchors(); }
   }
   for (const [node, orig] of imgOrig) {
     if (!node.isConnected) continue;
@@ -711,6 +841,7 @@ let featherQueued = false;
 // With no element given these act on everything that is selected; with one, on just that element.
 function setProp(prop, value, scope = scopeKey(), el = null) {
   const list = el ? [el] : targets(); if (!list.length) return;
+  ensureAnchors(list);
   for (const t of list) setTweak(state.css, scope, selectorFor(t), prop, value);
   renderLive();
 }
@@ -771,7 +902,7 @@ function startPage(text) {
   q('#empty').style.display = 'grid'; q('#empty').textContent = 'Loading…';
   source0 = text;
   baseline = parseBlock(source0);
-  state = { css: clone(baseline), text: [], images: [], layers: [], removed: [], deleted: [], renames: [], fonts: [] }; originals.clear(); imgOrig.clear(); history = []; hIndex = -1; risoMem = {};
+  state = { css: clone(baseline), text: [], images: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], fonts: [] }; originals.clear(); imgOrig.clear(); history = []; hIndex = -1; risoMem = {};
   for (const a of assets.values()) URL.revokeObjectURL(a.url);
   assets.clear(); push = null;
   sel = null; selMore = []; hover = null; editing = null;
@@ -860,12 +991,27 @@ function onFrameLoad() {
   if (hasDraft) pendingDraft = draft;
   buildOverlay(); bindFrameEvents();
   // After a Reload of the preview the elements are new objects: find the ones recorded text edits and picture swaps belong to again.
+  syncAnchors();   // selectors recorded under [data-ed=…] need the attributes back before anything is looked up by them
   originals.clear(); imgOrig.clear();
   for (const t of state.text) { const el = safeQuery(t.sel); if (el) originals.set(el, t.before); }
   for (const x of state.images) { const el = safeQuery(x.sel); if (el) imgOrig.set(el, x.was); }
   renderLive(); tokBase = {}; for (const n of [...Object.keys(INKS), '--grain', ...RISO.map((r) => r.name), ...RISO_TOKENS, ...RISO_BLUR.map(([n]) => n), ...PHOTO_TOKENS, ...BLURS.map((b) => b.name)]) tokBase[n] = tokenValue(n);
   commit(); layoutFrame(); buildPanel();
-  if (hasDraft) offerDraft(draft);
+  if (hasDraft) offerDraft(draft); else offerHealth();
+}
+// A notice at load when some tweaks no longer fit the page (the panel's Tweak health section has the details and the buttons).
+function offerHealth() {
+  const hl = scanHealth(); if (!hl.total) return;
+  const bits = [hl.orphans.length ? `${hl.orphans.length} match nothing` : '', hl.fragile.length ? `${hl.fragile.length} find their element by position` : '', hl.dups.length ? `${hl.dups.length} share an anchor` : ''].filter(Boolean);
+  const t = q('#toast'); clearTimeout(toastTimer);
+  t.replaceChildren(h('span', { text: `Tweak health: ${bits.join(', ')}.` }),
+    h('button', { class: 'primary', text: 'Review', onclick: () => { t.classList.remove('on'); openHealth(); } }),
+    h('button', { text: 'Dismiss', onclick: () => t.classList.remove('on') }));
+  t.classList.add('on'); toastTimer = setTimeout(() => t.classList.remove('on'), 12000);
+}
+function openHealth() {
+  if (sel) clearSel();
+  setTimeout(() => { const d = [...panel.querySelectorAll(':scope > details')].find((x) => /Tweak health/.test(x.querySelector('summary').textContent)); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }, 60);
 }
 function offerDraft(d) {
   const n = d.ops.set.length + d.ops.del.length + d.text.length;
@@ -873,6 +1019,7 @@ function offerDraft(d) {
   t.replaceChildren(h('span', { text: `Restore ${n} unsaved change${n > 1 ? 's' : ''} from last time?` }),
     h('button', { class: 'primary', text: 'Restore', onclick: () => {
       pendingDraft = null;
+      state.anchors = d.anchors || []; syncAnchors();
       state.css = applyOps(baseline, d.ops); state.text = d.text; state.fonts = d.fonts || []; for (const [k, v] of d.originals) { const el = safeQuery(k); if (el) originals.set(el, v); }
       renderLive(); commit(); t.classList.remove('on'); toast('Restored.', 1800);
     } }),
@@ -1092,6 +1239,7 @@ function pushTo(total) {
   if (total > MAX_PUSH) { total = MAX_PUSH; pushNote = `Limited to ${MAX_PUSH} px.`; }
   const delta = total - s.applied; if (!delta) return;
   const rp = rootPx(), sc = s.scope, css = state.css;
+  if (total !== 0 && ensureAnchors(s.units.map((u) => u.el))) for (const u of s.units) u.sel = selectorFor(u.el);   // tag the blocks that are about to get a rule
   for (const u of s.units) {
     if (total === 0) {   // back where we started: put back exactly what was there, not a rounded copy
       if (u.rec0 != null) setTweak(css, sc, u.sel, 'translate', u.rec0); else delTweak(css, sc, u.sel, 'translate');
@@ -1221,7 +1369,7 @@ function sanitize(node) {
 }
 function startTextEdit(el) {
   if (!isTextual(el)) { toast("This element has no editable text. Double-click the text itself.", 2600); return; }
-  const s = selectorFor(el); if (!layerOf(el) && !cloneRootOf(el) && !originals.has(el)) originals.set(el, el.innerHTML);
+  const s = selectorFor(el); if (!layerOf(el) && !cloneRootOf(el) && !originals.has(el)) originals.set(el, noAnch(el.innerHTML));
   editing = { el, sel: s, start: el.innerHTML };
   el.setAttribute('contenteditable', 'true'); el.spellcheck = false;
   const paste = (ev) => { ev.preventDefault(); doc.execCommand('insertText', false, (ev.clipboardData || win.clipboardData).getData('text/plain')); };
@@ -1686,7 +1834,7 @@ function buildPanel() {
   const sections = [];
   if (!doc) return;
   if (!sel) {
-    panel.append(...[h('p', { class: 'hint', style: 'padding-top:12px' }, 'Click anything on the page to select it. Drag to move, use the handles to resize, arrow keys to nudge (Shift = 10px), double-click text to retype, select a picture and choose Replace image… (or drop an image file onto it). Shift+click or Ctrl/Cmd+click adds to the selection (then whatever you change applies to all of it); Alt+click picks the innermost element. Duplicate and Delete are the buttons at the top of the panel for a selected element.'), addSection(), layersSection(), pageSection(true), textStylesSection(true), tokensSection(), changesSection()].filter(Boolean));
+    panel.append(...[h('p', { class: 'hint', style: 'padding-top:12px' }, 'Click anything on the page to select it. Drag to move, use the handles to resize, arrow keys to nudge (Shift = 10px), double-click text to retype, select a picture and choose Replace image… (or drop an image file onto it). Shift+click or Ctrl/Cmd+click adds to the selection (then whatever you change applies to all of it); Alt+click picks the innermost element. Duplicate and Delete are the buttons at the top of the panel for a selected element.'), addSection(), layersSection(), pageSection(true), textStylesSection(true), healthSection(), tokensSection(), changesSection()].filter(Boolean));
     syncFields(); afterChange(); return;
   }
   const r = rangeFor(frameW), cs = win.getComputedStyle(sel), all = targets(), many = all.length > 1;
@@ -1732,7 +1880,7 @@ function buildPanel() {
          numField({ label: 'Frosted glass blur', aria: 'Frosted-glass blur in pixels (frosted plates only)', prop: '--blur', unit: 'px', step: 0.5, read: (e, c) => parseFloat(c.getPropertyValue('--blur')) || 0, write: (v) => setProp('--blur', r3(v) + 'px') }))),
     ...(!many && sel.hasAttribute('data-riso') ? [risoSection()] : []),
     borderSection(), fxSection(!!layerClass(sel)), layoutSection(), cssSection(),   // rotation lives here, and is a main control for a decorative layer
-    ...[layersSection(), pageSection(false), textStylesSection(false), tokensSection(), changesSection()].filter(Boolean));
+    ...[layersSection(), pageSection(false), textStylesSection(false), healthSection(), tokensSection(), changesSection()].filter(Boolean));
   syncFields(); afterChange();
 }
 function imageBlock() {
@@ -2038,13 +2186,14 @@ async function addImageLayer(where, file) {
 /* Putting an element into the preview (a layer, a copy) or taking one out changes what :nth-child(k) means for its later siblings.
    Rules, text edits and picture swaps are recorded under selectors, so every one that depends on a position is looked up first and
    renamed afterwards, to keep pointing at the same element. (Undo and redo restore whole snapshots, which already agree.) */
-function withRekey(change) {
-  const pos = (sl) => { if (!/:nth-child\(/.test(sl)) return null; let m; try { m = doc.querySelectorAll(sl); } catch { return null; } return m.length === 1 ? m[0] : null; };
+function withRekey(change, opts = {}) {
+  const extra = new Set(opts.extra || []);
+  const pos = (sl) => { let m; try { m = doc.querySelectorAll(sl); } catch { return null; } return m.length === 1 && (/:nth-child\(/.test(sl) || extra.has(m[0])) ? m[0] : null; };
   const css = [], text = [], imgs = [];
   for (const sc of Object.keys(state.css)) for (const k of Object.keys(state.css[sc])) { const e = pos(k); if (e) css.push([sc, k, e]); }
   for (const t of state.text) { const e = pos(t.sel); if (e) text.push([t, e]); }
   for (const x of state.images) { const e = pos(x.sel); if (e) imgs.push([x, e]); }
-  push = null;
+  if (!opts.keepPush) push = null;
   change();
   const moves = css.map(([sc, k, e]) => [sc, k, selectorFor(e), state.css[sc] && state.css[sc][k]]).filter(([sc, k, nk, props]) => props && nk !== k);
   for (const [sc, k] of moves) delete state.css[sc][k];
@@ -2093,6 +2242,7 @@ function markDeleted(el) {
     }
     if (!Object.keys(state.css[sc]).length) delete state.css[sc];
   }
+  entry.gone.anchors = (state.anchors || []).filter((a) => inside(liveAt(a.path))); state.anchors = (state.anchors || []).filter((a) => !entry.gone.anchors.includes(a));
   entry.gone.text = state.text.filter((t) => inside(safeQuery(t.sel))); state.text = state.text.filter((t) => !entry.gone.text.includes(t));
   entry.gone.images = state.images.filter((x) => inside(safeQuery(x.sel))); state.images = state.images.filter((x) => !entry.gone.images.includes(x));
   entry.gone.layers = state.layers.filter((l) => l.where !== 'deco' && inside(liveAt(l.parent)));
@@ -2108,7 +2258,7 @@ function restoreDeleted(d) {
   state.deleted = state.deleted.filter((x) => x !== d);
   const g = d.gone || {};
   for (const [sc, k, props] of g.css || []) for (const [pr, v] of Object.entries(props)) setTweak(state.css, sc, k, pr, v);
-  state.text.push(...(g.text || [])); state.images.push(...(g.images || [])); state.layers.push(...(g.layers || [])); state.removed.push(...(g.removed || [])); state.deleted.push(...(g.deleted || []));
+  (state.anchors ||= []).push(...(g.anchors || [])); state.text.push(...(g.text || [])); state.images.push(...(g.images || [])); state.layers.push(...(g.layers || [])); state.removed.push(...(g.removed || [])); state.deleted.push(...(g.deleted || []));
 }
 function deleteSelection(list = targets()) {
   list = list.filter((e) => e && e.isConnected); if (!list.length) return;
@@ -2139,7 +2289,7 @@ const ID_ATTRS = ['aria-labelledby', 'aria-describedby', 'aria-controls', 'aria-
 function cleanClone(el, suffix) {
   const c = el.cloneNode(true), all = [c, ...c.querySelectorAll('*')];
   for (const n of all) {
-    for (const a of ['data-ed-layer', 'data-ed-gone', 'data-ed-del', 'contenteditable', 'spellcheck', 'data-riso']) n.removeAttribute(a);
+    for (const a of ['data-ed-layer', 'data-ed-gone', 'data-ed-del', ANCHOR, 'data-ed-added', 'contenteditable', 'spellcheck', 'data-riso']) n.removeAttribute(a);
     for (const v of VOLATILE) n.classList.remove(v);
     if (n.hasAttribute('class') && !n.getAttribute('class').trim()) n.removeAttribute('class');
     if (n.style && n.style.getPropertyValue('--edge-mask')) n.style.removeProperty('--edge-mask');   // drawn by the page's script, never saved
@@ -2433,7 +2583,8 @@ function summary() {
       if (m) { rows.splice(rows.indexOf(m), 1); rows.splice(rows.indexOf(d), 1); }
     }
   }
-  return { rows, text: state.text, images: state.images, layers: state.layers, removed: state.removed, deleted: state.deleted, count: rows.length + state.text.length + state.images.length + state.layers.length + state.removed.length + state.deleted.length };
+  const count = rows.length + state.text.length + state.images.length + state.layers.length + state.removed.length + state.deleted.length;
+  return { rows, text: state.text, images: state.images, layers: state.layers, removed: state.removed, deleted: state.deleted, anchors: state.anchors || [], count: count || ((state.anchors || []).length ? 1 : 0) };
 }
 let changesHost = null;
 function changesSection() {
@@ -2635,6 +2786,29 @@ function rekeyForDeletions(css, goneNodes) {
   for (const [sc, nk, props] of moving) for (const [p, v] of Object.entries(props)) setTweak(css, sc, nk, p, v);
   return css;
 }
+// Put data-ed="id" on the element's start tag. The same safety rules as a deletion: the element must be where it was when the editor opened
+// (path, signature and, if known, attribute/text fingerprint), and the browser must read back the same elements plus the attribute.
+function addAnchorToSource(src, a) {
+  const idx = indexHtml(src); assertSameStructure(src, idx);
+  const body = findBody(idx); if (!body) throw new Error('no <body> found in the page');
+  const node = srcAt(body, a.path); if (!node) throw new Error('the element is not where it was when you opened the editor (the page changed)');
+  if (!sameSig(srcSig(node), a.sig)) throw new Error('the element is not where it was when you opened the editor (the page changed)');
+  if (a.fp) { const now = fpOf(src, node); if (now.attrs !== a.fp.attrs || now.text !== a.fp.text) throw new Error('the element’s content changed since you opened the editor (the page changed)'); }
+  if (new RegExp(`\\b${ANCHOR}\\s*=`).test(node.attrs)) throw new Error('the element already has a data-ed attribute (someone anchored it since you opened the editor)');
+  let pos = node.openEnd - 1; if (src[pos] !== '>') throw new Error('could not find the end of its start tag');
+  if (src[pos - 1] === '/') pos--;
+  while (pos > node.start && /\s/.test(src[pos - 1])) pos--;   // before any space that precedes ">" or "/>"
+  const out = src.slice(0, pos) + ` ${ANCHOR}="${a.id}"` + src.slice(pos);
+  const A = parseDoc(src), B = parseDoc(out), hit = B.querySelectorAll(`[${ANCHOR}="${a.id}"]`);
+  if (B.querySelectorAll('*').length !== A.querySelectorAll('*').length || hit.length !== 1 || hit[0].localName !== a.sig.tag) throw new Error('adding the attribute would change something else, so it was not applied');
+  return out;
+}
+function applyAnchors(src, anchors) {
+  let out = src; const done = [], failed = [];
+  for (const a of anchors) { try { out = addAnchorToSource(out, a); done.push(a); } catch (err) { failed.push({ ...a, why: err.message || String(err) }); } }
+  return { src: out, done, failed };
+}
+const dropKey = (css, key) => { for (const sc of Object.keys(css)) { delete css[sc][key]; if (!Object.keys(css[sc]).length) delete css[sc]; } };
 const descPath = (a, b) => { for (let i = 0; i < Math.max(a.path.length, b.path.length); i++) { const x = a.path[i] ?? -1, y = b.path[i] ?? -1; if (x !== y) return y - x; } return 0; };
 const dropCss = (css, cls) => { for (const sc of Object.keys(css)) { for (const k of Object.keys(css[sc])) if (hasCls(k, cls)) delete css[sc][k]; if (!Object.keys(css[sc]).length) delete css[sc]; } };
 const copyCss = (from, to, cls) => { for (const [sc, sels] of Object.entries(from)) for (const [k, props] of Object.entries(sels)) if (hasCls(k, cls)) for (const [pr, v] of Object.entries(props)) setTweak(to, sc, k, pr, v); };
@@ -2685,7 +2859,9 @@ function applyFonts(src, merged) {
 }
 function buildNewSource(remoteSrc) {
   const remoteCss = parseBlock(remoteSrc), merged = applyOps(remoteCss, diffCss(baseline, state.css));
-  const t = applyTextEdits(remoteSrc, state.text), im = applyImageEdits(t.src, state.images, settings.path);
+  const an = applyAnchors(remoteSrc, state.anchors || []);
+  for (const f of an.failed) dropKey(merged, `[${ANCHOR}="${f.id}"]`);   // never leave rules that point at an anchor that could not be written
+  const t = applyTextEdits(an.src, state.text), im = applyImageEdits(t.src, state.images, settings.path);
   let out = im.src; const layersPlaced = [], layersFailed = [], removedDone = [], removedFailed = [], deletedDone = [], deletedFailed = [];
   // New layers go in first and deletions last: every path is measured on the preview, where the doomed elements are still present.
   const placed = new Set();
@@ -2708,7 +2884,7 @@ function buildNewSource(remoteSrc) {
   let fonts = { added: [], removed: [], failed: '' };
   try { const fr = applyFonts(out, merged); out = fr.src; fonts = { added: fr.added, removed: fr.removed, failed: '' }; } catch (err) { fonts.failed = err.message || String(err); }
   out = replaceBlock(out, blockText(merged));
-  return { src: out, merged, fonts, applied: t.applied, failed: t.failed, imgApplied: im.applied, imgFailed: im.failed, layersPlaced, layersFailed, removedDone, removedFailed, deletedDone, deletedFailed };
+  return { src: out, merged, fonts, anchorsDone: an.done, anchorsFailed: an.failed, applied: t.applied, failed: t.failed, imgApplied: im.applied, imgFailed: im.failed, layersPlaced, layersFailed, removedDone, removedFailed, deletedDone, deletedFailed };
 }
 function prBody(s, built) {
   const lines = ['Visual tweaks made with the page editor (`/editor/`).', ''];
@@ -2723,6 +2899,8 @@ function prBody(s, built) {
     for (const r of built.removedDone) lines.push(`- Deleted layer \`.${r.cls}\``);
     lines.push('');
   }
+  if (built.anchorsDone.length) { lines.push('**Stable anchors**', `Added a \`data-ed\` attribute to ${built.anchorsDone.length} element(s) so the tweaks written for them are keyed on it (\`[data-ed="…"]\`) and survive a reorder of the page: ${built.anchorsDone.map((a) => `\`${a.id}\` (${a.label})`).join(', ')}`, ''); }
+  if (built.anchorsFailed.length) { lines.push('**Elements that could not be anchored automatically** (their tweaks were NOT written):'); for (const a of built.anchorsFailed) lines.push(`- ${a.label}: ${a.why}`); lines.push(''); }
   if (built.deletedDone.length) { lines.push('**Deleted elements**'); for (const d of built.deletedDone) lines.push(`- Deleted \`${d.sel}\` (\`${d.label}\`)`); lines.push(''); }
   if (built.deletedFailed.length) { lines.push('**Elements that could not be deleted automatically** (delete by hand):'); for (const d of built.deletedFailed) lines.push(`- \`${d.sel}\`: ${d.why}`); lines.push(''); }
   if (built.fonts.added.length || built.fonts.removed.length) {
@@ -2824,6 +3002,8 @@ function openReview() {
       h('ul', { class: 'thumbs' }, built.imgApplied.map((e) => h('li', {}, assets.get(e.path) ? h('img', { src: assets.get(e.path).url, alt: '' }) : h('span'),
         h('div', {}, h('div', {}, h('code', { text: e.path })), h('div', { class: 'muted', text: `${shortSrc(e.was)} → ${fmtBytes(e.bytes)}${e.w ? `, ${e.w}×${e.h}` : ''}` })))))] : null,
     (s.layers.length || s.removed.length) ? [h('div', { class: 'sub', text: 'Layers' }), h('ul', {}, [...built.layersPlaced.map((l) => h('li', {}, `Add ${describeLayer(l)}${l.kind === 'image' ? ` (uploads ${l.path})` : ''}`)), ...built.removedDone.map((r) => h('li', {}, `Delete layer .${r.cls}`))])] : null,
+    built.anchorsDone.length ? [h('div', { class: 'sub', text: `Stable anchors (${built.anchorsDone.length})` }), h('p', { class: 'muted', style: 'margin:0', text: `${built.anchorsDone.length} element${built.anchorsDone.length === 1 ? '' : 's'} get a data-ed attribute, so their tweaks stay attached if the page is reordered: ${built.anchorsDone.slice(0, 6).map((a) => a.label).join(', ')}${built.anchorsDone.length > 6 ? '…' : ''}` })] : null,
+    built.anchorsFailed.length ? h('p', { class: 'warn', text: `${built.anchorsFailed.length} element(s) can't be anchored automatically (${built.anchorsFailed[0].why}). Their tweaks are left out of this pull request and listed in its description.` }) : null,
     s.deleted.length ? [h('div', { class: 'sub', text: 'Deleted elements (removed from the page)' }), h('ul', {}, built.deletedDone.map((d) => h('li', {}, `Delete ${d.label}`)))] : null,
     built.deletedFailed.length ? h('p', { class: 'warn', text: `${built.deletedFailed.length} deletion(s) can't be made automatically (${built.deletedFailed[0].why}). Those elements stay in the page; they're listed in the PR description.` }) : null,
     (built.layersFailed.length || built.removedFailed.length) ? h('p', { class: 'warn', text: `${built.layersFailed.length + built.removedFailed.length} layer change(s) can't be made automatically (${[...built.layersFailed.map((f) => f.why), ...built.removedFailed.map((f) => f.why)][0]}). They won't be applied; they're listed in the PR description.` }) : null,
@@ -2859,7 +3039,7 @@ window.addEventListener('resize', () => { layoutFrame(); updateOverlay(); });
 layoutFrame(); renderPageSelect(); loadPage().then(discoverPages);
 
 // handy for debugging and for the automated tests
-window.__editor = { switchPage, discoverPages, fetchPage, normPage, redirectOf, get pageList() { return pageList; }, get state() { return state; }, get baseline() { return baseline; }, selectorFor, select: (e, reveal) => select(e, reveal), setWidth, scopeKey, undo, redo, summary, blockText, cssText, parseBlock, parseRules, replaceBlock, stripBlock, diffCss, applyOps, applyTextEdits, applyImageEdits, applyFonts, applyCustom, safeCssValue, qInfo, gfQ, GFONTS, loadCustomFont, ensureFont, get pageFonts() { return pageFonts; }, indexHtml, placeInFlow, placeDecor, removeLayerFromSource, addLayer, addImageLayer, deleteLayer, layerOf, layerClass, pathOf, liveAt, containerFor, buildNewSource, ensurePush, pushTo, pageLen, replaceImage, prepareImage, assets, inkAlpha, inkFor, tokScope, get guarded() { return guarded; }, get doc() { return doc; }, get sel() { return sel; }, get selMore() { return selMore; }, targets, selectMany, clearSel, toggleSel, deleteSelection, duplicateSelection, restoreDeleted, get history() { return history; }, setToken: (t) => { token = t; }, settings: () => settings };
+window.__editor = { scanHealth, anchorFragile, layoutSnapshot, layoutDiff, ensureAnchors, applyAnchors, renderLive, commit, switchPage, discoverPages, fetchPage, normPage, redirectOf, get pageList() { return pageList; }, get state() { return state; }, get baseline() { return baseline; }, selectorFor, select: (e, reveal) => select(e, reveal), setWidth, scopeKey, undo, redo, summary, blockText, cssText, parseBlock, parseRules, replaceBlock, stripBlock, diffCss, applyOps, applyTextEdits, applyImageEdits, applyFonts, applyCustom, safeCssValue, qInfo, gfQ, GFONTS, loadCustomFont, ensureFont, get pageFonts() { return pageFonts; }, indexHtml, placeInFlow, placeDecor, removeLayerFromSource, addLayer, addImageLayer, deleteLayer, layerOf, layerClass, pathOf, liveAt, containerFor, buildNewSource, ensurePush, pushTo, pageLen, replaceImage, prepareImage, assets, inkAlpha, inkFor, tokScope, get guarded() { return guarded; }, get doc() { return doc; }, get sel() { return sel; }, get selMore() { return selMore; }, targets, selectMany, clearSel, toggleSel, deleteSelection, duplicateSelection, restoreDeleted, get history() { return history; }, setToken: (t) => { token = t; }, settings: () => settings };
 })();
 </script>
 </body>
