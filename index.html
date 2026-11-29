@@ -521,6 +521,87 @@
     .strip .rot { transform: rotate(10deg); }
     :root:not([data-motion="reduced"]) .strip .rot:hover { transform: rotate(10deg) translateY(-6px) scale(1.03); }
 
+    /* ---------- personal projects (embeds) ----------
+       A freeform flex row of embeds under the photo strip. Each .embed is a <figure>: a display viewport (.embed-view, a fixed-size window
+       that clips whatever is shown in it) with a small caption (<figcaption>) pinned over its top-right corner. What the viewport shows
+       depends on data-embed: "github" (a card built here, topped up with live numbers from GitHub's public API), "instagram" (the
+       post's own embed, in an iframe) or anything else (a plain link card). Nothing here is a .glass plate on purpose: the editor's rules
+       for figure.glass / p.label.glass / li > a.glass are keyed by position and would catch them.
+       Per embed, set these custom properties in its style="" attribute (all optional):
+         --w / --h      viewport width and height (rem). Defaults come from data-embed, below.
+         --tilt         rotation of the whole embed (deg)
+         --drop         extra space above it, to stagger a row (rem). Ignored on phones, which show one embed per row.
+         --r            viewport corner radius
+         --cap-bg / --cap-ink / --cap-pin / --cap-tilt     the caption's plate, text, pin dot and tilt
+       The row wraps freely, but its width is fixed in rem per editor breakpoint (below), so wrapping, and with it the height of the
+       module, is the same at every width of a breakpoint: that is what lets the body { height } in the editor block stay exact. */
+    .projects { margin-top: 3.4rem; }
+    .projects > .label { margin: 0 auto 2.2rem; text-shadow: none; }   /* no riso plates on labels (h3 would get the flat ones) */
+    .embeds { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 2.4rem 2.4rem; margin: 0 auto; }
+    .embed {
+      --w: 20rem; --h: 12rem;
+      position: relative; flex: 0 1 var(--w); width: var(--w); max-width: 100%;
+      margin: var(--drop, 0) 0 0; rotate: var(--tilt, 0deg);
+      text-align: left; transition: transform .25s;
+    }
+    .embed[data-embed="github"] { --w: 20rem; --h: 12rem; }
+    .embed[data-embed="instagram"] { --w: 22rem; --h: 34rem; }   /* Instagram's own embed is a header, the picture and a footer: tall */
+    :root:not([data-motion="reduced"]) .embed:hover { transform: translateY(-4px); }
+    @media (min-width: 721px) and (max-width: 1099px) { .embeds { max-width: 45rem; } }
+    @media (max-width: 720px) { .embeds { max-width: 22.5rem; } .embed { margin-top: 0; } }
+
+    .embed-view {
+      position: relative; isolation: isolate; height: var(--h);
+      border: 1px solid #6a6764; border-radius: var(--r, .7rem); overflow: hidden;
+      background: var(--paper);                      /* a solid screen, so a transparent embed isn't see-through to the grid */
+      box-shadow: 1px 5px 1px rgba(0, 14, 37, .45);  /* the strip's drop shadow */
+    }
+    .embed-view > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--paper); opacity: 0; transition: opacity .3s ease; }
+    .embed-view > iframe.on { opacity: 1; }          /* shown once loaded; until then (or if it never loads) the card underneath is what you see */
+
+    /* The caption: a small plate pinned over the viewport's top-right corner (half on, half off its edge). It takes its own clicks (so the
+       editor can select and retype it) and covers only a sliver of the embed. Signika, because a caption is a label, and a <figcaption>
+       because the editor's p / a rules (Merriweather on desktop) don't reach it. */
+    .embed-cap {
+      position: absolute; z-index: 2; top: -.7rem; right: .9rem; max-width: calc(100% - 1.8rem);
+      padding: .36rem .7rem .34rem; border: 1px solid #6a6764; border-radius: .9rem;
+      background: var(--cap-bg, var(--paper)); color: var(--cap-ink, var(--ink));
+      font: 500 .68rem/1.25 var(--display); letter-spacing: .16em; text-transform: uppercase; text-align: right; text-wrap: balance;
+      rotate: var(--cap-tilt, 2deg);
+    }
+    .embed-cap::before {   /* the pin */
+      content: ""; display: inline-block; width: .5em; height: .5em; margin-right: .7em; border-radius: 50%;
+      background: var(--cap-pin, var(--accent)); vertical-align: .08em;
+    }
+
+    /* The card shown for GitHub projects, links and (until it loads, or if it can't) Instagram posts. The whole card is the link. Its text
+       sets its own fonts and colours, because the editor's desktop rules on the <a> itself (Merriweather 600) only reach the <a>. */
+    .embed-card {
+      position: absolute; inset: 0; display: flex; flex-direction: column; gap: .5rem; padding: 1.15rem 1.25rem 1.1rem;
+      color: var(--ink); text-decoration: none; transition: background-color .18s ease;
+    }
+    .embed-card:focus-visible { outline-offset: -.4rem; }   /* inside the card: the viewport clips an outline drawn outside it */
+    @media (hover: hover) { .embed-card:hover { background-color: var(--glass-hover); } }
+    .embed-card:active { background-color: var(--glass-press); }
+    .embed-src { display: flex; align-items: center; gap: .5rem; font: 500 .66rem/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+    .embed-src svg { flex: none; width: 1.1rem; height: 1.1rem; }
+    .embed-name { margin-top: .25rem; font: 600 1.3rem/1.2 var(--display); letter-spacing: -.005em; overflow-wrap: anywhere; color: var(--ink); }
+    .embed-name .own { font-weight: 400; color: var(--muted); }
+    .embed-desc {   /* shrinks and clips in a small viewport, so it can never run into the bottom row */
+      flex: 0 1 auto; min-height: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden;
+      font: 400 .8rem/1.5 var(--text); color: var(--ink);
+    }
+    /* The bottom row: the card's facts, then the accent arrow (as on the arrow links) pushed to the right. Every card ends with one, empty or not. */
+    .embed-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; margin-top: auto; font: 500 .72rem/1 var(--display); letter-spacing: .04em; color: var(--muted); }
+    .embed-meta::after {
+      content: ""; flex: none; margin-left: auto; width: 1.5rem; height: .9rem; background: var(--accent);
+      -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat;
+    }
+    .embed-meta > span { display: inline-flex; align-items: center; gap: .35rem; }
+    .embed-card [hidden] { display: none; }
+    .embed-meta svg { width: .9rem; height: .9rem; }
+    .embed-meta .dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--accent); }
+
     footer { text-align: center; padding-block: 1.6rem 3rem; }
     footer .name { --gx: .9em; --gy: .2em; --gr: .6em; font: 400 1.1rem/1.3 var(--display); letter-spacing: .02em; margin: 0 auto; }
     footer .year { --gx: .9em; --gy: .15em; --gr: .8em; font-size: .8rem; margin: .4rem auto 0; color: var(--muted); }
@@ -549,8 +630,8 @@
     /* ---------- reveal on scroll (content stays visible without JS) ----------
        Each glass item fades in on its own. Fading a whole section with opacity would stop
        backdrop-filter from seeing the grid behind it until the fade finished. */
-    :root.js:not([data-motion="reduced"]) .reveal:not(.in) :is(.glass, .badge) { opacity: 0; }
-    :root.js:not([data-motion="reduced"]) .reveal.in :is(.glass, .badge) { animation: rise .7s ease backwards; }
+    :root.js:not([data-motion="reduced"]) .reveal:not(.in) :is(.glass, .badge, .embed) { opacity: 0; }
+    :root.js:not([data-motion="reduced"]) .reveal.in :is(.glass, .badge, .embed) { animation: rise .7s ease backwards; }
     :root.js:not([data-motion="reduced"]) .portrait { opacity: 0; animation: portrait-in .9s .2s ease forwards; }
     @keyframes rise { from { opacity: 0; translate: 0 16px; } }
     @keyframes portrait-in {
@@ -611,10 +692,11 @@
       div.ux { translate: 0rem -1.0704rem !important; }
       #music-projects { translate: 0rem -2.2131rem !important; }
       #in-between { translate: 0rem -0.9274rem !important; }
-      footer.wrap { translate: 0rem -13.2123rem !important; }
+      footer.wrap { translate: 0rem -10.8743rem !important; }
       .ed-deco-tj9q { translate: -1.8572rem 6.6083rem !important; scale: 0.5 !important; }
       .ed-deco-1it7 { translate: -10.2857rem 20.5368rem !important; scale: 0.5 !important; }
-      body { height: 166.4371rem !important; }
+      body { height: 202.3331rem !important; }
+      .projects { translate: 0rem -7.5191rem !important; }
       #music-h { translate: 0rem 0.2858rem !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2.5px !important; --riso-magenta-x: 2px !important; --riso-magenta-a: 0.3 !important; }
       p.music-intro.glass { translate: 0rem 0.2858rem !important; font-size: 1.1429rem !important; }
       article.release.glass { translate: 0rem 0.2858rem !important; }
@@ -664,10 +746,11 @@
       div.ux { translate: 0rem 1.3148rem !important; }
       #music-projects { translate: 0rem 0.2768rem !important; }
       #in-between { translate: 0rem 0.8304rem !important; }
-      footer.wrap { translate: 0rem -2.1452rem !important; }
+      footer.wrap { translate: 0rem 0.0268rem !important; }
       .ed-deco-tj9q { translate: 2.2145rem -12.9064rem !important; scale: 0.55 !important; }
       .ed-deco-1it7 { translate: -18.6505rem -2.4913rem !important; scale: 0.5 !important; }
-      body { height: 155.4062rem !important; }
+      body { height: 179.3352rem !important; }
+      .projects { translate: 0rem -1.8446rem !important; }
       #music-h { translate: 0rem 1.1764rem !important; --riso-magenta-y: 2px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; --riso-magenta-a: 0.3 !important; }
       p.music-intro.glass { translate: 0rem 0.5536rem !important; font-size: 1.1073rem !important; width: 44.1869rem !important; max-width: none !important; }
       article.release.glass { translate: 1.3495rem 0.5536rem !important; }
@@ -719,7 +802,8 @@
       ul.arrows { translate: 0rem 6.1787rem !important; font-family: "Merriweather", serif !important; font-weight: 400 !important; font-size: 1.2245rem !important; }
       main { translate: 0rem 9.4438rem !important; }
       footer.wrap { translate: 0rem 18.6037rem !important; }
-      body { height: 177.2rem !important; }
+      body { height: 198.958rem !important; }
+      .projects { translate: 0rem 1.1584rem !important; }
       p.hello.glass { translate: -1.6856rem 1.6802rem !important; font-family: "Merriweather", serif !important; font-size: 1.0204rem !important; }
       div.ux { translate: 0rem -0.8253rem !important; }
       #music-projects { translate: 0rem 2.7373rem !important; }
@@ -863,6 +947,48 @@
         <figure class="glass" style="width:6rem;height:6rem"><img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-294de637-1cac-43b5-a982-a0c87fc9c54f.jpg?w=315&e=webp&cX=0&cY=2&cW=1080&cH=1076" alt="Photograph by Chris Tan" width="120" height="120" loading="lazy"></figure>
         <figure class="glass" style="width:7.7rem;height:9.55rem"><img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-505bbaff-72d6-4b28-97bd-fe4bdc99622f.webp?w=404&e=webp&cX=0&cY=87&cW=667&cH=827" alt="Photograph by Chris Tan" width="154" height="191" loading="lazy"></figure>
         <figure class="glass" style="width:7.9rem;height:5.25rem"><img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-96077cd0-817b-41d7-ae48-15446a45243b.jpg?w=415&e=webp&cX=0&cY=6&cW=5874&cH=3905" alt="Photograph by Chris Tan" width="158" height="105" loading="lazy"></figure>
+      </div>
+    </div>
+
+    <!-- Personal projects: a freeform row of embeds. How it works and how to style it: the "personal projects" CSS above and CLAUDE.md.
+         Each <figure class="embed"> is one viewport (.embed-view) plus its caption (<figcaption>, pinned to the top right). The link inside
+         is the one address each embed needs: a github.com/owner/repo link becomes a live repo card, an instagram.com/p/… or /reel/… link is
+         swapped for that post's own embed (the card stays as the fallback), any other link stays a plain card.
+         TODO: replace the Instagram profile card with selected posts (paste a post's address into the href of a copy of the card), add
+         more repos, and rewrite the captions and sample descriptions below to taste. -->
+    <div class="projects" id="personal-projects" role="group" aria-labelledby="projects-h">
+      <h3 class="label glass" id="projects-h">Personal Projects</h3>
+      <div class="embeds">
+
+        <figure class="embed" data-embed="github" style="--tilt:-1.5deg">
+          <div class="embed-view">
+            <a class="embed-card" href="https://github.com/ct907/ct907-site">
+              <span class="embed-src"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</span>
+              <span class="embed-name"><span class="own">ct907 /</span> ct907-site</span>
+              <span class="embed-desc" data-gh="desc">The site you are looking at: hand-written HTML and CSS, riso-print styling and a visual page editor.</span>
+              <span class="embed-meta">
+                <span data-gh="lang" hidden><i class="dot"></i><span class="n"></span></span>
+                <span data-gh="stars" hidden><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg><span class="n"></span></span>
+                <span data-gh="forks" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="4" cy="3.4" r="1.6"/><circle cx="12" cy="3.4" r="1.6"/><circle cx="8" cy="12.6" r="1.6"/><path d="M4 5v1.4c0 1 .7 1.7 1.7 1.7h4.6c1 0 1.7-.7 1.7-1.7V5M8 8.1V11"/></svg><span class="n"></span></span>
+                <span data-gh="updated" hidden>Updated <span class="n"></span></span>
+              </span>
+            </a>
+          </div>
+          <figcaption class="embed-cap">This website</figcaption>
+        </figure>
+
+        <figure class="embed" data-embed="instagram" style="--h:12rem; --tilt:1.5deg; --drop:2.6rem; --cap-tilt:-2deg">
+          <div class="embed-view">
+            <a class="embed-card" href="https://www.instagram.com/ct907/">
+              <span class="embed-src"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>Instagram</span>
+              <span class="embed-name">@ct907</span>
+              <span class="embed-desc">Selected posts will live here. The rest of it is on Instagram.</span>
+              <span class="embed-meta"></span>
+            </a>
+          </div>
+          <figcaption class="embed-cap">Follow along</figcaption>
+        </figure>
+
       </div>
     </div>
   </section>
@@ -1283,6 +1409,73 @@
     }
     window.ct907RisoInks = INKS; window.ct907RisoPhoto = apply;
     apply();
+  })();
+
+  /* ---------- personal projects: the embeds ----------
+     Each <figure class="embed" data-embed="…"> already holds a working link card, so with no script (or no network) the visitor gets the card.
+     This only tops it up, from the one address in the card's own link:
+       github    a github.com/owner/repo link: language, stars, forks and last push are read from GitHub's public API in the visitor's browser
+                 (no token, so the API's 60 requests an hour per visitor IP apply: the answer is kept in localStorage for 6 hours and any
+                 failure just leaves the card as written). A description typed into the card wins; an empty one is filled from GitHub.
+       instagram an instagram.com/p/…, /reel/… or /tv/… link: a lazy iframe on that post's own embed page is laid over the card and fades in
+                 once loaded. Instagram draws everything inside it (header, picture, footer), so it can be sized, clipped, tilted and
+                 captioned from out here but not restyled; and it only loads when the browser is about to show it.
+     Anything else (a profile link, another site) stays a plain card. */
+  (function () {
+    var TTL = 6 * 3600 * 1000;
+    function words(el) { return (el && el.textContent || '').replace(/\s+/g, ' ').trim(); }
+    function compact(n) { return n >= 1000 ? (Math.round(n / 100) / 10) + 'k' : String(n); }
+
+    function instagram(fig, a) {
+      var m = /instagram\.com\/(?:[^\/?#]+\/)?(p|reels?|tv)\/([\w-]+)/i.exec(a.href), view = fig.querySelector('.embed-view');
+      if (!m || !view) return;
+      var f = document.createElement('iframe'), cap = words(fig.querySelector('.embed-cap'));
+      f.src = 'https://www.instagram.com/' + (/^reel/i.test(m[1]) ? 'reel' : m[1].toLowerCase()) + '/' + m[2] + '/embed/';
+      f.title = 'Instagram post' + (cap ? ': ' + cap : '');
+      f.loading = 'lazy'; f.allow = 'encrypted-media'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.setAttribute('scrolling', 'no');
+      f.addEventListener('load', function () { f.classList.add('on'); });
+      view.appendChild(f);
+    }
+
+    function fill(fig, d) {
+      function put(key, text) {
+        var box = fig.querySelector('[data-gh="' + key + '"]'), n = box && box.querySelector('.n');
+        if (!box || !n || text == null || text === '') return;
+        n.textContent = text; box.removeAttribute('hidden');
+      }
+      var desc = fig.querySelector('[data-gh="desc"]');
+      if (desc && !words(desc) && d.description) desc.textContent = d.description;
+      put('lang', d.language);
+      put('stars', d.stargazers_count > 0 ? compact(d.stargazers_count) : '');
+      put('forks', d.forks_count > 0 ? compact(d.forks_count) : '');
+      var when = d.pushed_at && new Date(d.pushed_at);
+      if (when && !isNaN(when)) put('updated', when.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }));
+    }
+
+    function github(fig, a) {
+      var m = /github\.com\/([\w.-]+)\/([\w.-]+)/i.exec(a.href);
+      if (!m) return;
+      var key = 'ct907-gh:' + m[1].toLowerCase() + '/' + m[2].toLowerCase(), hit = null;
+      try { hit = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+      if (hit && hit.d && Date.now() - hit.t < TTL) { fill(fig, hit.d); return; }
+      if (!window.fetch) return;
+      fetch('https://api.github.com/repos/' + m[1] + '/' + m[2], { headers: { Accept: 'application/vnd.github+json' } })
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (d) {
+          var keep = { description: d.description, language: d.language, stargazers_count: d.stargazers_count, forks_count: d.forks_count, pushed_at: d.pushed_at };
+          try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d: keep })); } catch (e) {}
+          fill(fig, keep);
+        })
+        .catch(function () {});
+    }
+
+    var figs = document.querySelectorAll('.embed[data-embed]');
+    for (var i = 0; i < figs.length; i++) {
+      var a = figs[i].querySelector('.embed-card[href]'), kind = figs[i].getAttribute('data-embed');
+      if (!a) continue;
+      if (kind === 'instagram') instagram(figs[i], a); else if (kind === 'github') github(figs[i], a);
+    }
   })();
 </script>
 
