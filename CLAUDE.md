@@ -235,8 +235,7 @@ editor for it (see `editor/README.md`).
     `.label` #554f27, 2px blur on link plates). **When the homepage's editor tweaks change, re-sync both the tokens and that
     block** (compare computed values on both pages: the tokens should match exactly; only `--accent-text`, now unused (it was for the
     orange "welcome" line, removed with the casual greeting), and the phone body font below should differ).
-  - Riso plates apply to `h1`, `h2` and `.lede` only. Labels (`p.label`, the small uppercase plates like the homepage's `.label`, and the
-    "At a glance" kicker) deliberately get no riso plates; labels never do.
+  - Riso plates apply to `h1`, `h2` and `.lede` only. Labels (the "At a glance" kicker, and `.label` plates like the homepage's, which no element on this page uses now) deliberately get no riso plates; labels never do.
   - Fonts follow the standing rule through the same `--display` / `--text` tokens, but here **Merriweather is the `--text`
     token itself from 1100px up** (`@media (min-width: 1100px) { :root { --text: "Merriweather", … } }`), with its own
     `<link media="(min-width: 1100px)">`. So there are no per-element Merriweather rules to maintain. **The homepage currently
@@ -252,7 +251,7 @@ editor for it (see `editor/README.md`).
     homepage's `riso-shapes-deco-copy-4` / `-copy-2` images, shown above the two headings at **every width** (the homepage dropped
     its grey `.badge` squares): faded to 40% at desktop, full strength and about 4.8rem / 6rem wide on tablets and phones. The hero
     sub-headline has no caret any more, as on the homepage.
-  - The page content (hero, In more detail, How I work, Skills and platforms, Experience, Publications, Education, Contact) is the portfolio part of
+  - The page content (hero, Experience, In more detail, How I work, Skills and platforms, Publications, Education, Contact) is the portfolio part of
     the SEO copy deck; see **SEO copy** below. The old "Design Work" list was folded into the three roles under Experience (same eight links).
   - The footer adds a "Home" link (the Readymag page had no way back); Instagram, Linktree and Email are the homepage's.
   - The eight project links are root-relative (`/nhb-games/` …), so they go through the redirect stubs today and start
@@ -276,6 +275,7 @@ editor for it (see `editor/README.md`).
   from its own heading; the gaps between sections are flow margins in the base CSS next to `.qa`; `footer.wrap` and `body` heights were retuned; `p.label.glass:nth-child(3|7)` became
   `(4|8)` because the button row sits before them; `p.aka.glass` follows `ul.links`' nudge). **If you add, remove or reorder content on the homepage, re-measure**: heading positions vs the
   decor shapes, the footer gap and `body { height }` at 1280, 900 and 390px, and don't reuse `ul.links`, `.pill`, `.label`, `div.copy` or `p.small` for new elements (the nudges match them).
-- **Portfolio structure.** Hero (H1, `.lede` sub-headline set smaller than the homepage's, "Also known as Chris Tan", At a glance), then sections for each deck heading. Each role is an `<article>`
-  whose **H2 carries title, employer and dates**; the summary is always visible, the bullets sit in a native `<details>` so the full text stays in the page source. The email is a button
+- **Portfolio structure.** Hero (H1, `.lede` sub-headline set smaller than the homepage's, "Also known as Chris Tan", At a glance with three bullets), then **Experience straight after the hero**
+  (H2 "Experience", newest role first), then the other sections in the deck's order. Each role is an `<article>`
+  whose **H2 carries title, employer and dates** (siblings of the Experience H2, not children: demoting them to H3 would drop their riso plates, which only h1, h2 and `.lede` get); the summary is always visible, the bullets sit in a native `<details>` so the full text stays in the page source. The email is a button
   ("Email me"), never printed as text.
