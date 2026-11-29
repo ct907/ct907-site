@@ -51,6 +51,7 @@
         "address": { "@type": "PostalAddress", "addressCountry": "SG" },
         "sameAs": [
           "https://www.instagram.com/ct907/",
+          "https://github.com/ct907",
           "https://linktr.ee/ct907",
           "https://hello.ct907.com/"
         ]
@@ -138,7 +139,7 @@
 
       /* Riso print on pictures: a live SVG filter (#riso-photo, after the footer), so the pictures stay as they are and the effect can be tweaked in the
          editor (Page & background > Photo riso). OFF until the editor writes --riso-photos: url(#riso-photo) (the portrait, the Slow Food card
-         picture and the photo strip; not the album covers or icons) or --riso-photo on one picture. The plates print in these inks (keys from the table in the script), shifted by --riso-photo-shift,
+         picture and the embed photos; not the album covers or icons) or --riso-photo on one picture. The plates print in these inks (keys from the table in the script), shifted by --riso-photo-shift,
          and mixed back with the original by --riso-photo-strength (1 = all print). */
       --riso-photo-cyan: blue;
       --riso-photo-magenta: fluorescent_pink;
@@ -482,9 +483,9 @@
 
     /* ---------- pictures ----------
        Only pictures that are LINKS (the album covers above) sit on a frosted plate, like every other clickable thing.
-       Pictures that aren't links (the icon grid, the portrait, the photo strip) have no plate and no blur at all.
+       Pictures that aren't links (the icon grid, the portrait) have no plate and no blur at all.
        Pictures added with the editor follow the same rule: no plate unless "Frosted plate behind it" is ticked. */
-    :is(.art, .portrait, .strip figure).glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: transparent; }
+    :is(.art, .portrait).glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: transparent; }
     .earlier { --gx: 1rem; --gy: .55rem; --gr: .9rem; font-size: .9rem; color: var(--muted); margin: .9rem 0 0; max-width: 40rem; }
     .pill {
       --gx: 1.4rem; --gy: .5rem; --gr: .5rem;
@@ -499,30 +500,16 @@
       display: inline-block; margin-bottom: 2.4rem;
       text-decoration: underline dotted 2px; text-underline-offset: .2em; text-decoration-skip-ink: none;
     }
-    .strip-outer { margin: 0 calc(-1 * var(--pad)); overflow-x: auto; overflow-y: hidden; padding: 1rem 0 1.4rem; scrollbar-width: none; }
-    .strip-outer::-webkit-scrollbar { display: none; }
-    .strip { display: flex; align-items: flex-end; width: max-content; min-width: 100%; padding: 0 1rem; justify-content: safe center; }
-    .strip figure {
-      --gx: .35rem; --gy: .35rem; --gr: .85rem; margin: 0 -.9rem 0 0; flex: none;
-      transition: transform .25s, background-color .18s ease;
-    }
-    .strip figure:hover { z-index: 5; position: relative; }
-    :root:not([data-motion="reduced"]) .strip figure:hover { transform: translateY(-6px) scale(1.03); }
-    .strip img { height: 100%; width: 100%; object-fit: cover; border-radius: .5rem; filter: drop-shadow(1px 5px 1px rgba(0, 14, 37, .58)); }
     /* Riso print on pictures (--riso-photo*, see :root). Only on screens for people with no contrast preference, so the washed-out look never reaches
-       increased-contrast visitors or a printout. With nothing set the rules below resolve to what the pictures had before (no filter; the strip keeps its
-       drop-shadow). --riso-photos (all photographs) is handed down to the pictures through their frames; --riso-photo on one element wins. */
+       increased-contrast visitors or a printout. With nothing set the rules below resolve to what the pictures had before (no filter). --riso-photos (all photographs) is handed down to the pictures through their frames; --riso-photo on one element wins. */
     #riso-photo-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
     @media screen and (prefers-contrast: no-preference) {
       :where(img) { filter: var(--riso-photo,); }
-      .strip img { filter: var(--riso-photo,) drop-shadow(1px 5px 1px rgba(0, 14, 37, .58)); }
-      :is(.portrait, .release, .strip figure, .embed) { --riso-photo: var(--riso-photos,); }
+      :is(.portrait, .release, .embed) { --riso-photo: var(--riso-photos,); }
     }
-    .strip .rot { transform: rotate(10deg); }
-    :root:not([data-motion="reduced"]) .strip .rot:hover { transform: rotate(10deg) translateY(-6px) scale(1.03); }
 
     /* ---------- personal projects (embeds) ----------
-       A freeform flex row of embeds under the photo strip. Each .embed is a <figure>: a display viewport (.embed-view, a fixed-size window
+       A freeform flex row of embeds under the section heading and its blurb. Each .embed is a <figure>: a display viewport (.embed-view, a fixed-size window
        that clips whatever is shown in it) with a small caption (<figcaption>) pinned over its top-right corner. What the viewport shows
        depends on data-embed: "github" (a card built here, topped up with live numbers from GitHub's public API), "instagram" (the
        post's own embed, in an iframe) or anything else (a plain link card). Nothing here is a .glass plate on purpose: the editor's rules
@@ -539,8 +526,9 @@
        The editor adds, swaps and switches these ("Embed" panel). Instagram posts don't take a photo: the post is the picture.
        The row wraps freely, but its width is fixed in rem per editor breakpoint (below), so wrapping, and with it the height of the
        module, is the same at every width of a breakpoint: that is what lets the body { height } in the editor block stay exact. */
-    .projects { margin-top: 3.4rem; }
-    .projects > .label { margin: 0 auto 2.2rem; text-shadow: none; }   /* no riso plates on labels (h3 would get the flat ones) */
+    .projects { margin-top: 1rem; }
+    .projects > .label { margin: 0 auto 1.2rem; text-shadow: none; }   /* no riso plates on labels (h3 would get the flat ones) */
+    .projects-intro { --gx: 1.1rem; --gy: .8rem; --gr: 1rem; max-width: 44rem; margin: 0 auto 2.4rem; text-align: center; }
     .embeds { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 2.4rem 2.4rem; margin: 0 auto; }
     .embed {
       --w: 20rem; --h: 12rem;
@@ -561,7 +549,7 @@
       position: relative; isolation: isolate; height: var(--h);
       border: 1px solid #6a6764; border-radius: var(--r, .7rem); overflow: hidden;
       background: var(--paper);                      /* a solid screen, so a transparent embed isn't see-through to the grid */
-      box-shadow: 1px 5px 1px rgba(0, 14, 37, .45);  /* the strip's drop shadow */
+      box-shadow: 1px 5px 1px rgba(0, 14, 37, .45);  /* a small hard drop shadow */
     }
     .embed-view > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--paper); opacity: 0; transition: opacity .3s ease; }
     .embed-view > iframe.on { opacity: 1; }          /* shown once loaded; until then (or if it never loads) the card underneath is what you see */
@@ -715,11 +703,11 @@
       div.ux { translate: 0rem -1.0704rem !important; }
       #music-projects { translate: 0rem -2.2131rem !important; }
       #in-between { translate: 0rem -0.9274rem !important; }
-      footer.wrap { translate: 0rem -10.8743rem !important; }
+      footer.wrap { translate: 0rem -6.3473rem !important; }
       .ed-deco-tj9q { translate: -1.8572rem 6.6083rem !important; scale: 0.5 !important; }
       .ed-deco-1it7 { translate: -10.2857rem 20.5368rem !important; scale: 0.5 !important; }
-      body { height: 281.019rem !important; }
-      .projects { translate: 0rem -7.5191rem !important; }
+      body { height: 285.29rem !important; }
+      .projects { translate: 0rem -2.9141rem !important; }
       #music-h { translate: 0rem 0.2858rem !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2.5px !important; --riso-magenta-x: 2px !important; --riso-magenta-a: 0.3 !important; }
       p.music-intro.glass { translate: 0rem 0.2858rem !important; font-size: 1.1429rem !important; }
       article.release.glass { translate: 0rem 0.2858rem !important; }
@@ -729,9 +717,6 @@
       div.portrait.glass > img { width: 14.5357rem !important; height: 9.7214rem !important; translate: 5.0001rem -2.25rem !important; }
       #ux-portfolio { translate: 0rem 0.0715rem !important; }
       #between-h { translate: 0rem -2.7141rem !important; text-decoration-line: none !important; }
-      div.strip-outer { translate: 0rem -2.4991rem !important; }
-      figure.glass:nth-child(2) > img { translate: -11.2143rem 0.3214rem !important; }
-      figure.rot.glass > img { translate: -6.4287rem -0.4287rem !important; }
       ul.arrows { font-size: 1.0714rem !important; }
       li:nth-child(3) > a.glass.arrow-link { translate: 0rem -0.5712rem !important; font-size: 1.2857rem !important; }
       li:nth-child(3) > span.aside.glass { translate: -0.9282rem -0.4998rem !important; font-size: 1.2857rem !important; }
@@ -743,21 +728,12 @@
       h1.glass { --riso-magenta-y: 2px !important; --riso-magenta-x: 3px !important; --riso-yellow-a: 1 !important; font-size: 4.5714rem !important; }
       p.lede.glass { --riso-yellow-a: 0.6 !important; --riso-magenta-y: 2px !important; --riso-magenta-a: 0.3 !important; --riso-magenta-x: 1px !important; --riso-yellow-y: -1.5px !important; font-size: 1.7143rem !important; }
       #riso-photo-defs { translate: 0rem -17.2851rem !important; }
-      figure.glass:nth-child(2) { translate: -1rem -3.7143rem !important; }
-      figure.glass:nth-child(3) { translate: 0rem -3.4286rem !important; }
-      figure.glass:nth-child(4) { translate: 0rem -3.4286rem !important; }
-      figure.glass:nth-child(5) { translate: 0rem -3.4286rem !important; }
-      figure.glass:nth-child(6) { translate: 0rem -3.4286rem !important; }
       p.small { font-size: 1.1429rem !important; translate: 0rem 0.5rem !important; }
       img.art.glass { width: 17.8214rem !important; height: 13.0179rem !important; translate: -0.0357rem -0.7143rem !important; }
       div.copy.glass { translate: 0rem -3.4999rem !important; }
       ul.links { translate: 0rem -2.9999rem !important; }
       div.ux > div { translate: 0rem 0.2857rem !important; }
       p.big { translate: 0rem 0.5rem !important; font-size: 1.1429rem !important; }
-      figure.glass:nth-child(3) > img { translate: -13.3214rem 0.1071rem !important; }
-      figure.glass:nth-child(4) > img { translate: -14.4286rem 0.1786rem !important; }
-      figure.glass:nth-child(5) > img { translate: -14.1429rem 0.3571rem !important; }
-      figure.glass:nth-child(6) > img { translate: -14.3571rem 0.3214rem !important; }
       li:nth-child(1) > span.aside.glass { font-size: 1.2857rem !important; translate: -1.5708rem 0rem !important; }
       ul.arrows > li:nth-child(1) > a.glass.arrow-link { font-size: 1.2857rem !important; }
       ul.links > li:nth-child(1) > a.glass.arrow-link { font-size: 1.1429rem !important; }
@@ -769,25 +745,18 @@
       div.ux { translate: 0rem 1.3148rem !important; }
       #music-projects { translate: 0rem 0.2768rem !important; }
       #in-between { translate: 0rem 0.8304rem !important; }
-      footer.wrap { translate: 0rem 0.0268rem !important; }
+      footer.wrap { translate: 0rem 1.0408rem !important; }
       .ed-deco-tj9q { translate: 2.2145rem -12.9064rem !important; scale: 0.55 !important; }
       .ed-deco-1it7 { translate: -18.6505rem -2.4913rem !important; scale: 0.5 !important; }
-      body { height: 222.832rem !important; }
-      .projects { translate: 0rem -1.8446rem !important; }
+      body { height: 217.196rem !important; }
+      .projects { translate: 0rem -0.7526rem !important; }
       #music-h { translate: 0rem 1.1764rem !important; --riso-magenta-y: 2px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; --riso-magenta-a: 0.3 !important; }
       p.music-intro.glass { translate: 0rem 0.5536rem !important; font-size: 1.1073rem !important; width: 44.1869rem !important; max-width: none !important; }
       article.release.glass { translate: 1.3495rem 0.5536rem !important; }
       ul.tiles { translate: 0.9688rem 0.5536rem !important; }
       p.earlier.glass { translate: 1.4532rem 0.5536rem !important; font-size: 1.1073rem !important; }
       a.pill.glass { translate: 1.5224rem 0.5536rem !important; font-size: 0.9689rem !important; }
-      figure.rot.glass > img { translate: 0.7612rem 2.0415rem !important; }
-      figure.glass:nth-child(6) > img { translate: -3.1142rem 0.519rem !important; }
-      figure.glass:nth-child(2) > img { translate: -2.526rem 0.4498rem !important; }
-      figure.glass:nth-child(3) > img { translate: -2.4221rem -0.5537rem !important; width: 8.3472rem !important; height: 5.4429rem !important; max-width: none !important; }
-      figure.glass:nth-child(4) > img { translate: -2.2145rem -0.7267rem !important; width: 6.6159rem !important; max-width: none !important; height: 6.6851rem !important; }
-      figure.glass:nth-child(5) > img { translate: -1.1765rem 0.6228rem !important; }
       #between-h { text-decoration-line: none !important; translate: 0rem -0.5536rem !important; color: #6f662b !important; }
-      div.strip-outer { translate: 0rem -0.5536rem !important; }
       p.label.glass:nth-child(3) { translate: 0.6574rem 0.5536rem !important; font-size: 0.9689rem !important; }
       p.label.glass:nth-child(7) { translate: 1.3148rem 0.5536rem !important; font-size: 0.9689rem !important; }
       h1.glass { --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; --riso-yellow-y: -1px !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2.5px !important; --riso-yellow-x: -3px !important; font-size: 5.8131rem !important; }
@@ -824,9 +793,9 @@
       div.portrait.glass { translate: -10.9198rem 6.1787rem !important; }
       ul.arrows { translate: 0rem 6.1787rem !important; font-family: "Merriweather", serif !important; font-weight: 400 !important; font-size: 1.2245rem !important; }
       main { translate: 0rem 9.4438rem !important; }
-      footer.wrap { translate: 0rem 18.6037rem !important; }
-      body { height: 239.08rem !important; }
-      .projects { translate: 0rem 1.1584rem !important; }
+      footer.wrap { translate: 0rem 20.3807rem !important; }
+      body { height: 234.204rem !important; }
+      .projects { translate: 0rem 3.0134rem !important; }
       p.hello.glass { translate: -1.6856rem 1.6802rem !important; font-family: "Merriweather", serif !important; font-size: 1.0204rem !important; }
       div.ux { translate: 0rem -0.8253rem !important; }
       #music-projects { translate: 0rem 2.7373rem !important; }
@@ -835,7 +804,6 @@
       p.music-intro.glass { translate: 0rem 0.1277rem !important; font-family: "Merriweather", serif !important; font-weight: 300 !important; }
       ul.tiles { translate: 0rem 1.1277rem !important; }
       p.earlier.glass { translate: 0rem 0.2097rem !important; font-family: "Merriweather", serif !important; width: 43.693rem !important; max-width: none !important; }
-      div.strip-outer { translate: 0rem 3.1074rem !important; }
       img.art.glass { width: 24.7976rem !important; max-width: none !important; height: 17.7109rem !important; translate: -6.2049rem -3.6936rem !important; mix-blend-mode: normal !important; opacity: 1 !important; rotate: 0deg !important; --riso-photo: url(#riso-photo) !important; object-fit: contain !important; }
       p.big { font-family: "Merriweather", serif !important; font-weight: 300 !important; }
       p.small { font-family: "Merriweather", serif !important; font-weight: 300 !important; font-size: 1.25rem !important; }
@@ -848,7 +816,6 @@
       p.year.glass { font-family: "Merriweather", serif !important; }
       div.portrait.glass > img { translate: -2.5503rem -7.7449rem !important; }
       .ed-deco-tj9q { translate: 5.9226rem -5.4186rem !important; opacity: 0.4 !important; mix-blend-mode: hard-light !important; filter: brightness(0.4) !important; scale: 0.55 !important; }
-      figure.rot.glass > img { translate: 2.0264rem 1.5034rem !important; }
       .ed-deco-1it7 { translate: -19.5765rem 8.7042rem !important; filter: none !important; opacity: 0.4 !important; scale: 0.51 !important; }
       .ed-deco-d6un { translate: -20.0341rem 12.1039rem !important; filter: none !important; opacity: 0.4 !important; scale: 0.45 !important; }
       span.sw { background-color: #fe6b4a !important; }
@@ -961,18 +928,6 @@
   <section id="in-between" class="block between wrap reveal" aria-labelledby="between-h">
     <br>
     <h2 id="between-h" class="glass">And Everything In Between.</h2>
-    <div class="strip-outer">
-      <!-- TODO: replace alt text with a short description of each photo, and add the rest of your photos. -->
-      <div class="strip">
-        <figure class="rot glass" style="width:15.4rem;height:11.25rem"><img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-3a6a48c7-c715-4aeb-8dc9-fb385e139126.png?w=809&e=webp&nll=true&cX=0&cY=634&cW=2749&cH=2008" alt="Photograph by Chris Tan" width="308" height="225" loading="lazy"></figure>
-        <figure class="glass" style="width:16rem;height:7.75rem"><img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-3423a7ee-0076-43fc-ac3f-ad99b9ff8f0a.jpg?w=841&e=webp&cX=1&cY=19&cW=1597&cH=773" alt="Photograph by Chris Tan" width="320" height="155" loading="lazy"></figure>
-        <figure class="glass" style="width:8.25rem;height:5rem"><img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-07e9e6a1-5f14-44b8-9fe8-4c9bbe317614.webp?w=434&e=webp&cX=64&cY=64&cW=889&cH=538" alt="Photograph by Chris Tan" width="165" height="100" loading="lazy"></figure>
-        <figure class="glass" style="width:6rem;height:6rem"><img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-294de637-1cac-43b5-a982-a0c87fc9c54f.jpg?w=315&e=webp&cX=0&cY=2&cW=1080&cH=1076" alt="Photograph by Chris Tan" width="120" height="120" loading="lazy"></figure>
-        <figure class="glass" style="width:7.7rem;height:9.55rem"><img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-505bbaff-72d6-4b28-97bd-fe4bdc99622f.webp?w=404&e=webp&cX=0&cY=87&cW=667&cH=827" alt="Photograph by Chris Tan" width="154" height="191" loading="lazy"></figure>
-        <figure class="glass" style="width:7.9rem;height:5.25rem"><img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-96077cd0-817b-41d7-ae48-15446a45243b.jpg?w=415&e=webp&cX=0&cY=6&cW=5874&cH=3905" alt="Photograph by Chris Tan" width="158" height="105" loading="lazy"></figure>
-      </div>
-    </div>
-
     <!-- Personal projects: a freeform row of embeds. How it works and how to style it: the "personal projects" CSS above and CLAUDE.md.
          Each <figure class="embed"> is one viewport (.embed-view) plus its caption (<figcaption>, pinned to the top right). The link inside
          is the one address each embed needs: a github.com/owner/repo link becomes a live repo card, an instagram.com/p/… or /reel/… link is
@@ -982,6 +937,7 @@
          an embed changes the module's height, so change body { height } in the editor block by the same amount. -->
     <div class="projects" id="personal-projects" role="group" aria-labelledby="projects-h">
       <h3 class="label glass" id="projects-h">Personal Projects</h3>
+      <p class="projects-intro glass">Outside of design and music I build small things and take photographs: <strong>Songwriter's Notebook</strong>, a web app for lyrics, chords and progressions, and <strong>Taskpoint</strong>, my fork of the open-source CrossPoint firmware for the Xteink X4 e-reader. The code is on <a href="https://github.com/ct907" rel="me">GitHub</a>; the photographs, from Taipei to Pulau Ubin, are on <a href="https://www.instagram.com/ct907/" rel="me">Instagram</a>.</p>
       <div class="embeds">
 
         <figure class="embed" data-embed="instagram" style="--ratio:1.25; --tilt:-1.5deg">

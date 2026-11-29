@@ -122,12 +122,12 @@ editor for it (see `editor/README.md`).
   name, hex, densities) is the site's own. **No licence was found for that site's own code (only React and lucide notices)**: credit or ask the author
   before shipping anything closer to it.
 - **Tokens** (all in `:root`, all default to "off / as shipped"): `--riso-photos: url(#riso-photo)` switches it on for the photographs (`.portrait`,
-  `.release`, `.strip figure`; not the album covers, icons, `.art` or decor), `--riso-photo` on one element opts that picture in or out, and
+  `.release`, `.embed`; not the album covers, icons, `.art` or decor), `--riso-photo` on one element opts that picture in or out, and
   `--riso-photo-cyan|magenta|yellow|black` (ink keys), `--riso-photo-shift` (px, plate offsets) and `--riso-photo-strength` (0-1) are the settings.
   A script at the bottom writes them into the filter's attributes (`window.ct907RisoPhoto()`, which the editor calls after a token changes;
   `window.ct907RisoInks` is the ink table the editor builds its pickers from). Attributes are used because `feColorMatrix values` and `feOffset dx/dy`
   cannot read CSS variables.
-- **CSS**: `:where(img) { filter: var(--riso-photo,) }` and `.strip img { filter: var(--riso-photo,) drop-shadow(...) }` (the strip keeps its shadow),
+- **CSS**: `:where(img) { filter: var(--riso-photo,) }` (the photo strip that used to sit in "And Everything In Between" was removed, with its CSS and its position-keyed rules in the editor block),
   inside `@media screen and (prefers-contrast: no-preference)`, so increased contrast and print never get the washed-out look. With nothing set they
   compute to exactly what the pictures had before (checked: the computed `filter` of all 16 pictures and the rendered page are identical).
 - **Cost** (headless Chromium, software rendering): scrolling the whole page with the filter on for 8 or all 12 pictures was indistinguishable from off
@@ -221,9 +221,9 @@ editor for it (see `editor/README.md`).
 
 ## Personal projects (embeds) in "And Everything In Between" (`#personal-projects` in `index.html`)
 
-- **What it is.** A freeform flex row of embeds under the photo strip: `.projects > h3.label + .embeds > figure.embed*`. Each `.embed` is a
-  **display viewport** (`.embed-view`: fixed size, clips what is inside, 1px ink border, the strip's drop shadow) with a small **caption**
-  (`<figcaption class="embed-cap">`) pinned over its top-right corner. CSS is under "personal projects (embeds)" (after the strip rules), script
+- **What it is.** A freeform flex row of embeds under the "And Everything In Between." heading: `.projects > h3.label + p.projects-intro + .embeds > figure.embed*`. The blurb (`.projects-intro`) is there for readers and search engines: it names the projects and links the GitHub and Instagram profiles (`rel="me"`; GitHub is also in the JSON-LD `sameAs`). Keep it truthful and keep the two links when rewording. Each `.embed` is a
+  **display viewport** (`.embed-view`: fixed size, clips what is inside, 1px ink border, a small hard drop shadow) with a small **caption**
+  (`<figcaption class="embed-cap">`) pinned over its top-right corner. CSS is under "personal projects (embeds)" (after the in-between rules), script
   is the last IIFE at the bottom of `index.html`. Homepage only (not copied to `portfolio/`: it is content, not part of the design system).
 - **Not "a webhook".** GitHub Pages has no server, so nothing can push to the page. It is pull-based instead: the embed list is plain HTML
   (so it works with no JS and in the editor), GitHub cards read GitHub's public API in the visitor's browser, Instagram posts load Instagram's own
@@ -243,7 +243,7 @@ editor for it (see `editor/README.md`).
   below it (`padding-top: calc(var(--photo-h) + 1.1rem)`). *full*: the photo fills the viewport and the text sits at the bottom on a fade of `--paper`
   (description clamped to 2 lines). Either way the embed defaults to `--h: 19rem` (`.embed[data-photo]`, after the per-kind rules; an inline or tweaked `--h`
   wins). All the CSS is keyed on `data-photo`, not on `:has()`, so a photo without the attribute is just an unstyled picture. `.embed` is in the
-  `--riso-photo` passthrough list next to `.portrait`, `.release` and `.strip figure`, so photos follow the Photos riso switch (and the editor's
+  `--riso-photo` passthrough list next to `.portrait` and `.release`, so photos follow the Photos riso switch (and the editor's
   per-picture opt-out). Instagram embeds take no photo (the post is the picture).
 - **Script hooks for the editor.** The embed script is idempotent: `ct907Embeds(root)` hydrates the embeds in `root` and skips one already done (it
   remembers `kind|href` on the node; a changed link is done again after taking off what the old one added), and `ct907EmbedClean(root)` puts markup back as
@@ -265,13 +265,13 @@ editor for it (see `editor/README.md`).
   reveal-on-scroll rules next to `.glass` and `.badge`.
 - **Layout is deterministic per breakpoint on purpose.** The row's width is fixed in rem (desktop: the natural 57.5rem column; 721-1099px: `max-width:
   45rem`; phones: one column, `max-width: 22.5rem`), so wrapping is identical at every width within a breakpoint. The module's height in rem is then constant too, except for Instagram's
-  ~220px of header and footer, which is pixels: the module is 108.9rem on phones, 62.1rem at 721px falling to 61.0rem at 1099px, and 61.6rem at 1100px falling to 55.1rem
-  at 2400px (4 embeds: two posts, two cards). The editor's fixed `body { height }` is therefore tuned at the editor's own preset widths (390, 820, 1440) and is
+  ~220px of header and footer, which is pixels: the module (label, blurb and 4 embeds) is 124.6rem on phones at 390px, 71.5rem at 721px falling to 70.4rem at 1099px, and 71.0rem at 1100px falling to 64.5rem
+  at 2400px. The blurb wraps by width on phones (the row is fixed in rem, the blurb is not), so phone widths other than 390 are a couple of rem loose. The editor's fixed `body { height }` is therefore tuned at the editor's own preset widths (390, 820, 1440) and is
   a little loose elsewhere: wider desktop screens get a few rem of extra grid under the footer; the footer stays on the grid down to 1100px.
 - **Coupling to the editor block (hand-tuned, re-do if you change the module's height).** The editor shifts things with `translate`, which does not move
-  what follows. So the editor block carries, per breakpoint, `.projects { translate }` (leaves 3.2rem under the strip's un-rotated photos),
-  `footer.wrap { translate }` (tablet and phone; 3.6rem between the module and the footer name; desktop 5.45rem, as the strip had) and
-  `body { height }` (set so the footer sits against the end of the grid exactly as it did before the module: phone 281.02rem, tablet 222.83rem, desktop 239.08rem). **Adding, removing or
+  what follows. So the editor block carries, per breakpoint, `.projects { translate }` (leaves 3.2rem under the section heading),
+  `footer.wrap { translate }` (tablet and phone; 3.6rem between the module and the footer name; desktop 5.45rem, as it was originally) and
+  `body { height }` (set so the footer sits against the end of the grid exactly as it did before the module: phone 285.29rem, tablet 217.20rem, desktop 234.20rem). **Adding, removing or
   resizing an embed changes the module's height, so change `body { height }` by the same amount** (the editor's "Page length" does this when you use it).
   On phones the grid already ended above the footer before the module existed; that was left as it was.
 - **Editing embeds in the editor** (`editor/index.html`, "Embeds" block; user docs in `editor/README.md`). The panel's **Embed** section changes the link,

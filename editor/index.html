@@ -287,7 +287,7 @@ const RISO_MASK_URL = 'url("assets/images/paper-texture.webp")';
 const RISO_BLUR = [['--riso-yellow-blur', 'Yellow'], ['--riso-magenta-blur', 'Magenta']];
 const RISO_OWN = /^--riso-(yellow|magenta)-(x|y|a)$/;   // a heading's own plate offsets and opacity: they win over the global sliders
 // Riso print on PICTURES: a live SVG filter in the page (#riso-photo), nothing baked. --riso-photos switches it on for the photographs (the portrait, the
-// Slow Food card picture, the photo strip); --riso-photo on one element opts that picture in or out; the rest are its settings.
+// Slow Food card picture, the embed photos); --riso-photo on one element opts that picture in or out; the rest are its settings.
 const PHOTO_URL = 'url(#riso-photo)';
 const PHOTO_PLATES = [['cyan', 'Cyan'], ['magenta', 'Magenta'], ['yellow', 'Yellow'], ['black', 'Black']];
 const PHOTO_TOKENS = ['--riso-photos', '--riso-photo-shift', '--riso-photo-strength', ...PHOTO_PLATES.map(([k]) => '--riso-photo-' + k)];
@@ -1848,12 +1848,12 @@ function photoRisoGlobal() {
   const clearTok = (n) => { delTweak(state.css, tokScope(n), ':root', n); renderLive(); };
   const mk = (on, text, title) => h('button', { type: 'button', 'aria-pressed': 'false', title, text, onclick: () => { setPhotoGlobal(on); commit(); syncFields(); } });
   const btns = { off: mk(false, 'Off', 'Pictures exactly as they are'),
-                 on: mk(true, 'Riso print', 'Print the portrait, the Slow Food card picture and the photo strip in riso inks, live: nothing is baked') };
+                 on: mk(true, 'Riso print', 'Print the portrait, the Slow Food card picture and the embed photos in riso inks, live: nothing is baked') };
   fields.push({ sync() { const on = photoOn(); btns.off.setAttribute('aria-pressed', String(!on)); btns.on.setAttribute('aria-pressed', String(on)); } });
   const inkOptions = () => Object.entries(win.ct907RisoInks || {}).map(([key, v]) => [key, v[0]]);
   return [
     h('div', { class: 'sub', text: 'Photo riso (live filter)' }),
-    h('p', { class: 'muted', style: 'margin:0 0 2px', text: 'A live filter on the existing pictures, so nothing is baked or re-uploaded. Each picture is split into cyan, magenta, yellow and black plates (the instantrisograph.com method), each printed in the ink you pick, shifted a little and multiplied. It covers the portrait, the Slow Food card picture and the photo strip; select any picture to switch it on or off by itself. The filter runs again whenever a picture repaints, so watch how the page feels (in Firefox too) before you push.' }),
+    h('p', { class: 'muted', style: 'margin:0 0 2px', text: 'A live filter on the existing pictures, so nothing is baked or re-uploaded. Each picture is split into cyan, magenta, yellow and black plates (the instantrisograph.com method), each printed in the ink you pick, shifted a little and multiplied. It covers the portrait, the Slow Food card picture and the photos on embed cards; select any picture to switch it on or off by itself. The filter runs again whenever a picture repaints, so watch how the page feels (in Firefox too) before you push.' }),
     h('div', { class: 'btnrow' }, h('span', { class: 'muted', style: 'align-self:center', text: 'Photos' }), h('div', { class: 'seg' }, btns.off, btns.on)),
     ...PHOTO_PLATES.map(([k, label]) => selectField({ label: `${label} plate ink`, aria: `${label} plate ink`, title: `The ink the ${label.toLowerCase()} plate is printed in`, global: true,
       options: inkOptions, read: () => tokenValue('--riso-photo-' + k), write: (v) => setTok('--riso-photo-' + k, v), on: () => tokOn('--riso-photo-' + k), reset: () => clearTok('--riso-photo-' + k) })),
@@ -1868,7 +1868,7 @@ function photoRisoSection() {
   if (!win.ct907RisoPhoto) return null;   // this page has no riso-print filter (the portfolio page): a switch would do nothing
   const img = sel.localName === 'img' ? sel : sel.querySelectorAll('img').length === 1 ? sel.querySelector('img') : null;
   if (!img) return null;
-  const inScope = () => !!img.closest('.portrait, .release, .strip figure, .embed');   // the pictures the global switch covers
+  const inScope = () => !!img.closest('.portrait, .release, .embed');   // the pictures the global switch covers
   const box = h('input', { type: 'checkbox', 'aria-label': 'Print this picture in riso inks' });
   box.addEventListener('change', () => {
     const byDefault = photoOn() && inScope();
@@ -1878,7 +1878,7 @@ function photoRisoSection() {
   fields.push({ sync() { if (!sel) return; box.checked = /riso-photo/.test(win.getComputedStyle(img).filter); } });
   return sec('Riso print (this picture)', true,
     h('label', { class: 'tick', style: 'margin-top:2px' }, box, 'Print this picture in riso inks'),
-    h('p', { class: 'muted', style: 'margin:6px 0 0', text: inScope() ? 'The Photos switch under Page & background covers this picture; tick or untick it here to override that for this one.' : 'The Photos switch under Page & background does not cover this picture (only the portrait, the Slow Food card picture, the photo strip and the photos on embed cards). Tick it to print just this one. The inks and shift are set there.' }));
+    h('p', { class: 'muted', style: 'margin:6px 0 0', text: inScope() ? 'The Photos switch under Page & background covers this picture; tick or untick it here to override that for this one.' : 'The Photos switch under Page & background does not cover this picture (only the portrait, the Slow Food card picture and the photos on embed cards). Tick it to print just this one. The inks and shift are set there.' }));
 }
 const risoStyle = () => (parseFloat(tokenValue('--riso-z')) > 0 ? 'over' : 'classic');
 function setRisoStyle(next) {
