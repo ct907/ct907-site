@@ -38,6 +38,7 @@ and it is never written into the page.
 | Select a picture (or a frame with one picture in it) and choose **Replace image…**, or drop an image file onto a picture | Swap a picture for your own file |
 | **Text styles (whole page)** in the panel | Set the font, size, weight, spacing, case and colour of every heading, paragraph, link or label at once (see *Global text styles*) |
 | **Add layers** in the panel | Add new text, a heading or an image *inside a box*, or floating *decoration* |
+| Select a card in the **Personal Projects** row: the **Embed** section | Change its link, caption, look and photo, or add another embed (see *Embeds*) |
 | The purple ✦ handle on a decorative layer, or the **Layers** list | Select a layer that sits behind the page content |
 | **390 / 820 / 1280 / 1440 / 1920** or the Width box | Preview at that screen width |
 | **Review & push** | See exactly what will be written (and uploaded), then open the pull request |
@@ -276,6 +277,40 @@ tags) the layer is **not** added, its picture is not uploaded, and it is listed 
 deleting them again gives back the original file byte for byte. The editor will not delete anything it didn't create. A deleted
 layer's picture file stays in `assets/images/`.
 
+### Embeds (the Personal Projects row)
+
+Select any part of an embed (its card, its caption, the Instagram post) and the first section of the panel is **Embed**. With nothing selected, an
+**Embeds** section has the same *Add an embed* form. An embed is one link, one caption and, for GitHub and link cards, an optional photo; see *Personal
+projects* in `CLAUDE.md` for how the page builds them.
+
+- **Link address.** Paste a new address and choose **Apply link** (or press Enter). It is checked for the kind of embed (a GitHub card takes
+  `github.com/owner/repo`, an Instagram embed `instagram.com/p/…`, `/reel/…` or a profile, a link card any web address) and tidied (`?igsh=…` and trailing paths
+  are dropped). For a **GitHub** card the editor asks GitHub's public API for the repository (it must exist and be public), and the card's **name and
+  description follow the new link** (they are recorded as text edits; a repository with no description leaves the line empty and the page fills it in for
+  visitors). For an **Instagram** post the new post loads in the preview and its height is fitted to it. The link is an *attribute edit*: see *What gets written*.
+- **Caption.** The small text pinned to the top right. Double-click it on the page or use the **Caption** field.
+- **Look.** *Tilt*, *Space above* (staggers the row), *Width*, *Height* and *Corner radius* of the viewport, the caption's tilt, and the caption's plate,
+  text and pin colours. They are custom properties on the embed (`--tilt`, `--drop`, `--w`, `--h`, `--r`, `--cap-*`), saved per screen width like any tweak.
+  Resetting a field (the ×) goes back to what the page ships. Select the embed and use **Delete** to remove it.
+- **Instagram post.** Instagram draws the post itself in an iframe (header, picture, footer), so it can be sized, tilted and captioned here but not
+  restyled. Its viewport height is *picture ratio × width + Instagram's own header and footer*. **Fit height to the post** reads the size the post reports
+  about itself and sets *Picture ratio* from it (1.25 is a 4:5 portrait, 1 a square, about 0.68 a landscape photo); a post you add or re-link is fitted
+  automatically once it has loaded. Instagram's own sizes can't be read until the post has loaded, so give it a few seconds.
+- **Photo** (GitHub and link cards). **Layout: None | Banner | Full-bleed.** *Banner* puts the photo across the top of the card with the text below it
+  (*Banner height* sets how tall); *Full-bleed* fills the card with the photo and puts the text on a paper-coloured fade at the bottom. Choose a layout, then pick
+  the file from your computer: it is resized and saved as WebP in `assets/images/` when you push (the same options as **Replace image…**). **Choose another
+  photo…** swaps the file, **Alt text** describes it for screen readers (describe it; leave it empty only if it is purely decorative), **Focal point** moves the
+  crop, and **None** removes the photo again. **Select the photo** opens the picture's own controls. Photos follow the *Photos* riso switch
+  under *Page & background* like the other pictures, and each one can opt out in its **Riso print (this picture)** section. The photo is an image layer placed
+  first inside the embed's viewport, plus a `data-photo` attribute on the embed.
+- **Add an embed.** Choose *GitHub project*, *Instagram post or reel* or *Other link*, paste the address, optionally type a caption, and **＋ Add embed**.
+  It goes right after the selected embed (or at the end of the row), as a copy-kind layer (see *Duplicating elements*) built from the same markup the page uses
+  for that kind. Select it like any other element to adjust it; a new embed can take a photo too (the photo is part of its saved markup).
+
+The row's height changes when embeds are added, removed or resized, and the page's fixed length (`body { height }`) does not follow by itself: after
+adding or removing one, use **Page & background → Page length** (or the *Move this & everything below* grip) to give the page back its length. The
+embed row wraps at a fixed width per screen-width range, so a new embed lands in the same row positions at every width of a range.
+
 ### Replacing pictures
 
 Select the picture you want to change **on the page** and choose **Replace image…** in the Image section. If the picture sits in a
@@ -366,6 +401,13 @@ end, so a failure part-way leaves no stray branch):
 6. **Copies**: written as one piece of markup right after the original (see *Duplicating elements*).
 7. **Deletions**: the element and everything inside it are cut out of the HTML, always last, after everything above, so the
    positions the other changes were measured at are still right.
+
+8. **Attribute edits**: a link's address (`href`) and an embed's photo layout (`data-photo`) or a picture's alt text (`alt`) are written into that element's own
+   start tag. The element is found by its position among the page's elements (measured on the preview, so copies and layers added in the same push
+   don't count), checked against its tag, id and classes, and checked to still have the value it had when you opened the editor; the result is
+   re-read and must show exactly the new value on exactly that element, with every other element untouched. A new attribute is added last in the tag; setting an
+   attribute back to what it was records nothing. An edit that doesn't line up is not applied and is listed in the pull request. (Inside a copy or a new embed
+   the markup being saved is edited instead, so there is nothing to find.)
 
 Nothing else in the file is touched.
 
