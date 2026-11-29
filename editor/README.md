@@ -23,11 +23,14 @@ and it is never written into the page.
 | Do this | To |
 |---|---|
 | **Page** drop-down in the top bar | Switch to another page of the site (see *Switching pages*) |
+| **Colours** in the top bar | Preview the page in Light or Dark (Light is the default; dark is computed from the light colours, see *Dark mode*) |
+| **Edits apply to** at the top of the panel | Choose which screen sizes the next edit is written for (see *Which sizes an edit applies to*) |
+| **Tweak health** in the panel | Find tweaks that no longer fit the page, and anchor position-keyed ones (see *Stable anchors*) |
 | Click an element | Select it (the label shows its name; the right-hand panel shows its settings) |
 | Drag the element | Move it |
 | Drag a handle | Resize it |
 | Arrow keys (Shift = 10px) | Nudge the selection |
-| Double-click text (or press Enter) | Retype it. Enter saves, Esc cancels |
+| Double-click text (or press Enter) | Retype it. Enter saves, Esc cancels. A paragraph with links or bold words in it is retyped whole, and its links and bold words are kept (double-click a link word and you edit its paragraph) |
 | Alt + click | Pick the innermost element instead of the one that's already selected |
 | Shift + click, Ctrl/Cmd + click | Select several elements: whatever you change in the panel then applies to all of them (see *Selecting several elements*) |
 | **Duplicate** / **Delete** (buttons at the top of the panel, or Del) | Copy an element right after itself / delete any element from the page (see below) |
@@ -38,6 +41,7 @@ and it is never written into the page.
 | Select a picture (or a frame with one picture in it) and choose **Replace image…**, or drop an image file onto a picture | Swap a picture for your own file |
 | **Text styles (whole page)** in the panel | Set the font, size, weight, spacing, case and colour of every heading, paragraph, link or label at once (see *Global text styles*) |
 | **Add layers** in the panel | Add new text, a heading or an image *inside a box*, or floating *decoration* |
+| Select a card in the **Personal Projects** row: the **Embed** section | Change its link, caption, look and photo, or add another embed (see *Embeds*) |
 | The purple ✦ handle on a decorative layer, or the **Layers** list | Select a layer that sits behind the page content |
 | **390 / 820 / 1280 / 1440 / 1920** or the Width box | Preview at that screen width |
 | **Review & push** | See exactly what will be written (and uploaded), then open the pull request |
@@ -210,7 +214,7 @@ same paper grain as the page.
   heading (Ctrl/Cmd+Z brings them back). That is a lot of lines in the pull request, so use it deliberately.
 
 **Photo riso (live filter)** prints the pictures in riso inks without touching the files. The **Photos: Off | Riso print** switch turns it on for the
-portrait, the Slow Food card picture and the photo strip (not the album covers, icons or decorations). Each picture is split into cyan, magenta, yellow
+portrait, the Slow Food card picture and the photos on embed cards (not the album covers, icons or decorations). Each picture is split into cyan, magenta, yellow
 and black plates, each printed in an ink you choose (*Cyan plate ink* … *Black plate ink*: 17 Riso inks, the defaults are Blue, Fluorescent Pink, Yellow and
 Black), shifted a little (*Plate shift*, 0 to 8px; ships at 2px) and multiplied; *Mix with original* blends the print with the original picture. Select a
 picture (or a frame holding exactly one) and **Riso print (this picture)** switches that picture on or off by itself, including the ones the switch does
@@ -276,6 +280,40 @@ tags) the layer is **not** added, its picture is not uploaded, and it is listed 
 deleting them again gives back the original file byte for byte. The editor will not delete anything it didn't create. A deleted
 layer's picture file stays in `assets/images/`.
 
+### Embeds (the Personal Projects row)
+
+Select any part of an embed (its card, its caption, the Instagram post) and the first section of the panel is **Embed**. With nothing selected, an
+**Embeds** section has the same *Add an embed* form. An embed is one link, one caption and, for GitHub and link cards, an optional photo; see *Personal
+projects* in `CLAUDE.md` for how the page builds them.
+
+- **Link address.** Paste a new address and choose **Apply link** (or press Enter). It is checked for the kind of embed (a GitHub card takes
+  `github.com/owner/repo`, an Instagram embed `instagram.com/p/…`, `/reel/…` or a profile, a link card any web address) and tidied (`?igsh=…` and trailing paths
+  are dropped). For a **GitHub** card the editor asks GitHub's public API for the repository (it must exist and be public), and the card's **name and
+  description follow the new link** (they are recorded as text edits; a repository with no description leaves the line empty and the page fills it in for
+  visitors). For an **Instagram** post the new post loads in the preview and its height is fitted to it. The link is an *attribute edit*: see *What gets written*.
+- **Caption.** The small text pinned to the top right. Double-click it on the page or use the **Caption** field.
+- **Look.** *Tilt*, *Space above* (staggers the row), *Width*, *Height* and *Corner radius* of the viewport, the caption's tilt, and the caption's plate,
+  text and pin colours. They are custom properties on the embed (`--tilt`, `--drop`, `--w`, `--h`, `--r`, `--cap-*`), saved per screen width like any tweak.
+  Resetting a field (the ×) goes back to what the page ships. Select the embed and use **Delete** to remove it.
+- **Instagram post.** Instagram draws the post itself in an iframe (header, picture, footer), so it can be sized, tilted and captioned here but not
+  restyled. Its viewport height is *picture ratio × width + Instagram's own header and footer*. **Fit height to the post** reads the size the post reports
+  about itself and sets *Picture ratio* from it (1.25 is a 4:5 portrait, 1 a square, about 0.68 a landscape photo); a post you add or re-link is fitted
+  automatically once it has loaded. Instagram's own sizes can't be read until the post has loaded, so give it a few seconds.
+- **Photo** (GitHub and link cards). **Layout: None | Banner | Full-bleed.** *Banner* puts the photo across the top of the card with the text below it
+  (*Banner height* sets how tall); *Full-bleed* fills the card with the photo and puts the text on a paper-coloured fade at the bottom. Choose a layout, then pick
+  the file from your computer: it is resized and saved as WebP in `assets/images/` when you push (the same options as **Replace image…**). **Choose another
+  photo…** swaps the file, **Alt text** describes it for screen readers (describe it; leave it empty only if it is purely decorative), **Focal point** moves the
+  crop, and **None** removes the photo again. **Select the photo** opens the picture's own controls. Photos follow the *Photos* riso switch
+  under *Page & background* like the other pictures, and each one can opt out in its **Riso print (this picture)** section. The photo is an image layer placed
+  first inside the embed's viewport, plus a `data-photo` attribute on the embed.
+- **Add an embed.** Choose *GitHub project*, *Instagram post or reel* or *Other link*, paste the address, optionally type a caption, and **＋ Add embed**.
+  It goes right after the selected embed (or at the end of the row), as a copy-kind layer (see *Duplicating elements*) built from the same markup the page uses
+  for that kind. Select it like any other element to adjust it; a new embed can take a photo too (the photo is part of its saved markup).
+
+The row's height changes when embeds are added, removed or resized, and the page's fixed length (`body { height }`) does not follow by itself: after
+adding or removing one, use **Page & background → Page length** (or the *Move this & everything below* grip) to give the page back its length. The
+embed row wraps at a fixed width per screen-width range, so a new embed lands in the same row positions at every width of a range.
+
 ### Replacing pictures
 
 Select the picture you want to change **on the page** and choose **Replace image…** in the Image section. If the picture sits in a
@@ -313,20 +351,89 @@ edited*, because there is nothing here to edit. **Another page…** takes a path
 - A page needs a `<style>` element for the editor to write its tweaks into. The sliders for the home page's own design tokens
   (grid, grain, glass, riso) are hidden on pages that don't define them.
 
-### Tweaks are saved per screen width
+### Dark mode
 
-The preview width decides which screen-width range a tweak belongs to, and the toolbar always shows it:
+The page has a dark mode that follows the visitor's computer. **Light is the main mode and dark is computed from it**, so the colours are edited in light
+mode and dark follows:
 
-| Range | Applies at |
-|---|---|
-| Phone | `max-width: 720px` (the same break the site's own layout uses) |
-| Tablet | `721px` to `1099px` |
-| Desktop | `1100px` and up |
+- **Colours** in the top bar switches the preview between **Light**, **Dark** and **Match my computer** (Light is the default, and the choice is remembered).
+- The page's colour settings (page and ink colours, the paper, the grid inks, the glass) are the light colours. Change one and its dark counterpart
+  changes with it: same hue and saturation, lightness flipped. Nothing else to do.
+- A colour you give one element (text colour, background colour, border colour…) also gets a dark counterpart, written for you in a marked part at the end of
+  the editor block (**dark twins**). They are rebuilt from your rules every time you push, are skipped when the block is read back, and never show up as
+  changes. Dark counterparts are not made for shorthands such as `background` or `border`, for shadows, or for colours that use `var()`.
+- A colour you choose while previewing **Dark** is still a light colour: the preview then shows its dark counterpart, and the editor reminds you once.
+- Bright, mid-tone colours (an orange accent) are kept as they are in dark; other colours are flipped. Print and forced colours always stay light.
 
-So a nudge made at 1440 is a desktop-only rule and can't break the phone layout. Design tokens are the exception:
-they are site-wide and apply at every width.
+### Which sizes an edit applies to
 
-Positions and sizes are saved in **`rem`** (so they scale with the text, like the rest of the page), not pixels.
+Tweaks are written at one of three levels, and they **cascade**: a narrower level overrides a broader one, so you rarely need to
+make the same edit three times.
+
+| Level | Written as | Applies at |
+|---|---|---|
+| **All sizes** | a plain rule (no media query) | every width |
+| **Tablet and smaller** | `@media (max-width: 1099px)` | tablets and phones |
+| **This size** | `(max-width: 720px)` phone, `(min-width: 721px) and (max-width: 1099px)` tablet, `(min-width: 1100px)` desktop | just that range |
+
+The block is written in that order (all sizes, tablet and smaller, phone, tablet, desktop), so the narrower rule wins.
+
+**Edits apply to** (top of the panel; the top bar says what you are previewing and where edits go) has four settings:
+
+- **Automatic** (the default): everything goes to **all sizes**, except **position and layout** (`translate`, `width`, `height`, `display`,
+  `top`/`left`, flex and grid settings…), which go to **this size**. Colours, weights, spacing and font sizes (saved in `rem`, so they scale
+  with the page's fluid root size) are consistent from size to size; a nudge isn't, because a layout reflows (two columns become one).
+- **This size only**, **Tablet and smaller** (only offered while previewing a tablet or phone) and **All sizes** override that.
+
+The choice is remembered in this browser (it is a preference, not one of the changes in a pull request).
+
+**You can see where a value comes from.** A field's border is blue when its value is set for all sizes, teal for tablet and smaller, and
+orange when it is overridden for just this size (a legend sits under the setting). × removes the value that is winning here and nothing
+else: press it again to fall back to the next level. Setting a broad value removes a narrower override at the size you are previewing (it
+would hide what you just did); overrides at other sizes are left alone.
+
+**Use at all sizes** (under *Position & size*) carries the position and layout you set for this size over to every size. Sizes that have
+their own keep them, so check the other widths afterwards. **Reset element** clears the element's tweaks that apply at this width,
+including ones set for all sizes. In **All CSS**, each declaration is tagged with the level it is set at.
+
+Design tokens are the exception: they are site-wide and apply at every width. Positions and sizes are saved in **`rem`** (so they scale
+with the text, like the rest of the page), not pixels.
+
+### Stable anchors
+
+A tweak is a CSS rule, and a rule has to find its element. Finding it by position ("the 3rd list item") or by a class other elements may
+share goes wrong silently when the page is reordered or something is added. So **the first tweak on an element tags it with a `data-ed`
+attribute** (for example `<p class="big" data-ed="big-k3f9">`) and every rule for it is keyed on that: `[data-ed="big-k3f9"]`. Elements
+with an `id` keep the id, and editor layers keep their class.
+
+- The attribute shows in the preview at once and is **written into the page's HTML when you push**, with the same safety checks as a
+  deletion (the element must be where it was when you opened the editor, with the same tag and classes; the browser must read back the same
+  elements plus the attribute). Rules the page already had for that element (by class or `:nth-child`) move onto the anchor, so there is
+  never a second rule for the same element. In the managed block, anchored rules are written last in their level, so they win over a
+  class-keyed rule of the same weight.
+- If an attribute can't be written (the page changed since you opened the editor), the push still succeeds: that element's tweaks are written
+  with the selector it had before, and the pull request says so.
+- Copies never inherit an anchor. An element whose tweaks were all undone before you push gets no attribute.
+- **The attribute stays** if you later remove the rules: it is harmless markup. (Removing the managed block by hand therefore leaves the
+  `data-ed` attributes behind; the file is not byte-for-byte the original any more.)
+- Undo, redo, a restored draft and *Reload* keep every rule attached to the right element.
+
+### Tweak health
+
+The **Tweak health** section (and a notice when the editor loads) checks that the recorded rules still fit the page:
+
+- **Match nothing**: the element is gone (deleted, or the markup changed). Remove them one by one or all at once.
+- **Found by position**: rules that find their element by where it sits. **Anchor N rules** tags each of those elements and moves its rules
+  onto the anchor. **Before it keeps the result, it measures every element at 390, 900 and 1440px and compares**: if anything would move
+  (usually a shared rule that out-ranks a bare attribute selector) it leaves out just those elements and says which; if it can't make it safe
+  it undoes itself and changes nothing. Rules that match several elements at once can't be anchored automatically.
+- **Shared anchor**: the same `data-ed` value on two elements (a copy-pasted element kept its anchor). Rename one in the HTML.
+- **Unused anchors**: elements that still carry a `data-ed` attribute from an earlier edit although no tweak uses it now. Harmless, so they are
+  listed but not counted as a problem. **Remove N unused anchors** queues them; the push takes the attribute out of the HTML (**Keep them after
+  all** cancels). If a tweak starts using one of them before you push, it stays.
+
+A page that was just restructured (sections reordered, items added) is exactly when to run it. Nudges (`translate`) still move an element
+visually without pushing its neighbours, so after a restructure also look at the page at the three widths.
 
 ## What gets written
 
@@ -366,6 +473,13 @@ end, so a failure part-way leaves no stray branch):
 6. **Copies**: written as one piece of markup right after the original (see *Duplicating elements*).
 7. **Deletions**: the element and everything inside it are cut out of the HTML, always last, after everything above, so the
    positions the other changes were measured at are still right.
+
+8. **Attribute edits**: a link's address (`href`) and an embed's photo layout (`data-photo`) or a picture's alt text (`alt`) are written into that element's own
+   start tag. The element is found by its position among the page's elements (measured on the preview, so copies and layers added in the same push
+   don't count), checked against its tag, id and classes, and checked to still have the value it had when you opened the editor; the result is
+   re-read and must show exactly the new value on exactly that element, with every other element untouched. A new attribute is added last in the tag; setting an
+   attribute back to what it was records nothing. An edit that doesn't line up is not applied and is listed in the pull request. (Inside a copy or a new embed
+   the markup being saved is edited instead, so there is nothing to find.)
 
 Nothing else in the file is touched.
 

@@ -60,6 +60,44 @@ editor for it (see `editor/README.md`).
   (#F2EEEA), roughly `#FCFAF5`. Retune `--paper` (the grid inks multiply over it, so they would shift with it) if the
   exact background matters.
 
+## Dark mode (homepage and portfolio)
+
+- **Light is the design; dark is computed from it.** The colour tokens in `:root` (`--bg`, `--paper`, `--ink`, `--muted`, `--green`, `--rule`, `--outline`,
+  `--ink-c`, `--ink-m`, `--glass`; on the portfolio also `--ink-p`, `--ink-a`, `--ink-label`, `--rule-soft`) are the **light** colours and the only ones to
+  edit. Each has a dark twin `--d-*`, a formula over it; the CSS reads the **effective** token `--c-*` (the light colour, or its twin in dark). So editing a
+  light colour moves its dark twin with it. **Never write `var(--ink)` etc. in a rule: use `var(--c-ink)`** (the same for every token above), or dark mode
+  skips it.
+- **The formula.** `oklab(from var(--x) calc(var(--dk-a) - var(--dk-b) * l) a b)`: the colour's own hue and chroma are kept (OKLab's `a` and `b`; OKLCH's `h`
+  is lost for near-neutral colours such as the cream page, which turned the dark page pink) and its lightness is flipped by one straight line,
+  `dark L = 1.315 - 1.197 x light L`: cream page L .94 -> .19 (about `#13100e`), brown ink .33 -> .92, muted text .43 -> .80. `--dk-a` / `--dk-b` retune the
+  whole mode. The paper is lifted by `--dk-paper-lift` so it sits level with the page. Contrast was measured on both pages: every text colour is 9:1 or better
+  on the dark paper.
+- **Not mapped on purpose:** `--accent`, `--glass-hover` / `--glass-press`, the riso yellow and magenta plates (they read on both papers) and the grain overlay.
+  **Different in dark:** the grid inks print with `screen` instead of `multiply`, at `--dk-grid-l` lightness and `--dk-grid-c` chroma gain (light ink on dark
+  paper); the heading plates (`[data-riso]::before/::after`) use `mix-blend-mode: screen` (overprinted inks add light on dark paper, so the headings become
+  bright with yellow and magenta fringes); the riso text ink is never darker than `--dk-ink-floor`. `--riso-ink` is worked out **on the heading**, not on
+  `:root`, because `#between-h` sets its own `--riso-ink`. The same trap applies to every token above: a derived token on `:root` does not see an
+  override on a lower element, so anything that is overridden below the root has to be derived where it is used.
+- **How it switches.** The script in `<head>` sets `<html data-theme="light|dark">` before first paint from `prefers-color-scheme` and follows changes. One
+  mechanism, no duplicated media query. Everything is inside `@supports (color: oklab(from red l a b))` (the dark colours need relative colours, as the
+  riso plates already do) and `@media screen and (forced-colors: none)`, so **print and forced colours stay light** even on a dark computer (tested).
+  Increased contrast keeps working: its token overrides feed the twins. There is no visitor toggle yet (a button next to the motion switch would be easy to
+  add). Without JavaScript the page stays light. `color-scheme` is set so scrollbars and form controls follow. The dark `<meta name="theme-color">` is a
+  fixed `#13100e` (a meta tag cannot compute it): update it if `--bg` changes. Photos, the decor shapes and the Instagram embeds are not recoloured.
+- **Colours the editor writes for single elements** (the homepage's editor block has several: paragraph, link and label text, a heading, borders) are plain
+  literals, so the editor writes a **dark twin** for each: the same formula with the value pasted in, under `:root[data-theme="dark"] <selector>`, in one
+  marked region at the end of the managed block (`dark twins: …` … `end dark twins`), wrapped in `@media screen and (forced-colors: none)` (and the rule's own
+  width range). It is rebuilt from the rules on every push and **skipped when the block is read** (`parseBlock` strips it), so twins are never edits.
+  Covered: `color`, `background-color`, the border colours, `outline-color`, `text-decoration-color`, `caret-color`, `accent-color`, `fill`, `stroke`, when
+  the value is a plain colour. Not covered: values with `var()` or relative colours, shorthands (`background`, `border`), shadows and gradients. Vivid
+  colours of middling lightness (an accent such as the orange switch) are kept as they are; everything else is flipped. The portfolio's four warm text
+  colours are tokens instead, because that page has no editor block.
+- **Editor.** The top bar has **Colours: Light | Dark | Match my computer** (default Light, remembered per browser). A colour set while previewing dark is
+  still a light colour; the editor says so once.
+- **Keep both pages in step**, like the rest of the design system: the dark block in `index.html` is copied into `portfolio/index.html` (without
+  `--outline`, with the four extra tokens). Checked: light mode is pixel-identical to before on both pages at 1440 and 390px; dark was reviewed on both.
+  Not measured on a real GPU or in Firefox/Safari (relative colours need Chrome 119+, Safari 16.4+, Firefox 128+).
+
 ## Riso shift on headings
 
 - `h1`, `h2` and `.lede` (the big sub-headline) have a **yellow plate up-left (up to 2px) and a magenta plate down-right (up to 4px),
@@ -122,12 +160,12 @@ editor for it (see `editor/README.md`).
   name, hex, densities) is the site's own. **No licence was found for that site's own code (only React and lucide notices)**: credit or ask the author
   before shipping anything closer to it.
 - **Tokens** (all in `:root`, all default to "off / as shipped"): `--riso-photos: url(#riso-photo)` switches it on for the photographs (`.portrait`,
-  `.release`, `.strip figure`; not the album covers, icons, `.art` or decor), `--riso-photo` on one element opts that picture in or out, and
+  `.release`, `.embed`; not the album covers, icons, `.art` or decor), `--riso-photo` on one element opts that picture in or out, and
   `--riso-photo-cyan|magenta|yellow|black` (ink keys), `--riso-photo-shift` (px, plate offsets) and `--riso-photo-strength` (0-1) are the settings.
   A script at the bottom writes them into the filter's attributes (`window.ct907RisoPhoto()`, which the editor calls after a token changes;
   `window.ct907RisoInks` is the ink table the editor builds its pickers from). Attributes are used because `feColorMatrix values` and `feOffset dx/dy`
   cannot read CSS variables.
-- **CSS**: `:where(img) { filter: var(--riso-photo,) }` and `.strip img { filter: var(--riso-photo,) drop-shadow(...) }` (the strip keeps its shadow),
+- **CSS**: `:where(img) { filter: var(--riso-photo,) }` (the photo strip that used to sit in "And Everything In Between" was removed, with its CSS and its position-keyed rules in the editor block),
   inside `@media screen and (prefers-contrast: no-preference)`, so increased contrast and print never get the washed-out look. With nothing set they
   compute to exactly what the pictures had before (checked: the computed `filter` of all 16 pictures and the rendered page are identical).
 - **Cost** (headless Chromium, software rendering): scrolling the whole page with the filter on for 8 or all 12 pictures was indistinguishable from off
@@ -172,8 +210,16 @@ editor for it (see `editor/README.md`).
   `withRekey`, which renames the rules, text edits and picture swaps that depend on a position (`state.renames` remembers
   that a renamed baseline rule is not a change of its own). `originals` / `imgOrig` are keyed by element, not selector, for
   the same reason. Don't store selectors across a structural change.
-- Source edits happen in this order in `buildNewSource`: text, pictures, new layers and copies, removal of pushed layers,
+- Source edits happen in this order in `buildNewSource`: text, pictures, **attributes**, new layers and copies, removal of pushed layers,
   deletions, then the managed style block. Path lookups in the source skip layers already placed in that push (`srcAt` with `ign`).
+- **Attribute edits** (`state.attrs`: `{sel, name, was, now, path, sig, label}`) are for the few attributes the panel edits (`href`, `data-photo`, `alt`).
+  `setAttr(el, name, value)` records one against an element of the page by its path from `<body>` and signature (plus `attrOrig`, element -> original values,
+  which `renderLive` uses to apply or revert them, like `imgOrig`); inside a copy or a new embed it edits the copy's saved markup instead (`refreshClone`),
+  and an image layer's alt lives on the layer. They are applied **before** layers are placed, against the file as fetched, so the preview's paths (which
+  ignore layers and copies) are still right; every one is re-read and verified (`applyAttrEdits`) and a miss is listed in the PR, never guessed. They take
+  part in rekeying, deletion (`gone.attrs`), the changes list, the review dialog and the PR text like text edits and picture swaps do.
+  `setTextHtml` is the programmatic twin of retyping text (used when a link change rewrites a card's name). `addLayer` can place an image inside a given box
+  (`container`, `pos`, `classes`, `photo`, `keepSel`): that is how an embed's photo goes in at the start of its viewport.
 
 ## Page editor: pages, pictures and labels (`editor/index.html`)
 
@@ -197,6 +243,40 @@ editor for it (see `editor/README.md`).
   `TOKEN_NAMES`, with the CSS variable in the tooltip). Section headers are 15px, nested ones 13.5px; number fields put the label above
   the input, and select/colour/slider rows have a 104px label column that wraps. The panel is 390px wide.
 
+## Page editor: anchors, health and the size cascade (`editor/index.html`)
+
+- **Stable anchors (`data-ed`).** `ensureAnchors` (called from `setProp` and `pushTo`, never on a mere selection) gives an element
+  `data-ed="<class>-<4 chars>"` and records `state.anchors` (`id`, `path`, `sig`, `fp`, `sel0`). `selectorFor` returns `[data-ed="…"]` for any
+  element that has one (ids and layer classes still win). It runs inside `withRekey(change, { extra: [els], keepPush: true })`, which moves every
+  rule / text edit / picture swap that matched only that element from its old selector to the anchor, so there is one rule per element.
+  `syncAnchors` (in `renderLive`) mirrors `state.anchors` into the preview (`data-ed-added` marks the preview-only ones; `noAnch` strips them
+  from `innerHTML` that is compared with the source; `cleanClone` strips both from copies). On push `applyAnchors` writes the attribute first,
+  before every other source edit, only for anchors a rule still refers to; a failure falls back to the element's `sel0` (`moveKey`) instead of
+  dropping the tweaks. `summary().count` ignores anchors no rule uses. **The attribute outlives the rules**: removing the managed block does not
+  restore the file byte for byte. Anchored rules are emitted last in their level (`cssText`) so they win over a class rule of equal weight; a
+  shared rule of higher specificity would still out-rank a bare `[data-ed]`, which the migration's layout check catches.
+- **Tweak health.** `scanHealth` (rules matching nothing, position-keyed rules, duplicate anchors; pseudo-state selectors are skipped) feeds the
+  panel section and the notice at load (`offerHealth`). `anchorFragile` anchors every single-element position-keyed rule, compares
+  `layoutSnapshot()` (every element's box at 390 / 900 / 1440px) before and after, drops the elements that moved and retries (up to 4 rounds), or
+  undoes. Run it **before restructuring a page**; the homepage's `translate` nudges, fixed `body { height }` and pinned decor offsets are still
+  position-dependent (see "SEO copy"), anchors only stop the rules from landing on the wrong element.
+- **Size cascade.** Scopes are `''` (all sizes), `DOWN = '(max-width: 1099px)'` and the three exact ranges; `scopeRank` orders the output
+  `'' < DOWN < phone < tablet < desktop`. `applyTo` (`auto` | `this` | `down` | `all`) and `POSITIONAL_PROPS` decide where `setProp` writes
+  (`scopeFor`); `putTweak` also removes narrower overrides at the previewed width, `findTweak` reads the winning layer, `peelTweak` (the ×
+  button, `resetProps`) removes it, `tweakKind` colours the field border (`data-src` = all / down / this). `useAtAllSizes` promotes position
+  values. Text styles, the type section and All CSS use the same helpers. `window.__editor.anchorsEnabled = false` is a testing handle that
+  keys tweaks the old way. The chosen `applyTo` is remembered per browser in `localStorage` (`ct907-editor-applyto`), not in the draft.
+- **Unused anchors in the HTML.** `unusedAnchors()` lists `[data-ed]` elements of the page (not the preview-only `data-ed-added`) that no rule,
+  text edit, picture swap or hand-written CSS outside the managed block refers to (`anchorReferenced`, a substring match, because a descendant
+  selector can start with an anchor). The health section offers **Remove N unused anchors**, which queues the ids in `state.unanchored` (in
+  history, the draft and `summary().count`, but only the ids still unreferenced: `pendingUnanchor`). `buildNewSource` takes ` data-ed="id"` out
+  as its last step, once the new block is in, and skips an id that something refers to again (`unanchorKept`); a count other than one is reported
+  (`unanchorFailed`). The preview itself is left alone.
+- **Text editing.** `isTextual` allows `SPAN STRONG EM B I BR A` at every depth (`INLINE_OK`), and `sanitize` keeps a link with all its attributes
+  except the editor's own (`EDITOR_ATTR`). A link was not allowed before, so a paragraph with one (the Personal Projects blurb, the Quick answers)
+  could not be retyped. A double-click on a link or a bold word inside a paragraph edits the paragraph. Anything that holds another element
+  (an icon, an image) is still not text-editable: `sanitize` would flatten it.
+
 ## Frosted glass and the title animation
 
 - **Blur has two tokens.** `--blur` (4px) is for *clickable* plates (links, buttons, the album card) and `--blur-static` (24px) for
@@ -213,9 +293,9 @@ editor for it (see `editor/README.md`).
 
 ## Personal projects (embeds) in "And Everything In Between" (`#personal-projects` in `index.html`)
 
-- **What it is.** A freeform flex row of embeds under the photo strip: `.projects > h3.label + .embeds > figure.embed*`. Each `.embed` is a
-  **display viewport** (`.embed-view`: fixed size, clips what is inside, 1px ink border, the strip's drop shadow) with a small **caption**
-  (`<figcaption class="embed-cap">`) pinned over its top-right corner. CSS is under "personal projects (embeds)" (after the strip rules), script
+- **What it is.** A freeform flex row of embeds under the "And Everything In Between." heading: `.projects > h3.label + p.projects-intro + .embeds > figure.embed*`. The blurb (`.projects-intro`) is there for readers and search engines: it names the projects and links the GitHub and Instagram profiles (`rel="me"`; GitHub is also in the JSON-LD `sameAs`). Keep it truthful and keep the two links when rewording. Each `.embed` is a
+  **display viewport** (`.embed-view`: fixed size, clips what is inside, 1px ink border, a small hard drop shadow) with a small **caption**
+  (`<figcaption class="embed-cap">`) pinned over its top-right corner. CSS is under "personal projects (embeds)" (after the in-between rules), script
   is the last IIFE at the bottom of `index.html`. Homepage only (not copied to `portfolio/`: it is content, not part of the design system).
 - **Not "a webhook".** GitHub Pages has no server, so nothing can push to the page. It is pull-based instead: the embed list is plain HTML
   (so it works with no JS and in the editor), GitHub cards read GitHub's public API in the visitor's browser, Instagram posts load Instagram's own
@@ -228,8 +308,25 @@ editor for it (see `editor/README.md`).
   over the card and fades in on load (the card is the fallback, and what a profile link or any other URL stays). Anything else: a plain link card.
   Every card ends with a `.embed-meta` row (empty is fine): it carries the facts and the accent arrow.
 - **Per-embed controls** are custom properties in the figure's `style=""`, all optional: `--w` / `--h` (viewport size in rem; defaults by
-  `data-embed`: github 20x12, instagram 22x34), `--tilt` (deg), `--drop` (stagger above it, rem; ignored on phones), `--r` (corner radius), and for the
+  `data-embed`: github 20x12; instagram 22 wide, and as high as its picture plus Instagram's own header and footer, see below), `--tilt` (deg), `--drop` (stagger above it, rem; ignored on phones), `--r` (corner radius), and for the
   caption `--cap-bg`, `--cap-ink`, `--cap-pin` (the dot), `--cap-tilt`. The caption's text is the figcaption's text.
+- **Photo slot (GitHub and link cards).** `<img class="embed-photo">` is the **first child of `.embed-view`** (a sibling under the card, which stays the link and
+  covers everything) and `data-photo="banner|full"` is on the `.embed`. *banner*: the photo across the top, `--photo-h` high (7.5rem), the card's text pushed
+  below it (`padding-top: calc(var(--photo-h) + 1.1rem)`). *full*: the photo fills the viewport and the text sits at the bottom on a fade of `--paper`
+  (description clamped to 2 lines). Either way the embed defaults to `--h: 19rem` (`.embed[data-photo]`, after the per-kind rules; an inline or tweaked `--h`
+  wins). All the CSS is keyed on `data-photo`, not on `:has()`, so a photo without the attribute is just an unstyled picture. `.embed` is in the
+  `--riso-photo` passthrough list next to `.portrait` and `.release`, so photos follow the Photos riso switch (and the editor's
+  per-picture opt-out). Instagram embeds take no photo (the post is the picture).
+- **Script hooks for the editor.** The embed script is idempotent: `ct907Embeds(root)` hydrates the embeds in `root` and skips one already done (it
+  remembers `kind|href` on the node; a changed link is done again after taking off what the old one added), and `ct907EmbedClean(root)` puts markup back as
+  written. Everything the script adds is marked (`iframe[data-embed-live]`, `[data-filled]` for a description filled from GitHub, `[data-live]` on shown
+  numbers) so that **the editor's `cleanClone` strips it**: a duplicate of a live embed saves clean markup, with no iframe and no GitHub text baked in.
+  If you add something the script writes into an embed, mark it the same way and undo it in `clean`.
+- **Instagram viewport height is computed, not guessed.** Instagram's embed is its header, the picture and its footer; the picture is as wide as the embed
+  times its aspect ratio, and the header + footer are a **fixed ~220px that does not scale with the page's text size**. So
+  `--h: calc(var(--w) * var(--ratio) + var(--chrome))`, with `--ratio` set per post (1.25 for a 4:5 portrait, 1 for a square, ~.68 for a landscape photo;
+  measure it: load `https://www.instagram.com/p/CODE/embed/` at the embed's width and divide the picture's height by its width) and `--chrome: 220px`.
+  If Instagram redesigns its embed, change `--chrome`. On tablets the two posts sit side by side at 21.5rem each (Instagram's embed copes down to ~300px).
 - **What can be styled.** The viewport, caption and the GitHub/link card are our markup: fully stylable (the editor can select and restyle them like
   anything else). **Instagram's content is a cross-origin iframe**: from outside it can only be sized, clipped, tilted, shadowed or have a
   filter/blend/opacity applied; its header, picture, footer and typography are Instagram's. Its attribution is left visible on purpose.
@@ -239,18 +336,32 @@ editor for it (see `editor/README.md`).
   The "Personal Projects" heading is `h3.label` (as on `portfolio/`) with `text-shadow: none` so it gets no riso plates. `.embed` is in the
   reveal-on-scroll rules next to `.glass` and `.badge`.
 - **Layout is deterministic per breakpoint on purpose.** The row's width is fixed in rem (desktop: the natural 57.5rem column; 721-1099px: `max-width:
-  45rem`; phones: one column, `max-width: 22.5rem`), so wrapping, and with it the module's height, is identical at every width within a breakpoint (measured:
-  18.36rem desktop and tablet, 30.16rem phone, at widths from 320 to 2400px). That is what lets the editor's fixed `body { height }` stay exact.
+  45rem`; phones: one column, `max-width: 22.5rem`), so wrapping is identical at every width within a breakpoint. The module's height in rem is then constant too, except for Instagram's
+  ~220px of header and footer, which is pixels: the module (label, blurb and 4 embeds) is 124.6rem on phones at 390px, 71.5rem at 721px falling to 70.4rem at 1099px, and 71.0rem at 1100px falling to 64.5rem
+  at 2400px. The blurb wraps by width on phones (the row is fixed in rem, the blurb is not), so phone widths other than 390 are a couple of rem loose. The editor's fixed `body { height }` is therefore tuned at the editor's own preset widths (390, 820, 1440) and is
+  a little loose elsewhere: wider desktop screens get a few rem of extra grid under the footer; the footer stays on the grid down to 1100px.
 - **Coupling to the editor block (hand-tuned, re-do if you change the module's height).** The editor shifts things with `translate`, which does not move
-  what follows. So the editor block carries, per breakpoint, `.projects { translate }` (leaves 3.2rem under the strip's un-rotated photos),
-  `footer.wrap { translate }` (tablet and phone; 3.6rem between the module and the footer name; desktop 5.45rem, as the strip had) and
-  `body { height }` (the old value plus how far the footer moved: module height + its 3.4rem margin + the change of footer offset). **Adding, removing or
+  what follows. So the editor block carries, per breakpoint, `.projects { translate }` (leaves 3.2rem under the section heading),
+  `footer.wrap { translate }` (tablet and phone; 3.6rem between the module and the footer name; desktop 5.45rem, as it was originally) and
+  `body { height }` (set so the footer sits against the end of the grid exactly as it did before the module: phone 285.29rem, tablet 217.20rem, desktop 234.20rem). **Adding, removing or
   resizing an embed changes the module's height, so change `body { height }` by the same amount** (the editor's "Page length" does this when you use it).
   On phones the grid already ended above the footer before the module existed; that was left as it was.
-- **Not verified here.** Instagram is blocked from the sandbox this was built in, so no real Instagram embed was ever loaded: the post-URL to iframe
-  mapping was tested against a stubbed host, and the default 22x34rem viewport is a first guess to tune with a real post (their embed is the header, a
-  1:1 or 4:5 picture and a footer; too short clips the footer, too tall leaves white). Not measured on a real GPU or in Firefox/Zen. Loading the iframe
-  makes the visitor's browser talk to Instagram (Meta), which is also why it is lazy.
+- **Editing embeds in the editor** (`editor/index.html`, "Embeds" block; user docs in `editor/README.md`). The panel's **Embed** section changes the link,
+  caption, look (custom properties, per width), Instagram ratio and photo, and **Add embed** inserts a new one. It needed a new kind of edit: an
+  **attribute edit** (`state.attrs`, `setAttr`, `applyAttrEdits`; see "Page editor: structural edits"). Link changes on a GitHub card also rewrite the card's name and
+  description (text edits) from GitHub's API; a new embed is a `clone`-kind layer built by `embedHtml` from the same markup as the page, so **if you change an
+  embed's markup in `index.html`, change `embedHtml` and `EI` (the icons) in the editor too**. Instagram posts report their own height to the page (a
+  `MEASURE` message: `{type, details: {height}}`, content height incl. a 12px margin); the editor listens for it and derives `--ratio` as
+  `(height + 12 + 2 - --chrome) / viewport width`, which reproduced the hand-measured .68 and 1.25 exactly. The editor only runs the checks that exist in the
+  page: it will not add an embed on a page without `.embeds`.
+- **Verified (2026-11-29, headless Chromium).** The two Instagram posts (a 4:5 carousel and a landscape photo) and the two GitHub cards (live data from
+  GitHub's API) were loaded for real and screenshot at 390, 820 and 1440px: every Instagram footer fits its viewport, captions clear the "View profile"
+  button, no horizontal overflow. The post-URL to iframe mapping was also tested for the URL shapes in the script. The editor's embed tools were driven
+  end to end in a browser: re-linking a GitHub card, banner and full-bleed photos (new, swapped, removed, on a pushed card and on a new embed), adding all three
+  kinds, Instagram fitting, duplicating live embeds, deleting, undo-everything; the file `buildNewSource` produced was then rendered and compared with the
+  preview (same embeds, links, captions, names, photos, alt text and sizes). **Not measured** on a real GPU, in
+  Firefox/Zen or Safari (clipping a rotated iframe with `overflow: hidden` and a radius is where Safari has had bugs: look there first). The GitHub card
+  shows GitHub's own language label. Loading an iframe makes the visitor's browser talk to Instagram (Meta), which is also why it is lazy.
 
 ## Site structure
 
@@ -308,14 +419,16 @@ editor for it (see `editor/README.md`).
 - **Not built yet** (parked in the deck): the three case-study pages, the `/slow-food` page, `/portfolio/resume`, `llms.txt`. Until `/slow-food` exists, the album links point at the
   live `hello.ct907.com/slow-food-album/` page (the redirect stub's target); switch them, and the MusicAlbum `url` in the JSON-LD, when it ships.
 - **Homepage structure.** Order is now: hero, one intro line (`.intro`), **music** (H2 "Slow Food, the new album" + buttons `.cta`), **design** (H2 "By day: UX design for
-  Singapore government services" + the "Tan Guan Yi (Chris)" line `.aka`), photos and the Personal Projects embeds (both inside "And Everything In Between."), then **Quick answers** (`dl.qa`, written to be quoted by AI tools).
-  Alt text on the covers and photographs says what the picture shows (no place names yet; add them, see the TODO in the strip). JSON-LD is one `@graph`: WebSite, Person
+  Singapore government services" + the "Tan Guan Yi (Chris)" line `.aka`), "And Everything In Between." with the Personal Projects blurb and embeds (the photo strip was removed), then **Quick answers** (`dl.qa`, written to be quoted by AI tools).
+  Alt text on the album covers says what the picture shows. JSON-LD is one `@graph`: WebSite, Person
   (`#chris`), MusicAlbum (`#album`, all 17 tracks, run-together titles also carry `alternateName`). Keep it in step with the visible copy.
-- **The homepage layout is position-keyed.** The editor block nudges elements with `translate` (which doesn't move the flow), pins the three decor shapes (`.ed-deco-*`) at fixed
-  offsets and fixes `body { height }` per breakpoint. After the order change and the new blocks, these were re-derived by measuring against the original (each decor shape keeps its offset
-  from its own heading; the gaps between sections are flow margins in the base CSS next to `.qa`; `footer.wrap` and `body` heights were retuned; `p.label.glass:nth-child(3|7)` became
-  `(4|8)` because the button row sits before them; `p.aka.glass` follows `ul.links`' nudge). **If you add, remove or reorder content on the homepage, re-measure**: heading positions vs the
-  decor shapes, the footer gap and `body { height }` at 1280, 900 and 390px, and don't reuse `ul.links`, `.pill`, `.label`, `div.copy` or `p.small` for new elements (the nudges match them). **Quick answers sits between the Personal Projects module and the footer**, so the footer offset, the `body { height }` values and the `#quick-answers` margin are measured from the module's bottom (gaps: 110px above Quick answers and 130px below it at desktop, 100 / 90 on tablet, 80 / 80 on phones; the body ends 176px below, 73px below and 53px above the footer's top, as before). If the module's height changes, change `body { height }` by the same amount; if you change Quick answers' height, the footer follows it automatically, but `body { height }` must grow by the same amount too.
+- **The homepage layout is position-keyed, and the editor owns its numbers.** The editor block nudges elements with `translate` (which doesn't move the flow), pins the three decor shapes
+  (`.ed-deco-*`) at fixed offsets and fixes `body { height }` per breakpoint, and the owner re-tunes these in the editor, so don't hand-retune them for unrelated content (an earlier hand-retune for
+  the old photo strip was dropped when the editor re-placed everything). What the SEO work added to the base CSS: section gaps as flow margins (`#ux-portfolio`, `#in-between`, `#quick-answers`,
+  `.intro-wrap`, next to `.qa`), `p.label.glass:nth-child(4|8)` (the button row sits before the labels), `p.aka.glass` following `ul.links`' nudge. **Quick answers is the last section, after the Personal
+  Projects module**, so after any change to what is above it, check at 1280, 900 and 390px that (1) `body { height }` still covers Quick answers and the footer (past it, the page is plain beige without
+  the grid and grain; the original design has the body end 176px below the footer's top on desktop, 73px below on tablet and 53px *above* it on phones) and (2) the footer offset leaves it clear of
+  Quick answers (it overlapped on phones once). Don't reuse `ul.links`, `.pill`, `.label`, `div.copy` or `p.small` for new elements (the nudges match them).
 - **Portfolio structure.** Hero (H1, `.lede` sub-headline set smaller than the homepage's, "Also known as Chris Tan", At a glance with three bullets), then **Experience straight after the hero**
   (H2 "Experience", newest role first), then the other sections in the deck's order. Each role is an `<article>`
   whose **H2 carries title, employer and dates** (siblings of the Experience H2, not children: demoting them to H3 would drop their riso plates, which only h1, h2 and `.lede` get); the summary is always visible, the bullets sit in a native `<details>` so the full text stays in the page source. The email is a button
