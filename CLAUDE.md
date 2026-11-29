@@ -197,6 +197,30 @@ editor for it (see `editor/README.md`).
   `TOKEN_NAMES`, with the CSS variable in the tooltip). Section headers are 15px, nested ones 13.5px; number fields put the label above
   the input, and select/colour/slider rows have a 104px label column that wraps. The panel is 390px wide.
 
+## Page editor: anchors, health and the size cascade (`editor/index.html`)
+
+- **Stable anchors (`data-ed`).** `ensureAnchors` (called from `setProp` and `pushTo`, never on a mere selection) gives an element
+  `data-ed="<class>-<4 chars>"` and records `state.anchors` (`id`, `path`, `sig`, `fp`, `sel0`). `selectorFor` returns `[data-ed="…"]` for any
+  element that has one (ids and layer classes still win). It runs inside `withRekey(change, { extra: [els], keepPush: true })`, which moves every
+  rule / text edit / picture swap that matched only that element from its old selector to the anchor, so there is one rule per element.
+  `syncAnchors` (in `renderLive`) mirrors `state.anchors` into the preview (`data-ed-added` marks the preview-only ones; `noAnch` strips them
+  from `innerHTML` that is compared with the source; `cleanClone` strips both from copies). On push `applyAnchors` writes the attribute first,
+  before every other source edit, only for anchors a rule still refers to; a failure falls back to the element's `sel0` (`moveKey`) instead of
+  dropping the tweaks. `summary().count` ignores anchors no rule uses. **The attribute outlives the rules**: removing the managed block does not
+  restore the file byte for byte. Anchored rules are emitted last in their level (`cssText`) so they win over a class rule of equal weight; a
+  shared rule of higher specificity would still out-rank a bare `[data-ed]`, which the migration's layout check catches.
+- **Tweak health.** `scanHealth` (rules matching nothing, position-keyed rules, duplicate anchors; pseudo-state selectors are skipped) feeds the
+  panel section and the notice at load (`offerHealth`). `anchorFragile` anchors every single-element position-keyed rule, compares
+  `layoutSnapshot()` (every element's box at 390 / 900 / 1440px) before and after, drops the elements that moved and retries (up to 4 rounds), or
+  undoes. Run it **before restructuring a page**; the homepage's `translate` nudges, fixed `body { height }` and pinned decor offsets are still
+  position-dependent (see "SEO copy"), anchors only stop the rules from landing on the wrong element.
+- **Size cascade.** Scopes are `''` (all sizes), `DOWN = '(max-width: 1099px)'` and the three exact ranges; `scopeRank` orders the output
+  `'' < DOWN < phone < tablet < desktop`. `applyTo` (`auto` | `this` | `down` | `all`) and `POSITIONAL_PROPS` decide where `setProp` writes
+  (`scopeFor`); `putTweak` also removes narrower overrides at the previewed width, `findTweak` reads the winning layer, `peelTweak` (the ×
+  button, `resetProps`) removes it, `tweakKind` colours the field border (`data-src` = all / down / this). `useAtAllSizes` promotes position
+  values. Text styles, the type section and All CSS use the same helpers. `window.__editor.anchorsEnabled = false` is a testing handle that
+  keys tweaks the old way.
+
 ## Frosted glass and the title animation
 
 - **Blur has two tokens.** `--blur` (4px) is for *clickable* plates (links, buttons, the album card) and `--blur-static` (24px) for
