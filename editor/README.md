@@ -29,7 +29,7 @@ and it is never written into the page.
 | Drag the element | Move it |
 | Drag a handle | Resize it |
 | Arrow keys (Shift = 10px) | Nudge the selection |
-| Double-click text (or press Enter) | Retype it. Enter saves, Esc cancels |
+| Double-click text (or press Enter) | Retype it. Enter saves, Esc cancels. A paragraph with links or bold words in it is retyped whole, and its links and bold words are kept (double-click a link word and you edit its paragraph) |
 | Alt + click | Pick the innermost element instead of the one that's already selected |
 | Shift + click, Ctrl/Cmd + click | Select several elements: whatever you change in the panel then applies to all of them (see *Selecting several elements*) |
 | **Duplicate** / **Delete** (buttons at the top of the panel, or Del) | Copy an element right after itself / delete any element from the page (see below) |
@@ -370,6 +370,8 @@ The block is written in that order (all sizes, tablet and smaller, phone, tablet
   with the page's fluid root size) are consistent from size to size; a nudge isn't, because a layout reflows (two columns become one).
 - **This size only**, **Tablet and smaller** (only offered while previewing a tablet or phone) and **All sizes** override that.
 
+The choice is remembered in this browser (it is a preference, not one of the changes in a pull request).
+
 **You can see where a value comes from.** A field's border is blue when its value is set for all sizes, teal for tablet and smaller, and
 orange when it is overridden for just this size (a legend sits under the setting). × removes the value that is winning here and nothing
 else: press it again to fall back to the next level. Setting a broad value removes a narrower override at the size you are previewing (it
@@ -411,6 +413,9 @@ The **Tweak health** section (and a notice when the editor loads) checks that th
   (usually a shared rule that out-ranks a bare attribute selector) it leaves out just those elements and says which; if it can't make it safe
   it undoes itself and changes nothing. Rules that match several elements at once can't be anchored automatically.
 - **Shared anchor**: the same `data-ed` value on two elements (a copy-pasted element kept its anchor). Rename one in the HTML.
+- **Unused anchors**: elements that still carry a `data-ed` attribute from an earlier edit although no tweak uses it now. Harmless, so they are
+  listed but not counted as a problem. **Remove N unused anchors** queues them; the push takes the attribute out of the HTML (**Keep them after
+  all** cancels). If a tweak starts using one of them before you push, it stays.
 
 A page that was just restructured (sections reordered, items added) is exactly when to run it. Nudges (`translate`) still move an element
 visually without pushing its neighbours, so after a restructure also look at the page at the three widths.

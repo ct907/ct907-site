@@ -227,7 +227,17 @@ editor for it (see `editor/README.md`).
   (`scopeFor`); `putTweak` also removes narrower overrides at the previewed width, `findTweak` reads the winning layer, `peelTweak` (the ×
   button, `resetProps`) removes it, `tweakKind` colours the field border (`data-src` = all / down / this). `useAtAllSizes` promotes position
   values. Text styles, the type section and All CSS use the same helpers. `window.__editor.anchorsEnabled = false` is a testing handle that
-  keys tweaks the old way.
+  keys tweaks the old way. The chosen `applyTo` is remembered per browser in `localStorage` (`ct907-editor-applyto`), not in the draft.
+- **Unused anchors in the HTML.** `unusedAnchors()` lists `[data-ed]` elements of the page (not the preview-only `data-ed-added`) that no rule,
+  text edit, picture swap or hand-written CSS outside the managed block refers to (`anchorReferenced`, a substring match, because a descendant
+  selector can start with an anchor). The health section offers **Remove N unused anchors**, which queues the ids in `state.unanchored` (in
+  history, the draft and `summary().count`, but only the ids still unreferenced: `pendingUnanchor`). `buildNewSource` takes ` data-ed="id"` out
+  as its last step, once the new block is in, and skips an id that something refers to again (`unanchorKept`); a count other than one is reported
+  (`unanchorFailed`). The preview itself is left alone.
+- **Text editing.** `isTextual` allows `SPAN STRONG EM B I BR A` at every depth (`INLINE_OK`), and `sanitize` keeps a link with all its attributes
+  except the editor's own (`EDITOR_ATTR`). A link was not allowed before, so a paragraph with one (the Personal Projects blurb, the Quick answers)
+  could not be retyped. A double-click on a link or a bold word inside a paragraph edits the paragraph. Anything that holds another element
+  (an icon, an image) is still not text-editable: `sanitize` would flatten it.
 
 ## Frosted glass and the title animation
 
