@@ -273,7 +273,7 @@ const MARK_END = '/* ===== editor tweaks: end ===== */';
 // The block, with the line break(s) before it, so that adding and removing it are exact inverses.
 // Groups: 1 = leading newline(s), 2 = indentation, 3 = the CSS inside the markers.
 const BLOCK_RE = /(\n\n?)?([ \t]*)\/\* ===== editor tweaks: start[^\n]*?\*\/([\s\S]*?)\/\* ===== editor tweaks: end ===== \*\//;
-const LS = { settings: 'ct907-editor-settings', token: 'ct907-editor-token', draft: 'ct907-editor-draft' };
+const LS = { settings: 'ct907-editor-settings', token: 'ct907-editor-token', draft: 'ct907-editor-draft', applyTo: 'ct907-editor-applyto' };
 // Site-wide tokens that the page itself overrides for people who ask for more contrast (--ink-c, --ink-m, --glass…) are
 // written inside this condition, so a tweak never defeats that accessibility fallback (an !important rule would).
 const GUARD = '(prefers-contrast: no-preference)';
@@ -454,7 +454,7 @@ let settings = Object.assign({ owner: 'ct907', repo: 'ct907-site', base: 'main',
 let token = settings.remember ? (lsGet(LS.token) || '') : '';
 let source0 = '';
 let baseline = {};                 // tweaks that are already in the deployed page
-let state = { css: {}, text: [], images: [], attrs: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], fonts: [] }; // baseline + this session's tweaks (images: replaced pictures, files in `assets`; layers: new text/images; removed: pushed layers to delete)
+let state = { css: {}, text: [], images: [], attrs: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], unanchored: [], fonts: [] }; // baseline + this session's tweaks (images: replaced pictures, files in `assets`; layers: new text/images; removed: pushed layers to delete)
 const originals = new Map();       // element -> its original innerHTML (text edits). Keyed by element, not selector: a selector's :nth-child can shift when a copy is inserted
 const imgOrig = new Map();         // img element -> its original src attribute (image replacements)
 const attrOrig = new Map();        // element -> { attribute name: its value in the page as served, or null } (attribute edits: a link's address, an embed's photo layout)
@@ -499,7 +499,7 @@ function commit(amend = false) {
   afterChange(); saveDraft();
 }
 function restore(i) {
-  hIndex = i; state = JSON.parse(history[hIndex]); state.anchors ||= []; push = null;
+  hIndex = i; state = JSON.parse(history[hIndex]); state.anchors ||= []; state.unanchored ||= []; push = null;
   renderLive();
   if (sel && !sel.isConnected) { sel = null; selMore = []; updateOverlay(); }   // e.g. undoing the copy that was selected
   afterChange(); saveDraft(); buildPanelSoon();
@@ -517,8 +517,8 @@ let pendingDraft = null;   // a saved draft we're offering to restore: don't ove
 function saveDraft() {
   if (pendingDraft) return;
   const all = diffCss(baseline, state.css), ops = { set: all.set.filter((x) => !newLayerSel(x[1])), del: all.del.filter((x) => !newLayerSel(x[1])) };
-  if (!ops.set.length && !ops.del.length && !state.text.length) { lsDel(LS.draft); return; }
-  lsSet(LS.draft, JSON.stringify({ path: settings.path, ops, text: state.text, originals: [...originals].filter(([el]) => el.isConnected).map(([el, v]) => [selectorFor(el), v]), fonts: state.fonts, anchors: state.anchors }));
+  if (!ops.set.length && !ops.del.length && !state.text.length && !(state.unanchored || []).length) { lsDel(LS.draft); return; }
+  lsSet(LS.draft, JSON.stringify({ path: settings.path, ops, text: state.text, originals: [...originals].filter(([el]) => el.isConnected).map(([el, v]) => [selectorFor(el), v]), fonts: state.fonts, anchors: state.anchors, unanchored: state.unanchored }));
 }
 window.addEventListener('beforeunload', (e) => { if (summary().count) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -573,8 +573,30 @@ function syncAnchors() {
    Position-keyed rules can be anchored in one click; the move is verified by measuring every element at three widths before and after. */
 const POSITIONAL = /:(nth-child|nth-last-child|nth-of-type|nth-last-of-type|first-child|last-child|only-child|first-of-type|last-of-type)\b/;
 const UNTESTABLE = /::|:(hover|focus|focus-within|focus-visible|active|visited|target)\b/;   // a pseudo-state can't be tested by looking for the element
+/* Anchors already in the page's HTML that nothing refers to any more (every tweak on that element was undone or removed). They are
+   harmless, but clutter: "Remove unused anchors" queues them, and the push takes the attribute out again unless a rule has started using it. */
+const anchorKey = (id) => `[${ANCHOR}="${id}"]`;
+function anchorReferenced(id, css, srcText) {
+  const k = anchorKey(id);
+  return Object.values(css).some((rules) => Object.keys(rules).some((s) => s.includes(k))) || state.text.some((x) => x.sel.includes(k)) || state.images.some((x) => (x.sel || '').includes(k)) || (srcText || '').includes(k);
+}
+const pendingUnanchor = () => (state.unanchored || []).filter((id) => !anchorReferenced(id, state.css, source0 ? stripBlock(source0) : ''));
+function unusedAnchors() {
+  if (!doc) return [];
+  const hand = source0 ? stripBlock(source0) : '', queued = new Set(state.unanchored || []), out = [];
+  for (const n of doc.querySelectorAll(`[${ANCHOR}]`)) {
+    if (n.hasAttribute('data-ed-added') || n.closest('#__ed')) continue;
+    const id = n.getAttribute(ANCHOR); if (queued.has(id) || out.some((o) => o.id === id)) continue;
+    if (!anchorReferenced(id, state.css, hand)) out.push({ id, label: n.localName + (n.classList.length ? '.' + [...n.classList].filter((c) => !VOLATILE.has(c))[0] : '') });
+  }
+  return out;
+}
+function removeUnusedAnchors(list) {
+  state.unanchored = [...new Set([...(state.unanchored || []), ...list.map((a) => a.id)])];
+  commit(); buildPanelSoon();
+}
 function scanHealth() {
-  const out = { orphans: [], fragile: [], dups: [], rules: 0, anchored: 0, total: 0 };
+  const out = { orphans: [], fragile: [], dups: [], unused: [], rules: 0, anchored: 0, total: 0 };
   if (!doc) return out;
   const orphan = new Map(), fragile = new Map();
   for (const sc of Object.keys(state.css)) for (const k of Object.keys(state.css[sc])) {
@@ -588,7 +610,8 @@ function scanHealth() {
   out.orphans = [...orphan.values()]; out.fragile = [...fragile.values()];
   const seen = new Map(); for (const n of doc.querySelectorAll(`[${ANCHOR}]`)) (seen.get(n.getAttribute(ANCHOR)) || seen.set(n.getAttribute(ANCHOR), []).get(n.getAttribute(ANCHOR))).push(n);
   out.dups = [...seen].filter(([, l]) => l.length > 1).map(([id, l]) => ({ id, n: l.length }));
-  out.total = out.orphans.length + out.fragile.length + out.dups.length;
+  out.total = out.orphans.length + out.fragile.length + out.dups.length;   // unused anchors are listed but not counted: they do no harm
+  out.unused = unusedAnchors();
   return out;
 }
 // Where every element is, at three widths, so a change that should only re-key rules can be proven not to move anything.
@@ -648,6 +671,10 @@ function healthSection(open) {
     if (hl.fragile.length > one) kids.push(h('p', { class: 'muted', style: 'margin:4px 0 0', text: `${hl.fragile.length - one} match several elements at once (for example one rule per list), so they can’t be anchored automatically.` }));
   }
   if (hl.dups.length) kids.push(h('div', { class: 'sub', text: `Shared anchor (${hl.dups.length})` }), h('p', { class: 'warn', style: 'margin:0', text: `The same data-ed value is on more than one element (${hl.dups.map((d) => d.id).join(', ')}): a copy-pasted element kept its anchor. Rename it in the page’s HTML.` }));
+  if (hl.unused.length) kids.push(h('div', { class: 'sub', text: `Unused anchors (${hl.unused.length})` }), h('p', { class: 'muted', style: 'margin:0 0 4px', text: 'These elements carry a data-ed attribute from an earlier edit, but no tweak uses it now. They do no harm; removing the attribute just tidies the page’s HTML.' }),
+    h('div', { class: 'btnrow' }, h('button', { type: 'button', text: `Remove ${hl.unused.length} unused anchor${hl.unused.length === 1 ? '' : 's'}`, onclick: () => removeUnusedAnchors(hl.unused) })));
+  const queued = pendingUnanchor();
+  if (queued.length) kids.push(h('p', { class: 'muted', style: 'margin:6px 0 0', text: `${queued.length} anchor${queued.length === 1 ? '' : 's'} will be taken out of the page when you push.` }), h('div', { class: 'btnrow' }, h('button', { type: 'button', text: 'Keep them after all', onclick: () => { state.unanchored = []; commit(); buildPanelSoon(); } })));
   kids.push(h('div', { class: 'btnrow' }, h('button', { type: 'button', text: 'Check again', onclick: () => buildPanel() })));
   return sec(bad ? `Tweak health (${hl.total} to look at)` : 'Tweak health: all good', open === undefined ? bad : open, ...kids);
 }
@@ -873,7 +900,7 @@ let featherQueued = false;
    one exact range (phone / tablet / desktop). An edit made at "Automatic" goes to all sizes, except position and layout, which are specific to
    the size being previewed (a layout reflows, so a nudge that fits on desktop is usually wrong on a phone). A narrower level overrides a
    broader one, and a field's border colour says which level its value comes from. */
-let applyTo = 'auto';   // 'auto' | 'this' | 'down' | 'all'
+let applyTo = ['auto', 'this', 'down', 'all'].includes(lsGet(LS.applyTo)) ? lsGet(LS.applyTo) : 'auto';   // 'auto' | 'this' | 'down' | 'all'; the choice is remembered in this browser (not in the draft: it is a preference, not a change)
 const POSITIONAL_PROPS = new Set(['translate', 'scale', 'width', 'height', 'min-width', 'max-width', 'min-height', 'max-height', 'top', 'right', 'bottom', 'left', 'inset', 'position', 'display', 'order',
   'flex-direction', 'flex-wrap', 'justify-content', 'align-items', 'align-self', 'justify-self', 'place-items', 'place-content', 'grid-template-columns', 'grid-template-rows', 'grid-column', 'grid-row', 'grid-area', 'float']);
 const appScopes = () => ['', ...(frameW < 1100 ? [DOWN] : []), scopeKey()];   // the scopes that style the preview right now, least to most specific
@@ -941,7 +968,7 @@ function applyToBar() {
   const WHAT = { auto: 'Every size, except position and layout, which are written for the size you are previewing.', this: `Only ${r.label.toLowerCase()} widths (an override of whatever is set for all sizes).`, down: 'Tablets and phones (up to 1099px).', all: 'Every size, including position and layout.' };
   const what = h('p', { class: 'legend', style: 'margin-top:6px', text: WHAT[applyTo] });
   choose.value = applyTo;
-  choose.addEventListener('change', () => { applyTo = choose.value; what.textContent = WHAT[applyTo]; updatePill(); });
+  choose.addEventListener('change', () => { applyTo = choose.value; lsSet(LS.applyTo, applyTo); what.textContent = WHAT[applyTo]; updatePill(); });
   const dot = (kind, text) => h('span', { class: 'dot ' + kind, text });
   return h('div', { class: 'applybar' }, h('label', {}, h('span', { text: 'Edits apply to' }), choose), what,
     h('p', { class: 'legend' }, 'A field’s border shows where its value comes from: ', dot('all', 'all sizes'), ' · ', dot('down', 'tablet and smaller'), ' · ', dot('this', 'this size only'), '.'));
@@ -997,7 +1024,7 @@ function startPage(text) {
   q('#empty').style.display = 'grid'; q('#empty').textContent = 'Loading…';
   source0 = text; fields = [];   // the old panel's fields must not sync against the new page while it loads
   baseline = parseBlock(source0);
-  state = { css: clone(baseline), text: [], images: [], attrs: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], fonts: [] }; originals.clear(); imgOrig.clear(); attrOrig.clear(); history = []; hIndex = -1; risoMem = {};
+  state = { css: clone(baseline), text: [], images: [], attrs: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], unanchored: [], fonts: [] }; originals.clear(); imgOrig.clear(); attrOrig.clear(); history = []; hIndex = -1; risoMem = {};
   for (const a of assets.values()) URL.revokeObjectURL(a.url);
   assets.clear(); push = null;
   sel = null; selMore = []; hover = null; editing = null;
@@ -1110,12 +1137,12 @@ function openHealth() {
   setTimeout(() => { const d = [...panel.querySelectorAll(':scope > details')].find((x) => /Tweak health/.test(x.querySelector('summary').textContent)); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }, 60);
 }
 function offerDraft(d) {
-  const n = d.ops.set.length + d.ops.del.length + d.text.length;
+  const n = d.ops.set.length + d.ops.del.length + d.text.length + (d.unanchored || []).length;
   const t = q('#toast'); clearTimeout(toastTimer);
   t.replaceChildren(h('span', { text: `Restore ${n} unsaved change${n > 1 ? 's' : ''} from last time?` }),
     h('button', { class: 'primary', text: 'Restore', onclick: () => {
       pendingDraft = null;
-      state.anchors = d.anchors || []; syncAnchors();
+      state.anchors = d.anchors || []; state.unanchored = d.unanchored || []; syncAnchors();
       state.css = applyOps(baseline, d.ops); state.text = d.text; state.fonts = d.fonts || []; for (const [k, v] of d.originals) { const el = safeQuery(k); if (el) originals.set(el, v); }
       renderLive(); commit(); t.classList.remove('on'); toast('Restored.', 1800);
     } }),
@@ -1438,14 +1465,17 @@ function onDbl(e) {
   e.stopImmediatePropagation(); e.preventDefault();
   let n = deepestAt(e.clientX, e.clientY);
   while (n && !isTextual(n)) n = n.parentElement && n.parentElement !== doc.body ? n.parentElement : null;
+  // a double-click on a link or a bold word inside a paragraph edits the paragraph, not just that word
+  while (n && ['A', 'STRONG', 'EM', 'B', 'I'].includes(n.tagName) && n.parentElement && n.parentElement !== doc.body && isTextual(n.parentElement)) n = n.parentElement;
   if (n) { select(n); startTextEdit(n); }
 }
 
 /* ---------- text editing ---------- */
-const INLINE_OK = ['SPAN', 'STRONG', 'EM', 'B', 'I', 'BR'];
+const INLINE_OK = ['SPAN', 'STRONG', 'EM', 'B', 'I', 'BR', 'A'];   // links (A) keep their address and attributes through an edit (see sanitize)
+const EDITOR_ATTR = /^(data-ed|contenteditable$|spellcheck$)/;
 function isTextual(el) {
   if (!el || el.closest('svg') || !el.textContent.trim()) return false;
-  for (const c of el.children) if (!INLINE_OK.includes(c.tagName)) return false;
+  for (const c of el.querySelectorAll('*')) if (!INLINE_OK.includes(c.tagName)) return false;   // every level: a link holding an icon would lose it
   return [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim());
 }
 function sanitize(node) {
@@ -1457,6 +1487,7 @@ function sanitize(node) {
       if (t === 'br') out += '<br>';
       else if (t === 'strong' || t === 'b') out += '<strong>' + sanitize(c) + '</strong>';
       else if (t === 'em' || t === 'i') out += '<em>' + sanitize(c) + '</em>';
+      else if (t === 'a') out += '<a' + [...c.attributes].filter((a) => !EDITOR_ATTR.test(a.name)).map((a) => ` ${a.name}="${a.value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u00a0/g, '&nbsp;')}"`).join('') + '>' + sanitize(c) + '</a>';
       else if (t === 'span') out += '<span' + [...c.attributes].filter((a) => a.name === 'class' || a.name === 'aria-hidden').map((a) => ` ${a.name}="${a.value}"`).join('') + '>' + sanitize(c) + '</span>';
       else out += sanitize(c);
     }
@@ -2992,9 +3023,9 @@ function summary() {
       if (m) { rows.splice(rows.indexOf(m), 1); rows.splice(rows.indexOf(d), 1); }
     }
   }
-  const count = rows.length + state.text.length + state.images.length + state.attrs.length + state.layers.length + state.removed.length + state.deleted.length;
+  const unanch = pendingUnanchor(), count = rows.length + state.text.length + state.images.length + state.attrs.length + state.layers.length + state.removed.length + state.deleted.length + unanch.length;
   const used = (state.anchors || []).filter((a) => Object.values(state.css).some((rules) => `[${ANCHOR}="${a.id}"]` in rules));
-  return { rows, text: state.text, images: state.images, attrs: state.attrs, layers: state.layers, removed: state.removed, deleted: state.deleted, anchors: used, count: count || (used.length ? 1 : 0) };
+  return { rows, text: state.text, images: state.images, attrs: state.attrs, layers: state.layers, removed: state.removed, deleted: state.deleted, anchors: used, unanchored: unanch, count: count || (used.length ? 1 : 0) };
 }
 let changesHost = null;
 function changesSection() {
@@ -3331,7 +3362,16 @@ function buildNewSource(remoteSrc) {
   let fonts = { added: [], removed: [], failed: '' };
   try { const fr = applyFonts(out, merged); out = fr.src; fonts = { added: fr.added, removed: fr.removed, failed: '' }; } catch (err) { fonts.failed = err.message || String(err); }
   out = replaceBlock(out, blockText(merged));
-  return { src: out, merged, fonts, anchorsDone: an.done, anchorsFailed: an.failed, applied: t.applied, failed: t.failed, imgApplied: im.applied, imgFailed: im.failed, attrApplied: at.applied, attrFailed: at.failed, layersPlaced, layersFailed, removedDone, removedFailed, deletedDone, deletedFailed };
+  // Take out the anchors that were queued for removal, unless something now refers to one (then it stays, and the review says so).
+  const unDone = [], unKept = [], unFailed = [];
+  for (const id of state.unanchored || []) {
+    if (out.includes(anchorKey(id))) { unKept.push(id); continue; }
+    const re = new RegExp(`\\s${ANCHOR}="${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g'), hits = out.match(re) || [];
+    if (hits.length === 1) { out = out.replace(re, ''); unDone.push(id); }
+    else if (!hits.length) unDone.push(id);   // already gone (its element was deleted, or someone removed it)
+    else unFailed.push({ id, why: `the attribute appears ${hits.length} times in the page` });
+  }
+  return { src: out, merged, fonts, unanchorDone: unDone, unanchorKept: unKept, unanchorFailed: unFailed, anchorsDone: an.done, anchorsFailed: an.failed, applied: t.applied, failed: t.failed, imgApplied: im.applied, imgFailed: im.failed, attrApplied: at.applied, attrFailed: at.failed, layersPlaced, layersFailed, removedDone, removedFailed, deletedDone, deletedFailed };
 }
 function prBody(s, built) {
   const lines = ['Visual tweaks made with the page editor (`/editor/`).', ''];
@@ -3349,6 +3389,8 @@ function prBody(s, built) {
     lines.push('');
   }
   if (built.anchorsDone.length) { lines.push('**Stable anchors**', `Added a \`data-ed\` attribute to ${built.anchorsDone.length} element(s) so the tweaks written for them are keyed on it (\`[data-ed="…"]\`) and survive a reorder of the page: ${built.anchorsDone.map((a) => `\`${a.id}\` (${a.label})`).join(', ')}`, ''); }
+  if (built.unanchorDone.length) lines.push('**Unused anchors removed**', `Took the \`data-ed\` attribute off ${built.unanchorDone.length} element(s) that no tweak refers to any more: ${built.unanchorDone.map((i) => `\`${i}\``).join(', ')}`, '');
+  if (built.unanchorFailed.length) { lines.push('**Unused anchors that could not be removed** (remove by hand):'); for (const a of built.unanchorFailed) lines.push(`- \`${a.id}\`: ${a.why}`); lines.push(''); }
   if (built.anchorsFailed.length) { lines.push('**Elements that could not be anchored automatically** (their tweaks were written with the old, position/class-based selector instead):'); for (const a of built.anchorsFailed) lines.push(`- ${a.label}: ${a.why}`); lines.push(''); }
   if (built.deletedDone.length) { lines.push('**Deleted elements**'); for (const d of built.deletedDone) lines.push(`- Deleted \`${d.sel}\` (\`${d.label}\`)`); lines.push(''); }
   if (built.deletedFailed.length) { lines.push('**Elements that could not be deleted automatically** (delete by hand):'); for (const d of built.deletedFailed) lines.push(`- \`${d.sel}\`: ${d.why}`); lines.push(''); }
@@ -3454,6 +3496,8 @@ function openReview() {
         h('div', {}, h('div', {}, h('code', { text: e.path })), h('div', { class: 'muted', text: `${shortSrc(e.was)} → ${fmtBytes(e.bytes)}${e.w ? `, ${e.w}×${e.h}` : ''}` })))))] : null,
     (s.layers.length || s.removed.length) ? [h('div', { class: 'sub', text: 'Layers' }), h('ul', {}, [...built.layersPlaced.map((l) => h('li', {}, `Add ${describeLayer(l)}${l.kind === 'image' ? ` (uploads ${l.path})` : ''}`)), ...built.removedDone.map((r) => h('li', {}, `Delete layer .${r.cls}`))])] : null,
     built.anchorsDone.length ? [h('div', { class: 'sub', text: `Stable anchors (${built.anchorsDone.length})` }), h('p', { class: 'muted', style: 'margin:0', text: `${built.anchorsDone.length} element${built.anchorsDone.length === 1 ? '' : 's'} get a data-ed attribute, so their tweaks stay attached if the page is reordered: ${built.anchorsDone.slice(0, 6).map((a) => a.label).join(', ')}${built.anchorsDone.length > 6 ? '…' : ''}` })] : null,
+    built.unanchorDone.length ? [h('div', { class: 'sub', text: `Unused anchors (${built.unanchorDone.length})` }), h('p', { class: 'muted', style: 'margin:0', text: `The data-ed attribute comes off ${built.unanchorDone.length} element${built.unanchorDone.length === 1 ? '' : 's'} that no tweak refers to any more.${built.unanchorKept.length ? ` ${built.unanchorKept.length} stay because a rule uses them again.` : ''}` })] : null,
+    built.unanchorFailed.length ? h('p', { class: 'warn', text: `${built.unanchorFailed.length} unused anchor(s) can't be removed automatically (${built.unanchorFailed[0].why}). They stay in the page.` }) : null,
     built.anchorsFailed.length ? h('p', { class: 'warn', text: `${built.anchorsFailed.length} element(s) can't be anchored automatically (${built.anchorsFailed[0].why}). Their tweaks are still written, keyed the old way (by class or position), and the description says so.` }) : null,
     s.deleted.length ? [h('div', { class: 'sub', text: 'Deleted elements (removed from the page)' }), h('ul', {}, built.deletedDone.map((d) => h('li', {}, `Delete ${d.label}`)))] : null,
     built.deletedFailed.length ? h('p', { class: 'warn', text: `${built.deletedFailed.length} deletion(s) can't be made automatically (${built.deletedFailed[0].why}). Those elements stay in the page; they're listed in the PR description.` }) : null,
@@ -3490,7 +3534,7 @@ window.addEventListener('resize', () => { layoutFrame(); updateOverlay(); });
 layoutFrame(); renderPageSelect(); loadPage().then(discoverPages);
 
 // handy for debugging and for the automated tests
-window.__editor = { get anchorsEnabled() { return anchorsEnabled; }, set anchorsEnabled(v) { anchorsEnabled = !!v; }, appScopes, scopeFor, findTweak, putTweak, peelTweak, tweakKind, useAtAllSizes, get applyTo() { return applyTo; }, set applyTo(v) { applyTo = v; updatePill(); }, scanHealth, anchorFragile, layoutSnapshot, layoutDiff, ensureAnchors, applyAnchors, renderLive, commit, switchPage, discoverPages, fetchPage, normPage, redirectOf, get pageList() { return pageList; }, get state() { return state; }, get baseline() { return baseline; }, selectorFor, select: (e, reveal) => select(e, reveal), setWidth, scopeKey, undo, redo, summary, blockText, cssText, parseBlock, parseRules, replaceBlock, stripBlock, diffCss, applyOps, applyTextEdits, applyImageEdits, applyAttrEdits, setAttrInTag, setAttr, setTextHtml, refreshClone, parseEmbedUrl, addEmbed, fitInstagram, setEmbedPhoto, removeEmbedPhoto, setPhotoMode, embedHtml, igHeights, applyFonts, applyCustom, safeCssValue, qInfo, gfQ, GFONTS, loadCustomFont, ensureFont, get pageFonts() { return pageFonts; }, indexHtml, placeInFlow, placeDecor, removeLayerFromSource, addLayer, addImageLayer, deleteLayer, layerOf, layerClass, pathOf, liveAt, containerFor, buildNewSource, ensurePush, pushTo, pageLen, replaceImage, prepareImage, assets, inkAlpha, inkFor, tokScope, get guarded() { return guarded; }, get doc() { return doc; }, get sel() { return sel; }, get selMore() { return selMore; }, targets, selectMany, clearSel, toggleSel, deleteSelection, duplicateSelection, restoreDeleted, get history() { return history; }, setToken: (t) => { token = t; }, settings: () => settings };
+window.__editor = { get anchorsEnabled() { return anchorsEnabled; }, set anchorsEnabled(v) { anchorsEnabled = !!v; }, appScopes, scopeFor, findTweak, putTweak, peelTweak, tweakKind, useAtAllSizes, get applyTo() { return applyTo; }, set applyTo(v) { applyTo = v; updatePill(); }, scanHealth, unusedAnchors, removeUnusedAnchors, pendingUnanchor, anchorFragile, layoutSnapshot, layoutDiff, ensureAnchors, applyAnchors, renderLive, commit, switchPage, discoverPages, fetchPage, normPage, redirectOf, get pageList() { return pageList; }, get state() { return state; }, get baseline() { return baseline; }, selectorFor, select: (e, reveal) => select(e, reveal), setWidth, scopeKey, undo, redo, summary, blockText, cssText, parseBlock, parseRules, replaceBlock, stripBlock, diffCss, applyOps, applyTextEdits, applyImageEdits, applyAttrEdits, setAttrInTag, setAttr, setTextHtml, refreshClone, parseEmbedUrl, addEmbed, fitInstagram, setEmbedPhoto, removeEmbedPhoto, setPhotoMode, embedHtml, igHeights, applyFonts, applyCustom, safeCssValue, qInfo, gfQ, GFONTS, loadCustomFont, ensureFont, get pageFonts() { return pageFonts; }, indexHtml, placeInFlow, placeDecor, removeLayerFromSource, addLayer, addImageLayer, deleteLayer, layerOf, layerClass, pathOf, liveAt, containerFor, buildNewSource, ensurePush, pushTo, pageLen, replaceImage, prepareImage, assets, inkAlpha, inkFor, tokScope, get guarded() { return guarded; }, get doc() { return doc; }, get sel() { return sel; }, get selMore() { return selMore; }, targets, selectMany, clearSel, toggleSel, deleteSelection, duplicateSelection, restoreDeleted, get history() { return history; }, setToken: (t) => { token = t; }, settings: () => settings };
 })();
 </script>
 </body>
