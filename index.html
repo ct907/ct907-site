@@ -600,7 +600,7 @@
     }
 
     /* ===== editor tweaks: start (managed by /editor/; safe to hand-edit) ===== */
-    :root { --grain: 0.08 !important; --text: "Merriweather", Georgia, "Times New Roman", serif !important; --blur: 8px !important; --blur-static: 2px !important; --riso-z: 1 !important; --riso-blend: multiply !important; --riso-text: 0.5 !important; --riso-magenta-shift: 1px !important; --riso-magenta: #be2d74 !important; --riso-grain-size: 680px !important; --ink: #5f582c !important; }
+    :root { --grain: 0.08 !important; --text: "Merriweather", Georgia, "Times New Roman", serif !important; --blur: 8px !important; --blur-static: 2px !important; --riso-z: 1 !important; --riso-blend: multiply !important; --riso-text: 0.5 !important; --riso-magenta-shift: 1px !important; --riso-magenta: #be2d74 !important; --riso-grain-size: 680px !important; --ink: #5f582c !important; --riso-magenta-blur: 0.8px !important; --riso-yellow-blur: 0.5px !important; --riso-photos: url(#riso-photo) !important; --riso-photo-shift: 0.5px !important; --riso-photo-strength: 0.7 !important; }
     .ed-deco { position: absolute !important; pointer-events: none !important; user-select: none !important; margin: 0 !important; }
     .ed-deco-tj9q { left: 35% !important; top: 144.0221rem !important; z-index: -1 !important; width: 12rem !important; }
     .ed-deco-1it7 { left: 35% !important; top: 70.6165rem !important; z-index: -1 !important; width: 12rem !important; }
@@ -697,7 +697,7 @@
       p.earlier.glass { translate: 0rem 0.2097rem !important; font-family: "Merriweather", serif !important; width: 43.693rem !important; max-width: none !important; }
       div.strip-outer { translate: 0rem 3.1074rem !important; }
       hr.strip-line { translate: 0.867rem 1.5449rem !important; background-color: #94cce1 !important; }
-      img.art.glass { width: 18.1625rem !important; max-width: none !important; height: 16.9584rem !important; translate: -2.6148rem -5.9504rem !important; mix-blend-mode: normal !important; opacity: 1 !important; rotate: 0deg !important; }
+      img.art.glass { width: 18.1625rem !important; max-width: none !important; height: 16.9584rem !important; translate: -2.6148rem -5.9504rem !important; mix-blend-mode: normal !important; opacity: 1 !important; rotate: 0deg !important; --riso-photo: url(#riso-photo) !important; }
       p.big { font-family: "Merriweather", serif !important; font-weight: 300 !important; }
       p.small { font-family: "Merriweather", serif !important; font-weight: 300 !important; }
       ul.links > li:nth-child(1) > a.glass.arrow-link { font-family: "Merriweather", serif !important; font-weight: 600 !important; }
@@ -715,6 +715,10 @@
       span.sw { background-color: #fe6b4a !important; }
       p.label.glass:nth-child(3) { translate: 0rem 1.1277rem !important; }
       p.label.glass:nth-child(7) { translate: 0.375rem 1.0652rem !important; font-family: "Merriweather", serif !important; }
+      li:nth-child(1) > a.glass > img { --riso-photo: url(#riso-photo) !important; }
+      li:nth-child(2) > a.glass > img { --riso-photo: url(#riso-photo) !important; }
+      li:nth-child(3) > a.glass > img { --riso-photo: url(#riso-photo) !important; }
+      li:nth-child(4) > a.glass > img { --riso-photo: url(#riso-photo) !important; }
     }
     @media (prefers-contrast: no-preference) {
       :root { --ink-c: #e6fbff !important; --ink-m: #fbf6fa !important; --riso-ink: #4141c5 !important; }
