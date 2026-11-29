@@ -516,7 +516,7 @@
     @media screen and (prefers-contrast: no-preference) {
       :where(img) { filter: var(--riso-photo,); }
       .strip img { filter: var(--riso-photo,) drop-shadow(1px 5px 1px rgba(0, 14, 37, .58)); }
-      :is(.portrait, .release, .strip figure) { --riso-photo: var(--riso-photos,); }
+      :is(.portrait, .release, .strip figure, .embed) { --riso-photo: var(--riso-photos,); }
     }
     .strip .rot { transform: rotate(10deg); }
     :root:not([data-motion="reduced"]) .strip .rot:hover { transform: rotate(10deg) translateY(-6px) scale(1.03); }
@@ -533,6 +533,10 @@
          --drop         extra space above it, to stagger a row (rem). Ignored on phones, which show one embed per row.
          --r            viewport corner radius
          --cap-bg / --cap-ink / --cap-pin / --cap-tilt     the caption's plate, text, pin dot and tilt
+         --photo-h      height of the photo when it is a banner (rem)
+       A card can carry a photo: <img class="embed-photo"> as the first child of .embed-view, and data-photo="banner" (the photo across the
+       top, the card's text below it) or "full" (the photo fills the viewport, the text sits on a paper fade at the bottom) on the .embed.
+       The editor adds, swaps and switches these ("Embed" panel). Instagram posts don't take a photo: the post is the picture.
        The row wraps freely, but its width is fixed in rem per editor breakpoint (below), so wrapping, and with it the height of the
        module, is the same at every width of a breakpoint: that is what lets the body { height } in the editor block stay exact. */
     .projects { margin-top: 3.4rem; }
@@ -604,6 +608,22 @@
     .embed-card [hidden] { display: none; }
     .embed-meta svg { width: .9rem; height: .9rem; }
     .embed-meta .dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--accent); }
+
+    /* The photo slot. The photo is the card's sibling inside the viewport (under it, so the card, which is the link, still covers it all and
+       the hover tint reads over the photo). banner: across the top, --photo-h high, the card's text pushed below it. full: fills the
+       viewport; the text sits at the bottom on a fade of the paper colour so it stays legible on any picture. A card with a photo is
+       taller by default (set --h on the embed to change it). Photos follow the site's riso Photos switch like the other pictures. */
+    .embed { --photo-h: 7.5rem; }
+    .embed-photo { position: absolute; left: 0; top: 0; width: 100%; height: var(--photo-h); object-fit: cover; display: block; }
+    .embed[data-photo] { --h: 19rem; }
+    .embed[data-photo="banner"] .embed-card { padding-top: calc(var(--photo-h) + 1.1rem); }
+    .embed[data-photo="full"] .embed-photo { height: 100%; }
+    .embed[data-photo="full"] .embed-card {
+      justify-content: flex-end;
+      background-image: linear-gradient(to top, rgb(255 253 248 / .96) 0%, rgb(255 253 248 / .9) 42%, rgb(255 253 248 / 0) 80%);
+    }
+    .embed[data-photo="full"] .embed-meta { margin-top: 0; }
+    .embed[data-photo="full"] .embed-desc { -webkit-line-clamp: 2; line-clamp: 2; }
 
     footer { text-align: center; padding-block: 1.6rem 3rem; }
     footer .name { --gx: .9em; --gy: .2em; --gr: .6em; font: 400 1.1rem/1.3 var(--display); letter-spacing: .02em; margin: 0 auto; }
@@ -1453,11 +1473,21 @@
        instagram an instagram.com/p/…, /reel/… or /tv/… link: a lazy iframe on that post's own embed page is laid over the card and fades in
                  once loaded. Instagram draws everything inside it (header, picture, footer), so it can be sized, clipped, tilted and
                  captioned from out here but not restyled; and it only loads when the browser is about to show it.
-     Anything else (a profile link, another site) stays a plain card. */
+     Anything else (a profile link, another site) stays a plain card.
+     Everything added here is marked (data-embed-live, data-filled, data-live) so it can be taken off again. The page editor uses two hooks:
+     ct907Embeds(root) hydrates the embeds in root (and does nothing to one it has already done; a changed link is done again), and
+     ct907EmbedClean(root) puts markup back as it was written, which is what the editor saves when it copies an embed or edits one. */
   (function () {
     var TTL = 6 * 3600 * 1000;
     function words(el) { return (el && el.textContent || '').replace(/\s+/g, ' ').trim(); }
     function compact(n) { return n >= 1000 ? (Math.round(n / 100) / 10) + 'k' : String(n); }
+
+    function clean(root) {
+      var i, l = root.querySelectorAll('iframe[data-embed-live]'), f = root.querySelectorAll('[data-filled]'), m = root.querySelectorAll('[data-gh][data-live]');
+      for (i = 0; i < l.length; i++) l[i].parentNode.removeChild(l[i]);
+      for (i = 0; i < f.length; i++) { f[i].textContent = ''; f[i].removeAttribute('data-filled'); }
+      for (i = 0; i < m.length; i++) { var n = m[i].querySelector('.n'); if (n) n.textContent = ''; m[i].setAttribute('hidden', ''); m[i].removeAttribute('data-live'); }
+    }
 
     function instagram(fig, a) {
       var m = /instagram\.com\/(?:[^\/?#]+\/)?(p|reels?|tv)\/([\w-]+)/i.exec(a.href), view = fig.querySelector('.embed-view');
@@ -1466,7 +1496,7 @@
       f.src = 'https://www.instagram.com/' + (/^reel/i.test(m[1]) ? 'reel' : m[1].toLowerCase()) + '/' + m[2] + '/embed/';
       f.title = 'Instagram post' + (cap ? ': ' + cap : '');
       f.loading = 'lazy'; f.allow = 'encrypted-media'; f.referrerPolicy = 'strict-origin-when-cross-origin';
-      f.setAttribute('scrolling', 'no');
+      f.setAttribute('scrolling', 'no'); f.setAttribute('data-embed-live', '');
       f.addEventListener('load', function () { f.classList.add('on'); });
       view.appendChild(f);
     }
@@ -1475,10 +1505,10 @@
       function put(key, text) {
         var box = fig.querySelector('[data-gh="' + key + '"]'), n = box && box.querySelector('.n');
         if (!box || !n || text == null || text === '') return;
-        n.textContent = text; box.removeAttribute('hidden');
+        n.textContent = text; box.removeAttribute('hidden'); box.setAttribute('data-live', '');
       }
       var desc = fig.querySelector('[data-gh="desc"]');
-      if (desc && !words(desc) && d.description) desc.textContent = d.description;
+      if (desc && !words(desc) && d.description) { desc.textContent = d.description; desc.setAttribute('data-filled', ''); }
       put('lang', d.language);
       put('stars', d.stargazers_count > 0 ? compact(d.stargazers_count) : '');
       put('forks', d.forks_count > 0 ? compact(d.forks_count) : '');
@@ -1486,7 +1516,7 @@
       if (when && !isNaN(when)) put('updated', when.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }));
     }
 
-    function github(fig, a) {
+    function github(fig, a, id) {
       var m = /github\.com\/([\w.-]+)\/([\w.-]+)/i.exec(a.href);
       if (!m) return;
       var key = 'ct907-gh:' + m[1].toLowerCase() + '/' + m[2].toLowerCase(), hit = null;
@@ -1498,17 +1528,30 @@
         .then(function (d) {
           var keep = { description: d.description, language: d.language, stargazers_count: d.stargazers_count, forks_count: d.forks_count, pushed_at: d.pushed_at };
           try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d: keep })); } catch (e) {}
-          fill(fig, keep);
+          if (fig.__embedKey === id) fill(fig, keep);   // not if the link was changed while this was on its way
         })
         .catch(function () {});
     }
 
-    var figs = document.querySelectorAll('.embed[data-embed]');
-    for (var i = 0; i < figs.length; i++) {
-      var a = figs[i].querySelector('.embed-card[href]'), kind = figs[i].getAttribute('data-embed');
-      if (!a) continue;
-      if (kind === 'instagram') instagram(figs[i], a); else if (kind === 'github') github(figs[i], a);
+    function hydrate(fig) {
+      var a = fig.querySelector('.embed-card[href]'), kind = fig.getAttribute('data-embed');
+      if (!a) return;
+      var id = kind + '|' + a.getAttribute('href');
+      if (fig.__embedKey === id) return;
+      if (fig.__embedKey) clean(fig);   // the link changed: take off what the old one added
+      fig.__embedKey = id;
+      if (kind === 'instagram') instagram(fig, a); else if (kind === 'github') github(fig, a, id);
     }
+
+    function all(root) {
+      root = root || document;
+      if (root.matches && root.matches('.embed[data-embed]')) { hydrate(root); return; }
+      var figs = root.querySelectorAll('.embed[data-embed]');
+      for (var i = 0; i < figs.length; i++) hydrate(figs[i]);
+    }
+
+    window.ct907Embeds = all; window.ct907EmbedClean = clean;
+    all(document);
   })();
 </script>
 

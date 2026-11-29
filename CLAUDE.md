@@ -172,8 +172,16 @@ editor for it (see `editor/README.md`).
   `withRekey`, which renames the rules, text edits and picture swaps that depend on a position (`state.renames` remembers
   that a renamed baseline rule is not a change of its own). `originals` / `imgOrig` are keyed by element, not selector, for
   the same reason. Don't store selectors across a structural change.
-- Source edits happen in this order in `buildNewSource`: text, pictures, new layers and copies, removal of pushed layers,
+- Source edits happen in this order in `buildNewSource`: text, pictures, **attributes**, new layers and copies, removal of pushed layers,
   deletions, then the managed style block. Path lookups in the source skip layers already placed in that push (`srcAt` with `ign`).
+- **Attribute edits** (`state.attrs`: `{sel, name, was, now, path, sig, label}`) are for the few attributes the panel edits (`href`, `data-photo`, `alt`).
+  `setAttr(el, name, value)` records one against an element of the page by its path from `<body>` and signature (plus `attrOrig`, element -> original values,
+  which `renderLive` uses to apply or revert them, like `imgOrig`); inside a copy or a new embed it edits the copy's saved markup instead (`refreshClone`),
+  and an image layer's alt lives on the layer. They are applied **before** layers are placed, against the file as fetched, so the preview's paths (which
+  ignore layers and copies) are still right; every one is re-read and verified (`applyAttrEdits`) and a miss is listed in the PR, never guessed. They take
+  part in rekeying, deletion (`gone.attrs`), the changes list, the review dialog and the PR text like text edits and picture swaps do.
+  `setTextHtml` is the programmatic twin of retyping text (used when a link change rewrites a card's name). `addLayer` can place an image inside a given box
+  (`container`, `pos`, `classes`, `photo`, `keepSel`): that is how an embed's photo goes in at the start of its viewport.
 
 ## Page editor: pages, pictures and labels (`editor/index.html`)
 
@@ -230,6 +238,18 @@ editor for it (see `editor/README.md`).
 - **Per-embed controls** are custom properties in the figure's `style=""`, all optional: `--w` / `--h` (viewport size in rem; defaults by
   `data-embed`: github 20x12; instagram 22 wide, and as high as its picture plus Instagram's own header and footer, see below), `--tilt` (deg), `--drop` (stagger above it, rem; ignored on phones), `--r` (corner radius), and for the
   caption `--cap-bg`, `--cap-ink`, `--cap-pin` (the dot), `--cap-tilt`. The caption's text is the figcaption's text.
+- **Photo slot (GitHub and link cards).** `<img class="embed-photo">` is the **first child of `.embed-view`** (a sibling under the card, which stays the link and
+  covers everything) and `data-photo="banner|full"` is on the `.embed`. *banner*: the photo across the top, `--photo-h` high (7.5rem), the card's text pushed
+  below it (`padding-top: calc(var(--photo-h) + 1.1rem)`). *full*: the photo fills the viewport and the text sits at the bottom on a fade of `--paper`
+  (description clamped to 2 lines). Either way the embed defaults to `--h: 19rem` (`.embed[data-photo]`, after the per-kind rules; an inline or tweaked `--h`
+  wins). All the CSS is keyed on `data-photo`, not on `:has()`, so a photo without the attribute is just an unstyled picture. `.embed` is in the
+  `--riso-photo` passthrough list next to `.portrait`, `.release` and `.strip figure`, so photos follow the Photos riso switch (and the editor's
+  per-picture opt-out). Instagram embeds take no photo (the post is the picture).
+- **Script hooks for the editor.** The embed script is idempotent: `ct907Embeds(root)` hydrates the embeds in `root` and skips one already done (it
+  remembers `kind|href` on the node; a changed link is done again after taking off what the old one added), and `ct907EmbedClean(root)` puts markup back as
+  written. Everything the script adds is marked (`iframe[data-embed-live]`, `[data-filled]` for a description filled from GitHub, `[data-live]` on shown
+  numbers) so that **the editor's `cleanClone` strips it**: a duplicate of a live embed saves clean markup, with no iframe and no GitHub text baked in.
+  If you add something the script writes into an embed, mark it the same way and undo it in `clean`.
 - **Instagram viewport height is computed, not guessed.** Instagram's embed is its header, the picture and its footer; the picture is as wide as the embed
   times its aspect ratio, and the header + footer are a **fixed ~220px that does not scale with the page's text size**. So
   `--h: calc(var(--w) * var(--ratio) + var(--chrome))`, with `--ratio` set per post (1.25 for a 4:5 portrait, 1 for a square, ~.68 for a landscape photo;
@@ -254,9 +274,20 @@ editor for it (see `editor/README.md`).
   `body { height }` (set so the footer sits against the end of the grid exactly as it did before the module: phone 281.02rem, tablet 222.83rem, desktop 239.08rem). **Adding, removing or
   resizing an embed changes the module's height, so change `body { height }` by the same amount** (the editor's "Page length" does this when you use it).
   On phones the grid already ended above the footer before the module existed; that was left as it was.
+- **Editing embeds in the editor** (`editor/index.html`, "Embeds" block; user docs in `editor/README.md`). The panel's **Embed** section changes the link,
+  caption, look (custom properties, per width), Instagram ratio and photo, and **Add embed** inserts a new one. It needed a new kind of edit: an
+  **attribute edit** (`state.attrs`, `setAttr`, `applyAttrEdits`; see "Page editor: structural edits"). Link changes on a GitHub card also rewrite the card's name and
+  description (text edits) from GitHub's API; a new embed is a `clone`-kind layer built by `embedHtml` from the same markup as the page, so **if you change an
+  embed's markup in `index.html`, change `embedHtml` and `EI` (the icons) in the editor too**. Instagram posts report their own height to the page (a
+  `MEASURE` message: `{type, details: {height}}`, content height incl. a 12px margin); the editor listens for it and derives `--ratio` as
+  `(height + 12 + 2 - --chrome) / viewport width`, which reproduced the hand-measured .68 and 1.25 exactly. The editor only runs the checks that exist in the
+  page: it will not add an embed on a page without `.embeds`.
 - **Verified (2026-11-29, headless Chromium).** The two Instagram posts (a 4:5 carousel and a landscape photo) and the two GitHub cards (live data from
   GitHub's API) were loaded for real and screenshot at 390, 820 and 1440px: every Instagram footer fits its viewport, captions clear the "View profile"
-  button, no horizontal overflow. The post-URL to iframe mapping was also tested for the URL shapes in the script. **Not measured** on a real GPU, in
+  button, no horizontal overflow. The post-URL to iframe mapping was also tested for the URL shapes in the script. The editor's embed tools were driven
+  end to end in a browser: re-linking a GitHub card, banner and full-bleed photos (new, swapped, removed, on a pushed card and on a new embed), adding all three
+  kinds, Instagram fitting, duplicating live embeds, deleting, undo-everything; the file `buildNewSource` produced was then rendered and compared with the
+  preview (same embeds, links, captions, names, photos, alt text and sizes). **Not measured** on a real GPU, in
   Firefox/Zen or Safari (clipping a rotated iframe with `overflow: hidden` and a radius is where Safari has had bugs: look there first). The GitHub card
   shows GitHub's own language label. Loading an iframe makes the visitor's browser talk to Instagram (Meta), which is also why it is lazy.
 
