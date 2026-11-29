@@ -1438,14 +1438,17 @@ function onDbl(e) {
   e.stopImmediatePropagation(); e.preventDefault();
   let n = deepestAt(e.clientX, e.clientY);
   while (n && !isTextual(n)) n = n.parentElement && n.parentElement !== doc.body ? n.parentElement : null;
+  // a double-click on a link or a bold word inside a paragraph edits the paragraph, not just that word
+  while (n && ['A', 'STRONG', 'EM', 'B', 'I'].includes(n.tagName) && n.parentElement && n.parentElement !== doc.body && isTextual(n.parentElement)) n = n.parentElement;
   if (n) { select(n); startTextEdit(n); }
 }
 
 /* ---------- text editing ---------- */
-const INLINE_OK = ['SPAN', 'STRONG', 'EM', 'B', 'I', 'BR'];
+const INLINE_OK = ['SPAN', 'STRONG', 'EM', 'B', 'I', 'BR', 'A'];   // links (A) keep their address and attributes through an edit (see sanitize)
+const EDITOR_ATTR = /^(data-ed|contenteditable$|spellcheck$)/;
 function isTextual(el) {
   if (!el || el.closest('svg') || !el.textContent.trim()) return false;
-  for (const c of el.children) if (!INLINE_OK.includes(c.tagName)) return false;
+  for (const c of el.querySelectorAll('*')) if (!INLINE_OK.includes(c.tagName)) return false;   // every level: a link holding an icon would lose it
   return [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim());
 }
 function sanitize(node) {
@@ -1457,6 +1460,7 @@ function sanitize(node) {
       if (t === 'br') out += '<br>';
       else if (t === 'strong' || t === 'b') out += '<strong>' + sanitize(c) + '</strong>';
       else if (t === 'em' || t === 'i') out += '<em>' + sanitize(c) + '</em>';
+      else if (t === 'a') out += '<a' + [...c.attributes].filter((a) => !EDITOR_ATTR.test(a.name)).map((a) => ` ${a.name}="${a.value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u00a0/g, '&nbsp;')}"`).join('') + '>' + sanitize(c) + '</a>';
       else if (t === 'span') out += '<span' + [...c.attributes].filter((a) => a.name === 'class' || a.name === 'aria-hidden').map((a) => ` ${a.name}="${a.value}"`).join('') + '>' + sanitize(c) + '</span>';
       else out += sanitize(c);
     }
