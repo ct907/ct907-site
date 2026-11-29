@@ -23,6 +23,8 @@ and it is never written into the page.
 | Do this | To |
 |---|---|
 | **Page** drop-down in the top bar | Switch to another page of the site (see *Switching pages*) |
+| **Edits apply to** at the top of the panel | Choose which screen sizes the next edit is written for (see *Which sizes an edit applies to*) |
+| **Tweak health** in the panel | Find tweaks that no longer fit the page, and anchor position-keyed ones (see *Stable anchors*) |
 | Click an element | Select it (the label shows its name; the right-hand panel shows its settings) |
 | Drag the element | Move it |
 | Drag a handle | Resize it |
@@ -348,20 +350,70 @@ edited*, because there is nothing here to edit. **Another page…** takes a path
 - A page needs a `<style>` element for the editor to write its tweaks into. The sliders for the home page's own design tokens
   (grid, grain, glass, riso) are hidden on pages that don't define them.
 
-### Tweaks are saved per screen width
+### Which sizes an edit applies to
 
-The preview width decides which screen-width range a tweak belongs to, and the toolbar always shows it:
+Tweaks are written at one of three levels, and they **cascade**: a narrower level overrides a broader one, so you rarely need to
+make the same edit three times.
 
-| Range | Applies at |
-|---|---|
-| Phone | `max-width: 720px` (the same break the site's own layout uses) |
-| Tablet | `721px` to `1099px` |
-| Desktop | `1100px` and up |
+| Level | Written as | Applies at |
+|---|---|---|
+| **All sizes** | a plain rule (no media query) | every width |
+| **Tablet and smaller** | `@media (max-width: 1099px)` | tablets and phones |
+| **This size** | `(max-width: 720px)` phone, `(min-width: 721px) and (max-width: 1099px)` tablet, `(min-width: 1100px)` desktop | just that range |
 
-So a nudge made at 1440 is a desktop-only rule and can't break the phone layout. Design tokens are the exception:
-they are site-wide and apply at every width.
+The block is written in that order (all sizes, tablet and smaller, phone, tablet, desktop), so the narrower rule wins.
 
-Positions and sizes are saved in **`rem`** (so they scale with the text, like the rest of the page), not pixels.
+**Edits apply to** (top of the panel; the top bar says what you are previewing and where edits go) has four settings:
+
+- **Automatic** (the default): everything goes to **all sizes**, except **position and layout** (`translate`, `width`, `height`, `display`,
+  `top`/`left`, flex and grid settings…), which go to **this size**. Colours, weights, spacing and font sizes (saved in `rem`, so they scale
+  with the page's fluid root size) are consistent from size to size; a nudge isn't, because a layout reflows (two columns become one).
+- **This size only**, **Tablet and smaller** (only offered while previewing a tablet or phone) and **All sizes** override that.
+
+**You can see where a value comes from.** A field's border is blue when its value is set for all sizes, teal for tablet and smaller, and
+orange when it is overridden for just this size (a legend sits under the setting). × removes the value that is winning here and nothing
+else: press it again to fall back to the next level. Setting a broad value removes a narrower override at the size you are previewing (it
+would hide what you just did); overrides at other sizes are left alone.
+
+**Use at all sizes** (under *Position & size*) carries the position and layout you set for this size over to every size. Sizes that have
+their own keep them, so check the other widths afterwards. **Reset element** clears the element's tweaks that apply at this width,
+including ones set for all sizes. In **All CSS**, each declaration is tagged with the level it is set at.
+
+Design tokens are the exception: they are site-wide and apply at every width. Positions and sizes are saved in **`rem`** (so they scale
+with the text, like the rest of the page), not pixels.
+
+### Stable anchors
+
+A tweak is a CSS rule, and a rule has to find its element. Finding it by position ("the 3rd list item") or by a class other elements may
+share goes wrong silently when the page is reordered or something is added. So **the first tweak on an element tags it with a `data-ed`
+attribute** (for example `<p class="big" data-ed="big-k3f9">`) and every rule for it is keyed on that: `[data-ed="big-k3f9"]`. Elements
+with an `id` keep the id, and editor layers keep their class.
+
+- The attribute shows in the preview at once and is **written into the page's HTML when you push**, with the same safety checks as a
+  deletion (the element must be where it was when you opened the editor, with the same tag and classes; the browser must read back the same
+  elements plus the attribute). Rules the page already had for that element (by class or `:nth-child`) move onto the anchor, so there is
+  never a second rule for the same element. In the managed block, anchored rules are written last in their level, so they win over a
+  class-keyed rule of the same weight.
+- If an attribute can't be written (the page changed since you opened the editor), the push still succeeds: that element's tweaks are written
+  with the selector it had before, and the pull request says so.
+- Copies never inherit an anchor. An element whose tweaks were all undone before you push gets no attribute.
+- **The attribute stays** if you later remove the rules: it is harmless markup. (Removing the managed block by hand therefore leaves the
+  `data-ed` attributes behind; the file is not byte-for-byte the original any more.)
+- Undo, redo, a restored draft and *Reload* keep every rule attached to the right element.
+
+### Tweak health
+
+The **Tweak health** section (and a notice when the editor loads) checks that the recorded rules still fit the page:
+
+- **Match nothing**: the element is gone (deleted, or the markup changed). Remove them one by one or all at once.
+- **Found by position**: rules that find their element by where it sits. **Anchor N rules** tags each of those elements and moves its rules
+  onto the anchor. **Before it keeps the result, it measures every element at 390, 900 and 1440px and compares**: if anything would move
+  (usually a shared rule that out-ranks a bare attribute selector) it leaves out just those elements and says which; if it can't make it safe
+  it undoes itself and changes nothing. Rules that match several elements at once can't be anchored automatically.
+- **Shared anchor**: the same `data-ed` value on two elements (a copy-pasted element kept its anchor). Rename one in the HTML.
+
+A page that was just restructured (sections reordered, items added) is exactly when to run it. Nudges (`translate`) still move an element
+visually without pushing its neighbours, so after a restructure also look at the page at the three widths.
 
 ## What gets written
 

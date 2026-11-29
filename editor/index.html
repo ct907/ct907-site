@@ -124,6 +124,18 @@
   #panel .tg .tgb:first-child { border-radius: 6px 0 0 6px; margin-left: 0; } #panel .tg .tgb:last-child { border-radius: 0 6px 6px 0; }
   #panel .tgb[aria-pressed="true"] { background: var(--accent-2); border-color: var(--accent); color: #fff; }
   #panel .btnrow .tg + .tg { margin-left: 6px; }
+  .applybar { padding: 10px 14px 8px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.02); }
+  .applybar label { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .applybar select { width: 100%; background: #15171a; border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; min-width: 0; }
+  .applybar .legend { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .dot { font-weight: 600; }
+  .dot.all { color: #6da8ff; } .dot.down { color: #3cc2b0; } .dot.this { color: #f0a13a; }
+  .f[data-src="all"] input, .fr[data-src="all"] input[type=number], .fc[data-src="all"] input[type=text], .fc[data-src="all"] input[type=number], .fsel[data-src="all"] select { border-color: #3d6fb7; }
+  .f[data-src="down"] input, .fr[data-src="down"] input[type=number], .fc[data-src="down"] input[type=text], .fc[data-src="down"] input[type=number], .fsel[data-src="down"] select { border-color: #2fa89a; }
+  .f[data-src="this"] input, .fr[data-src="this"] input[type=number], .fc[data-src="this"] input[type=text], .fc[data-src="this"] input[type=number], .fsel[data-src="this"] select { border-color: #d98a2b; }
+  .cssrow { grid-template-columns: minmax(0, 34%) minmax(0, 1fr) auto 16px !important; }
+  .cssrow .scope { font-size: 10px; border-radius: 999px; padding: 0 6px; border: 1px solid var(--line); color: var(--muted); }
+  .cssrow .scope.all { color: #6da8ff; border-color: #3d6fb7; } .cssrow .scope.down { color: #3cc2b0; border-color: #2fa89a; } .cssrow .scope.this { color: #f0a13a; border-color: #d98a2b; }
   #panel .nest { margin-top: 10px; border-top: 1px dashed var(--line); border-bottom: 0; }
   #panel .nest > summary { padding: 8px 0 4px; font-size: 13.5px; font-weight: 600; background: none; color: #d6dbe1; }
   #panel .nest > summary:hover { background: none; color: #fff; }
@@ -255,6 +267,7 @@ const RANGES = [
   { key: 'desktop', label: 'Desktop', cond: '(min-width: 1100px)',                        test: (w) => w >= 1100 },
 ];
 const WIDTHS = [390, 820, 1280, 1440, 1920];
+const DOWN = '(max-width: 1099px)';   // "tablet and smaller": the cascade step between all sizes ('') and one width range
 const MARK_START = '/* ===== editor tweaks: start (managed by /editor/; safe to hand-edit) ===== */';
 const MARK_END = '/* ===== editor tweaks: end ===== */';
 // The block, with the line break(s) before it, so that adding and removing it are exact inverses.
@@ -334,7 +347,7 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 const b64decode = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
 const b64encode = (str) => { const b = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(bin); };
 const rangeFor = (w) => RANGES.find((r) => r.test(w)) || RANGES[2];
-const scopeLabel = (s) => (s === '' || s === GUARD ? 'All widths' : (RANGES.find((r) => r.cond === s) || { label: s }).label);
+const scopeLabel = (s) => (s === GUARD ? 'All widths' : s === '' ? 'All sizes' : s === DOWN ? 'Tablet and smaller' : (RANGES.find((r) => r.cond === s) || { label: s }).label);
 
 /* ---------- tweak model ---------- */
 // A shorthand (border-radius, border-width …) re-written after the longhands in the same rule would override them, so it is kept
@@ -347,12 +360,12 @@ function delTweak(css, scope, sel, prop) {
   if (!Object.keys(s).length) delete css[scope][sel];
   if (!Object.keys(css[scope]).length) delete css[scope];
 }
-const scopeRank = (s) => (s === '' ? -1 : RANGES.findIndex((r) => r.cond === s) >= 0 ? RANGES.findIndex((r) => r.cond === s) : 99);
+const scopeRank = (s) => (s === '' ? -1 : s === DOWN ? -0.5 : RANGES.findIndex((r) => r.cond === s) >= 0 ? RANGES.findIndex((r) => r.cond === s) : 99);   // all sizes, then tablet-and-smaller, then the exact ranges: later wins at equal specificity
 
 function cssText(css) {
   let out = '';
   for (const scope of Object.keys(css).sort((a, b) => scopeRank(a) - scopeRank(b))) {
-    const rules = Object.entries(css[scope]).map(([sel, props]) =>
+    const rules = Object.entries(css[scope]).sort((a, b) => (a[0].startsWith('[data-ed=') ? 1 : 0) - (b[0].startsWith('[data-ed=') ? 1 : 0)).map(([sel, props]) =>
       `${sel} { ${Object.entries(props).map(([p, v]) => `${p}: ${v} !important;`).join(' ')} }`);
     out += scope ? `@media ${scope} {\n${rules.map((r) => '  ' + r).join('\n')}\n}\n` : rules.join('\n') + '\n';
   }
@@ -441,7 +454,7 @@ let settings = Object.assign({ owner: 'ct907', repo: 'ct907-site', base: 'main',
 let token = settings.remember ? (lsGet(LS.token) || '') : '';
 let source0 = '';
 let baseline = {};                 // tweaks that are already in the deployed page
-let state = { css: {}, text: [], images: [], attrs: [], layers: [], removed: [], deleted: [], renames: [], fonts: [] }; // baseline + this session's tweaks (images: replaced pictures, files in `assets`; layers: new text/images; removed: pushed layers to delete)
+let state = { css: {}, text: [], images: [], attrs: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], fonts: [] }; // baseline + this session's tweaks (images: replaced pictures, files in `assets`; layers: new text/images; removed: pushed layers to delete)
 const originals = new Map();       // element -> its original innerHTML (text edits). Keyed by element, not selector: a selector's :nth-child can shift when a copy is inserted
 const imgOrig = new Map();         // img element -> its original src attribute (image replacements)
 const attrOrig = new Map();        // element -> { attribute name: its value in the page as served, or null } (attribute edits: a link's address, an embed's photo layout)
@@ -486,7 +499,7 @@ function commit(amend = false) {
   afterChange(); saveDraft();
 }
 function restore(i) {
-  hIndex = i; state = JSON.parse(history[hIndex]); push = null;
+  hIndex = i; state = JSON.parse(history[hIndex]); state.anchors ||= []; push = null;
   renderLive();
   if (sel && !sel.isConnected) { sel = null; selMore = []; updateOverlay(); }   // e.g. undoing the copy that was selected
   afterChange(); saveDraft(); buildPanelSoon();
@@ -505,9 +518,139 @@ function saveDraft() {
   if (pendingDraft) return;
   const all = diffCss(baseline, state.css), ops = { set: all.set.filter((x) => !newLayerSel(x[1])), del: all.del.filter((x) => !newLayerSel(x[1])) };
   if (!ops.set.length && !ops.del.length && !state.text.length) { lsDel(LS.draft); return; }
-  lsSet(LS.draft, JSON.stringify({ path: settings.path, ops, text: state.text, originals: [...originals].filter(([el]) => el.isConnected).map(([el, v]) => [selectorFor(el), v]), fonts: state.fonts }));
+  lsSet(LS.draft, JSON.stringify({ path: settings.path, ops, text: state.text, originals: [...originals].filter(([el]) => el.isConnected).map(([el, v]) => [selectorFor(el), v]), fonts: state.fonts, anchors: state.anchors }));
 }
 window.addEventListener('beforeunload', (e) => { if (summary().count) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- stable anchors ----------
+   A tweak is keyed on a selector. A position (:nth-child) or a class that other elements may share would silently point at the WRONG
+   element after a reorder or an addition. So the first tweak on an element gives it a data-ed attribute (data-ed="big-k3f9"), and
+   every rule for it is keyed on that: [data-ed="big-k3f9"]. Elements with an id keep the id, editor layers keep their class.
+   The attribute is shown in the preview at once and written into the page's HTML on push (state.anchors: path + signature, like a deletion). */
+const ANCHOR = 'data-ed';
+const SVG_NS_OK = (el) => el.namespaceURI === 'http://www.w3.org/1999/xhtml';
+const noAnch = (h2) => h2.replace(/ data-ed="[^"]*" data-ed-added=""/g, '');   // the preview-only anchors, out of a piece of markup that is compared with the source
+let anchorsEnabled = true;   // a debugging/testing handle (window.__editor.anchorsEnabled): off = tweaks are keyed the old way, by class or position
+function wantsAnchor(el) {
+  return anchorsEnabled && !!el && el.nodeType === 1 && SVG_NS_OK(el) && el !== doc.body && el !== root && !el.id && !el.hasAttribute(ANCHOR) && !layerClass(el)
+    && !el.closest('[data-ed-layer],[data-ed-gone],[data-ed-del],#__ed');
+}
+function newAnchorId(el) {
+  const base = (stableClasses(el)[0] || el.localName).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 14) || 'el', a = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  for (;;) {
+    let r = ''; for (let i = 0; i < 4; i++) r += a[Math.floor(Math.random() * a.length)];
+    const id = base + '-' + r;
+    if (!state.anchors.some((x) => x.id === id) && !source0.includes(`${ANCHOR}="${id}"`) && !doc.querySelector(`[${ANCHOR}="${id}"]`)) return id;
+  }
+}
+// Give every element in the list its anchor (one structural step, so the rules, text edits and picture swaps recorded under the old
+// selector are re-pointed to the new one). Returns how many were tagged.
+function ensureAnchors(list, opts = {}) {
+  const need = [...new Set(list)].filter(wantsAnchor), made = [];
+  for (const el of need) {
+    const path = pathOf(el); if (!path) continue;
+    const entry = { id: newAnchorId(el), path, sig: sigOf(el), label: label(el), sel0: selectorFor(el) };   // sel0: what it was called before, the fallback if the attribute can't be written
+    try { const body = findBody(indexHtml(source0)), node = body && srcAt(body, path); if (node && sameSig(srcSig(node), entry.sig)) entry.fp = { ...fpOf(source0, node), leaf: node.children.length === 0 }; } catch {}
+    state.anchors.push(entry); made.push([el, entry]);   // pushed one by one so two elements in the list never draw the same id
+  }
+  if (!made.length) return 0;
+  const added = made.map(([, e]) => e); state.anchors = state.anchors.filter((a) => !added.includes(a));
+  withRekey(() => { state.anchors.push(...added); syncAnchors(); }, { extra: made.map(([el]) => el), keepPush: true });
+  return made.length;
+}
+// Keep the preview's data-ed attributes in step with state.anchors (undo / redo / reload all go through renderLive).
+function syncAnchors() {
+  if (!doc) return;
+  const want = new Map();
+  for (const a of state.anchors || []) { const el = liveAt(a.path); if (el) want.set(el, a.id); }
+  for (const n of doc.querySelectorAll('[data-ed-added]')) if (!want.has(n)) { n.removeAttribute(ANCHOR); n.removeAttribute('data-ed-added'); }
+  for (const [el, id] of want) { if (el.getAttribute(ANCHOR) !== id) el.setAttribute(ANCHOR, id); if (!el.hasAttribute('data-ed-added')) el.setAttribute('data-ed-added', ''); }
+}
+
+/* ---------- health check: tweaks that no longer fit the page ----------
+   Rules drift out of step with the markup over time. This finds (1) rules whose selector matches nothing any more, (2) rules that find
+   their element by position (:nth-child …) and would land on a different one after a reorder, and (3) one data-ed value on two elements.
+   Position-keyed rules can be anchored in one click; the move is verified by measuring every element at three widths before and after. */
+const POSITIONAL = /:(nth-child|nth-last-child|nth-of-type|nth-last-of-type|first-child|last-child|only-child|first-of-type|last-of-type)\b/;
+const UNTESTABLE = /::|:(hover|focus|focus-within|focus-visible|active|visited|target)\b/;   // a pseudo-state can't be tested by looking for the element
+function scanHealth() {
+  const out = { orphans: [], fragile: [], dups: [], rules: 0, anchored: 0, total: 0 };
+  if (!doc) return out;
+  const orphan = new Map(), fragile = new Map();
+  for (const sc of Object.keys(state.css)) for (const k of Object.keys(state.css[sc])) {
+    out.rules++;
+    if (k === ':root' || k === 'html' || k === 'body' || k === DECO_BASE || UNTESTABLE.test(k)) continue;
+    if (k.startsWith('[' + ANCHOR + '=')) out.anchored++;
+    let m; try { m = [...doc.querySelectorAll(k)].filter((n) => !n.closest('#__ed')); } catch { continue; }
+    if (!m.length) { (orphan.get(k) || orphan.set(k, { key: k, scopes: [] }).get(k)).scopes.push(sc); continue; }
+    if (POSITIONAL.test(k)) { const f = fragile.get(k) || fragile.set(k, { key: k, scopes: [], els: m }).get(k); f.scopes.push(sc); }
+  }
+  out.orphans = [...orphan.values()]; out.fragile = [...fragile.values()];
+  const seen = new Map(); for (const n of doc.querySelectorAll(`[${ANCHOR}]`)) (seen.get(n.getAttribute(ANCHOR)) || seen.set(n.getAttribute(ANCHOR), []).get(n.getAttribute(ANCHOR))).push(n);
+  out.dups = [...seen].filter(([, l]) => l.length > 1).map(([id, l]) => ({ id, n: l.length }));
+  out.total = out.orphans.length + out.fragile.length + out.dups.length;
+  return out;
+}
+// Where every element is, at three widths, so a change that should only re-key rules can be proven not to move anything.
+function layoutSnapshot() {
+  const keep = frame.style.width, widths = [390, 900, 1440], snap = new Map();
+  try {
+    for (const w of widths) {
+      frame.style.width = w + 'px'; void doc.body.offsetHeight;
+      for (const e of doc.body.querySelectorAll('*')) {
+        if (e.closest('#__ed')) continue; const r = e.getBoundingClientRect();
+        (snap.get(e) || snap.set(e, []).get(e)).push([r.left, r.top + win.scrollY, r.width, r.height].map((v) => Math.round(v * 2) / 2).join(','));
+      }
+    }
+  } finally { frame.style.width = keep; void doc.body.offsetHeight; }
+  return snap;
+}
+function layoutDiff(a, b) { const bad = []; for (const [e, v] of a) { const w = b.get(e); if (w && w.join('|') !== v.join('|')) bad.push(e); } return bad; }
+function anchorFragile() {
+  const h2 = scanHealth(), all = [...new Set(h2.fragile.filter((f) => f.els.length === 1).map((f) => f.els[0]))].filter(wantsAnchor);
+  if (!all.length) { toast('Nothing to anchor: the position-keyed rules match several elements (or none), so they need a look by hand.', 4200, 'warn'); return; }
+  // Anchor everything, measure, and if something moved leave out just the elements that caused it (a shared rule that out-ranks a bare
+  // attribute selector is the usual reason) and try again. If it can't be made safe, nothing is changed.
+  const before = layoutSnapshot(); let todo = all; const skipped = [];
+  for (let round = 0; round < 4 && todo.length; round++) {
+    ensureAnchors(todo); commit();
+    const bad = layoutDiff(before, layoutSnapshot());
+    if (!bad.length) {
+      buildPanelSoon();
+      toast(`Anchored ${todo.length} element${todo.length === 1 ? '' : 's'}; the page measures exactly the same at 390, 900 and 1440 px.` + (skipped.length ? ` Left alone, because anchoring ${skipped.length === 1 ? 'it' : 'them'} would have moved something (a shared rule out-ranks an anchor): ${skipped.slice(0, 3).map(label).join(', ')}${skipped.length > 3 ? '…' : ''}.` : '') + ' Push to save it.', skipped.length ? 9000 : 5200);
+      return;
+    }
+    undo();
+    const culprits = todo.filter((e) => bad.some((x) => x === e || e.contains(x)));
+    if (!culprits.length) break;
+    skipped.push(...culprits); todo = todo.filter((e) => !culprits.includes(e));
+  }
+  buildPanelSoon();
+  toast(`Anchoring would have moved things on the page (first: ${skipped[0] ? label(skipped[0]) : 'something'}), so it was undone. Nothing changed.`, 7000, 'err');
+}
+function removeOrphans(list) {
+  for (const o of list) for (const sc of o.scopes) { for (const p of Object.keys(state.css[sc]?.[o.key] || {})) delTweak(state.css, sc, o.key, p); }
+  renderLive(); commit(); buildPanelSoon();
+}
+function healthSection(open) {
+  const hl = scanHealth(), bad = hl.total > 0;
+  const kids = [];
+  kids.push(h('p', { class: 'muted', style: 'margin:0 0 6px', text: bad ? 'Some tweaks may not fit the page any more. Nothing is changed until you press a button.' : `All ${hl.rules} recorded rules point at elements that exist, and none depends on an element’s position.` }));
+  if (hl.orphans.length) {
+    kids.push(h('div', { class: 'sub', text: `Match nothing (${hl.orphans.length})` }), h('p', { class: 'muted', style: 'margin:0 0 4px', text: 'The element they styled is gone from the page (deleted, or the markup changed). They do nothing.' }));
+    kids.push(h('ul', { class: 'changes' }, ...hl.orphans.map((o) => h('li', {}, h('div', {}, h('code', { text: o.key })), h('button', { title: 'Remove these rules', 'aria-label': `Remove the rules for ${o.key}`, text: '×', onclick: () => removeOrphans([o]) })))));
+    kids.push(h('div', { class: 'btnrow' }, h('button', { type: 'button', text: `Remove all ${hl.orphans.length}`, onclick: () => removeOrphans(hl.orphans) })));
+  }
+  if (hl.fragile.length) {
+    const one = hl.fragile.filter((f) => f.els.length === 1).length;
+    kids.push(h('div', { class: 'sub', text: `Found by position (${hl.fragile.length})` }), h('p', { class: 'muted', style: 'margin:0 0 4px', text: 'These rules find their element by where it sits (for example the 3rd list item). If the page is reordered they would style a different element.' }));
+    kids.push(h('div', { class: 'btnrow' }, h('button', { type: 'button', class: 'primary', disabled: !one, text: one ? `Anchor ${one} rule${one === 1 ? '' : 's'}` : 'Nothing to anchor automatically', title: 'Tag each element with a stable data-ed attribute and move its rules onto it. The page is measured at three widths before and after, and the change is undone if anything moves.', onclick: anchorFragile })));
+    if (hl.fragile.length > one) kids.push(h('p', { class: 'muted', style: 'margin:4px 0 0', text: `${hl.fragile.length - one} match several elements at once (for example one rule per list), so they can’t be anchored automatically.` }));
+  }
+  if (hl.dups.length) kids.push(h('div', { class: 'sub', text: `Shared anchor (${hl.dups.length})` }), h('p', { class: 'warn', style: 'margin:0', text: `The same data-ed value is on more than one element (${hl.dups.map((d) => d.id).join(', ')}): a copy-pasted element kept its anchor. Rename it in the page’s HTML.` }));
+  kids.push(h('div', { class: 'btnrow' }, h('button', { type: 'button', text: 'Check again', onclick: () => buildPanel() })));
+  return sec(bad ? `Tweak health (${hl.total} to look at)` : 'Tweak health: all good', open === undefined ? bad : open, ...kids);
+}
 
 /* ---------- selectors ---------- */
 const VOLATILE = new Set(['in', 'is-read', 'fx', 'js']);
@@ -517,6 +660,7 @@ function selectorFor(e) {
   const part = (n) => {
     const lc = layerClass(n); if (lc) return '.' + lc;
     if (n.id) return '#' + W.CSS.escape(n.id);
+    if (n.hasAttribute(ANCHOR)) return `[${ANCHOR}="${n.getAttribute(ANCHOR)}"]`;   // stable: survives reordering and additions
     let p = n.localName + stableClasses(n).map((c) => '.' + W.CSS.escape(c)).join('');
     const sibs = [...n.parentElement.children];
     const mine = stableClasses(n), same = sibs.filter((s) => s.localName === n.localName && mine.every((c) => s.classList.contains(c)));   // a sibling with extra classes (a copy) matches this selector too
@@ -697,12 +841,12 @@ function renderLive() {
   let st = doc.getElementById('__ed_live');
   if (!st) { st = doc.createElement('style'); st.id = '__ed_live'; doc.head.append(st); }
   st.textContent = cssText(state.css);
-  syncFonts(); syncLayers(); syncDeleted();
+  syncFonts(); syncLayers(); syncDeleted(); syncAnchors();
   try { if (win.ct907RisoPhoto) win.ct907RisoPhoto(); } catch {}   // the page keeps the riso-print filter's numbers in step with the --riso-photo-* tokens
   for (const [node, orig] of originals) {
     if (!node.isConnected || (editing && editing.el === node)) continue;
     const s = selectorFor(node), t = state.text.find((x) => x.sel === s);
-    const want = t ? t.after : orig; if (node.innerHTML !== want) node.innerHTML = want;
+    const want = t ? t.after : orig; if (noAnch(node.innerHTML) !== want) { node.innerHTML = want; syncAnchors(); }
   }
   for (const [node, orig] of imgOrig) {
     if (!node.isConnected) continue;
@@ -724,18 +868,84 @@ function renderLive() {
   if (win.ct907Feather && !featherQueued) { featherQueued = true; win.requestAnimationFrame(() => { featherQueued = false; try { win.ct907Feather(); } catch {} }); }
 }
 let featherQueued = false;
-// With no element given these act on everything that is selected; with one, on just that element.
-function setProp(prop, value, scope = scopeKey(), el = null) {
+/* ---------- which sizes an edit applies to ----------
+   Rules are written at one of three levels and cascade (later wins): ALL sizes (no media query), TABLET AND SMALLER (max-width 1099px) and
+   one exact range (phone / tablet / desktop). An edit made at "Automatic" goes to all sizes, except position and layout, which are specific to
+   the size being previewed (a layout reflows, so a nudge that fits on desktop is usually wrong on a phone). A narrower level overrides a
+   broader one, and a field's border colour says which level its value comes from. */
+let applyTo = 'auto';   // 'auto' | 'this' | 'down' | 'all'
+const POSITIONAL_PROPS = new Set(['translate', 'scale', 'width', 'height', 'min-width', 'max-width', 'min-height', 'max-height', 'top', 'right', 'bottom', 'left', 'inset', 'position', 'display', 'order',
+  'flex-direction', 'flex-wrap', 'justify-content', 'align-items', 'align-self', 'justify-self', 'place-items', 'place-content', 'grid-template-columns', 'grid-template-rows', 'grid-column', 'grid-row', 'grid-area', 'float']);
+const appScopes = () => ['', ...(frameW < 1100 ? [DOWN] : []), scopeKey()];   // the scopes that style the preview right now, least to most specific
+function scopeFor(prop) {
+  let want = applyTo === 'auto' ? (POSITIONAL_PROPS.has(prop) ? 'this' : 'all') : applyTo;
+  if (want === 'down' && frameW >= 1100) want = 'this';
+  return want === 'all' ? '' : want === 'down' ? DOWN : scopeKey();
+}
+const scopeKind = (sc) => (sc === '' ? 'all' : sc === DOWN ? 'down' : 'this');
+const KIND_TEXT = { all: 'set for all sizes', down: 'set for tablet and smaller', this: 'set for this size only' };
+function findTweak(sl, prop) { const order = appScopes(); for (let i = order.length - 1; i >= 0; i--) { const v = state.css[order[i]]?.[sl]?.[prop]; if (v != null) return { scope: order[i], value: v }; } return null; }
+function putTweak(sl, prop, value, scope) {
+  const order = appScopes(), at = order.indexOf(scope);
+  setTweak(state.css, scope, sl, prop, value);
+  if (at >= 0) for (const sc of order.slice(at + 1)) delTweak(state.css, sc, sl, prop);   // what you just set is what you now see: an override at a narrower level would hide it
+}
+function peelTweak(sl, prop) { const f = findTweak(sl, prop); if (f) delTweak(state.css, f.scope, sl, prop); return !!f; }   // remove the value that is winning here
+// With no element given these act on everything that is selected; with one, on just that element. `scope` null = by the Applies to setting.
+function setProp(prop, value, scope = null, el = null) {
   const list = el ? [el] : targets(); if (!list.length) return;
-  for (const t of list) setTweak(state.css, scope, selectorFor(t), prop, value);
+  ensureAnchors(list);
+  const sc = scope == null ? scopeFor(prop) : scope;
+  for (const t of list) putTweak(selectorFor(t), prop, value, sc);
   renderLive();
 }
 function resetProps(props, el = null) {
   const list = el ? [el] : targets(); if (!list.length) return;
-  for (const t of list) { const s = selectorFor(t); for (const p of props) delTweak(state.css, scopeKey(), s, p); }
+  for (const t of list) { const s = selectorFor(t); for (const p of props) peelTweak(s, p); }
   renderLive();
 }
-const isTweaked = (props, el = null) => (el ? [el] : targets()).some((t) => props.some((p) => state.css[scopeKey()]?.[selectorFor(t)]?.[p] != null));
+const isTweaked = (props, el = null) => (el ? [el] : targets()).some((t) => props.some((p) => findTweak(selectorFor(t), p)));
+// Where the winning value comes from, for the field highlight: 'this' (an override at the previewed size) > 'down' > 'all' > ''.
+function tweakKind(props, el = null) {
+  let best = -1, order = appScopes();
+  for (const t of (el ? [el] : targets())) for (const p of props) { const f = findTweak(selectorFor(t), p); if (f) best = Math.max(best, order.indexOf(f.scope)); }
+  return best < 0 ? '' : scopeKind(order[best]);
+}
+const markRow = (row, resetBtn, kind) => { row.dataset.src = kind; if (resetBtn) resetBtn.title = kind ? `Remove it (${KIND_TEXT[kind]})` : 'Reset this tweak'; };
+// "Use at all sizes": the position/layout values recorded for the previewed size become the all-sizes values (sizes with their own keep them).
+function useAtAllSizes() {
+  const cur = scopeKey(); let n = 0;
+  for (const t of targets()) {
+    const s = selectorFor(t), rec = state.css[cur]?.[s]; if (!rec) continue;
+    for (const p of Object.keys(rec)) if (POSITIONAL_PROPS.has(p)) { setTweak(state.css, '', s, p, rec[p]); delTweak(state.css, cur, s, p); n++; }
+  }
+  if (!n) { toast('Nothing to carry over: this element has no position or layout set for this size.', 3200, 'warn'); return; }
+  renderLive(); commit(); syncFields();
+  toast(`${n} position/layout value${n === 1 ? '' : 's'} now apply to all sizes. Sizes that have their own keep them: check the other widths.`, 5200);
+}
+const hasPositional = () => targets().some((t) => Object.keys(state.css[scopeKey()]?.[selectorFor(t)] || {}).some((p) => POSITIONAL_PROPS.has(p)));
+const APPLY_LABELS = { auto: 'Automatic', this: 'This size only', down: 'Tablet and smaller', all: 'All sizes' };
+function updatePill() {
+  const r = rangeFor(frameW);
+  q('#range').replaceChildren('Previewing ', h('b', { text: r.label }), ' · edits: ', h('b', { text: APPLY_LABELS[applyTo === 'down' && frameW >= 1100 ? 'this' : applyTo] }));
+  q('#range').title = `${r.label} ${r.cond}. Edits apply to: ${APPLY_LABELS[applyTo]}.`;
+}
+function applyToBar() {
+  const r = rangeFor(frameW), down = frameW < 1100;
+  if (applyTo === 'down' && !down) applyTo = 'this';
+  const choose = h('select', { 'aria-label': 'Edits apply to', title: 'Which screen sizes the next edit is written for' },
+    h('option', { value: 'auto', text: 'Automatic' }),
+    h('option', { value: 'this', text: `This size only (${r.label})` }),
+    h('option', { value: 'down', text: 'Tablet and smaller', disabled: !down }),
+    h('option', { value: 'all', text: 'All sizes' }));
+  const WHAT = { auto: 'Every size, except position and layout, which are written for the size you are previewing.', this: `Only ${r.label.toLowerCase()} widths (an override of whatever is set for all sizes).`, down: 'Tablets and phones (up to 1099px).', all: 'Every size, including position and layout.' };
+  const what = h('p', { class: 'legend', style: 'margin-top:6px', text: WHAT[applyTo] });
+  choose.value = applyTo;
+  choose.addEventListener('change', () => { applyTo = choose.value; what.textContent = WHAT[applyTo]; updatePill(); });
+  const dot = (kind, text) => h('span', { class: 'dot ' + kind, text });
+  return h('div', { class: 'applybar' }, h('label', {}, h('span', { text: 'Edits apply to' }), choose), what,
+    h('p', { class: 'legend' }, 'A field’s border shows where its value comes from: ', dot('all', 'all sizes'), ' · ', dot('down', 'tablet and smaller'), ' · ', dot('this', 'this size only'), '.'));
+}
 
 /* ---------- frame size / zoom ---------- */
 function layoutFrame() {
@@ -744,7 +954,7 @@ function layoutFrame() {
   wrap.style.width = Math.round(frameW * scale) + 'px'; wrap.style.height = Math.round(availH) + 'px';
   frame.style.width = frameW + 'px'; frame.style.height = Math.round(availH / scale) + 'px'; frame.style.transform = `scale(${scale})`;
   const r = rangeFor(frameW);
-  q('#range').replaceChildren('Tweaks apply to ', h('b', { text: `${r.label} ${r.cond}` }));
+  updatePill();
   q('#w').value = frameW;
   for (const b of q('#widths').children) b.setAttribute('aria-pressed', String(+b.dataset.w === frameW));
   buildPanelSoon();
@@ -785,9 +995,9 @@ async function fetchPage(path) {
 // Show a fetched page in the preview and start a clean editing session on it.
 function startPage(text) {
   q('#empty').style.display = 'grid'; q('#empty').textContent = 'Loading…';
-  source0 = text;
+  source0 = text; fields = [];   // the old panel's fields must not sync against the new page while it loads
   baseline = parseBlock(source0);
-  state = { css: clone(baseline), text: [], images: [], attrs: [], layers: [], removed: [], deleted: [], renames: [], fonts: [] }; originals.clear(); imgOrig.clear(); attrOrig.clear(); history = []; hIndex = -1; risoMem = {};
+  state = { css: clone(baseline), text: [], images: [], attrs: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], fonts: [] }; originals.clear(); imgOrig.clear(); attrOrig.clear(); history = []; hIndex = -1; risoMem = {};
   for (const a of assets.values()) URL.revokeObjectURL(a.url);
   assets.clear(); push = null;
   sel = null; selMore = []; hover = null; editing = null;
@@ -876,13 +1086,28 @@ function onFrameLoad() {
   if (hasDraft) pendingDraft = draft;
   buildOverlay(); bindFrameEvents(); win.addEventListener('message', onFrameMessage);
   // After a Reload of the preview the elements are new objects: find the ones recorded text edits and picture swaps belong to again.
+  syncAnchors();   // selectors recorded under [data-ed=…] need the attributes back before anything is looked up by them
   originals.clear(); imgOrig.clear(); attrOrig.clear();
   for (const t of state.text) { const el = safeQuery(t.sel); if (el) originals.set(el, t.before); }
   for (const x of state.images) { const el = safeQuery(x.sel); if (el) imgOrig.set(el, x.was); }
   for (const x of state.attrs) { const el = safeQuery(x.sel); if (el) attrOrig.set(el, Object.assign(attrOrig.get(el) || {}, { [x.name]: x.was })); }
   renderLive(); tokBase = {}; for (const n of [...Object.keys(INKS), '--grain', ...RISO.map((r) => r.name), ...RISO_TOKENS, ...RISO_BLUR.map(([n]) => n), ...PHOTO_TOKENS, ...BLURS.map((b) => b.name)]) tokBase[n] = tokenValue(n);
   commit(); layoutFrame(); buildPanel();
-  if (hasDraft) offerDraft(draft);
+  if (hasDraft) offerDraft(draft); else offerHealth();
+}
+// A notice at load when some tweaks no longer fit the page (the panel's Tweak health section has the details and the buttons).
+function offerHealth() {
+  const hl = scanHealth(); if (!hl.total) return;
+  const bits = [hl.orphans.length ? `${hl.orphans.length} match nothing` : '', hl.fragile.length ? `${hl.fragile.length} find their element by position` : '', hl.dups.length ? `${hl.dups.length} share an anchor` : ''].filter(Boolean);
+  const t = q('#toast'); clearTimeout(toastTimer);
+  t.replaceChildren(h('span', { text: `Tweak health: ${bits.join(', ')}.` }),
+    h('button', { class: 'primary', text: 'Review', onclick: () => { t.classList.remove('on'); openHealth(); } }),
+    h('button', { text: 'Dismiss', onclick: () => t.classList.remove('on') }));
+  t.classList.add('on'); toastTimer = setTimeout(() => t.classList.remove('on'), 12000);
+}
+function openHealth() {
+  if (sel) clearSel();
+  setTimeout(() => { const d = [...panel.querySelectorAll(':scope > details')].find((x) => /Tweak health/.test(x.querySelector('summary').textContent)); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }, 60);
 }
 function offerDraft(d) {
   const n = d.ops.set.length + d.ops.del.length + d.text.length;
@@ -890,6 +1115,7 @@ function offerDraft(d) {
   t.replaceChildren(h('span', { text: `Restore ${n} unsaved change${n > 1 ? 's' : ''} from last time?` }),
     h('button', { class: 'primary', text: 'Restore', onclick: () => {
       pendingDraft = null;
+      state.anchors = d.anchors || []; syncAnchors();
       state.css = applyOps(baseline, d.ops); state.text = d.text; state.fonts = d.fonts || []; for (const [k, v] of d.originals) { const el = safeQuery(k); if (el) originals.set(el, v); }
       renderLive(); commit(); t.classList.remove('on'); toast('Restored.', 1800);
     } }),
@@ -1040,7 +1266,7 @@ function select(el, reveal = false) {
 }
 function getTranslate(el, s = selectorFor(el)) {
   // Prefer the recorded rem value: converting through pixels and back would drift a little on every nudge.
-  const rec = state.css[scopeKey()]?.[s]?.translate, m = rec && rec.match(/^(-?[\d.]+)rem\s+(-?[\d.]+)rem$/);
+  const rec = findTweak(s, 'translate')?.value, m = rec && rec.match(/^(-?[\d.]+)rem\s+(-?[\d.]+)rem$/);
   if (m) { const rp = rootPx(); return { x: +m[1] * rp, y: +m[2] * rp }; }
   const t = win.getComputedStyle(el).translate; if (!t || t === 'none') return { x: 0, y: 0 };
   const p = t.split(/\s+/).map(parseFloat); return { x: p[0] || 0, y: p[1] || 0 };
@@ -1109,6 +1335,7 @@ function pushTo(total) {
   if (total > MAX_PUSH) { total = MAX_PUSH; pushNote = `Limited to ${MAX_PUSH} px.`; }
   const delta = total - s.applied; if (!delta) return;
   const rp = rootPx(), sc = s.scope, css = state.css;
+  if (total !== 0 && ensureAnchors(s.units.map((u) => u.el))) for (const u of s.units) u.sel = selectorFor(u.el);   // tag the blocks that are about to get a rule
   for (const u of s.units) {
     if (total === 0) {   // back where we started: put back exactly what was there, not a rounded copy
       if (u.rec0 != null) setTweak(css, sc, u.sel, 'translate', u.rec0); else delTweak(css, sc, u.sel, 'translate');
@@ -1238,7 +1465,7 @@ function sanitize(node) {
 }
 function startTextEdit(el) {
   if (!isTextual(el)) { toast("This element has no editable text. Double-click the text itself.", 2600); return; }
-  const s = selectorFor(el); if (!layerOf(el) && !cloneRootOf(el) && !originals.has(el)) originals.set(el, el.hasAttribute('data-filled') ? '' : el.innerHTML);
+  const s = selectorFor(el); if (!layerOf(el) && !cloneRootOf(el) && !originals.has(el)) originals.set(el, el.hasAttribute('data-filled') ? '' : noAnch(el.innerHTML));
   editing = { el, sel: s, start: el.innerHTML };
   el.setAttribute('contenteditable', 'true'); el.spellcheck = false;
   const paste = (ev) => { ev.preventDefault(); doc.execCommand('insertText', false, (ev.clipboardData || win.clipboardData).getData('text/plain')); };
@@ -1345,7 +1572,8 @@ function numField(spec) {
     sync() {
       if (!sel && !spec.global) return;
       if (document.activeElement !== input) { const v = spec.read(sel, sel ? win.getComputedStyle(sel) : null); input.value = v == null ? '' : fmt(v); input.placeholder = v == null ? 'mixed' : ''; }
-      row.classList.toggle('on', spec.on ? spec.on() : isTweaked(spec.props || [spec.prop], spec.target ? spec.target() : sel));
+      const pr = spec.props || [spec.prop], tg = spec.target ? spec.target() : sel;
+      row.classList.toggle('on', spec.on ? !!spec.on() : isTweaked(pr, tg)); markRow(row, reset, spec.on ? '' : tweakKind(pr, tg));
     },
   };
   input.addEventListener('input', () => { const v = parseFloat(input.value); if (Number.isFinite(v)) { spec.write(v); syncOthers(f); } });
@@ -1416,7 +1644,7 @@ function colorField(labelText, prop, opts = {}) {
     if (document.activeElement !== pick) pick.value = c.hex;
     if (document.activeElement !== text) text.value = c.a >= 1 ? c.hex : colorSpec(c.hex, c.a);
     if (document.activeElement !== alpha) alpha.value = r3(c.a);
-    row.classList.toggle('on', !!isOn());
+    row.classList.toggle('on', !!isOn()); markRow(row, reset, !opts.on && !opts.token && !opts.get ? tweakKind(wr) : '');
   } };
   pick.addEventListener('input', () => { write(pick.value, parseFloat(alpha.value) || 1); syncOthers(f); });
   alpha.addEventListener('input', () => { const a = Math.max(0, Math.min(1, parseFloat(alpha.value))); if (Number.isFinite(a)) { write(pick.value, a); } });
@@ -1484,7 +1712,8 @@ function selectField(spec) {
     const v = String(spec.read());
     if (![...s.options].some((o) => o.value === v)) s.append(h('option', { value: v, text: spec.unknown ? spec.unknown(v) : v }));
     if (document.activeElement !== s) s.value = v;
-    row.classList.toggle('on', spec.on ? spec.on() : isTweaked(spec.props || [spec.prop], spec.target ? spec.target() : sel));
+    const pr = spec.props || [spec.prop], tg = spec.target ? spec.target() : sel;
+    row.classList.toggle('on', spec.on ? !!spec.on() : isTweaked(pr, tg)); markRow(row, reset, spec.on ? '' : tweakKind(pr, tg));
   } };
   s.addEventListener('change', () => { spec.write(s.value); commit(); syncFields(); });
   reset.addEventListener('click', () => { if (spec.reset) spec.reset(); else resetProps(spec.props || [spec.prop]); commit(); syncFields(); });
@@ -1605,7 +1834,7 @@ function familyField(o) {
   return [row, custom];
 }
 function typeSection() {
-  const cs = () => win.getComputedStyle(sel), tw = () => state.css[scopeKey()]?.[selectorFor(sel)] || {};
+  const cs = () => win.getComputedStyle(sel), tw = () => { const sl = selectorFor(sel), o = {}; for (const sc of appScopes()) Object.assign(o, state.css[sc]?.[sl] || {}); return o; };
   const famNow = () => cs().fontFamily.split(',')[0].trim().replace(/^["']|["']$/g, '');
   const [family, custom] = familyField({ read: () => { const r = tw()['font-family']; return r === 'var(--display)' || r === 'var(--text)' ? r : 'f:' + fontKey(famNow()); }, write: (v) => setProp('font-family', v) });
   const weight = selectField({ label: 'Weight', aria: 'Font weight', props: ['font-weight'],
@@ -1699,13 +1928,13 @@ function layoutSection() {
 /* ---- Any CSS property ---- */
 const CSS_PROPS = ['accent-color', 'align-content', 'align-items', 'align-self', 'animation', 'aspect-ratio', 'backdrop-filter', 'background', 'background-blend-mode', 'background-clip', 'background-color', 'background-image', 'background-position', 'background-repeat', 'background-size', 'border', 'border-bottom', 'border-collapse', 'border-color', 'border-image', 'border-left', 'border-radius', 'border-right', 'border-spacing', 'border-style', 'border-top', 'border-width', 'bottom', 'box-decoration-break', 'box-shadow', 'box-sizing', 'caret-color', 'clip-path', 'color', 'column-count', 'column-gap', 'columns', 'cursor', 'display', 'fill', 'filter', 'flex', 'flex-basis', 'flex-direction', 'flex-flow', 'flex-grow', 'flex-shrink', 'flex-wrap', 'float', 'font', 'font-family', 'font-feature-settings', 'font-kerning', 'font-size', 'font-stretch', 'font-style', 'font-variant', 'font-variant-caps', 'font-variant-numeric', 'font-variation-settings', 'font-weight', 'gap', 'grid-area', 'grid-auto-flow', 'grid-column', 'grid-row', 'grid-template-areas', 'grid-template-columns', 'grid-template-rows', 'height', 'hyphens', 'image-rendering', 'inset', 'isolation', 'justify-content', 'justify-items', 'justify-self', 'left', 'letter-spacing', 'line-height', 'list-style', 'list-style-type', 'margin', 'margin-bottom', 'margin-left', 'margin-right', 'margin-top', 'mask-image', 'max-height', 'max-width', 'min-height', 'min-width', 'mix-blend-mode', 'object-fit', 'object-position', 'opacity', 'order', 'outline', 'outline-color', 'outline-offset', 'outline-style', 'outline-width', 'overflow', 'overflow-wrap', 'overflow-x', 'overflow-y', 'padding', 'padding-bottom', 'padding-left', 'padding-right', 'padding-top', 'perspective', 'place-content', 'place-items', 'pointer-events', 'position', 'resize', 'right', 'rotate', 'row-gap', 'scale', 'scroll-behavior', 'stroke', 'stroke-width', 'tab-size', 'text-align', 'text-align-last', 'text-decoration', 'text-decoration-color', 'text-decoration-line', 'text-decoration-style', 'text-decoration-thickness', 'text-indent', 'text-overflow', 'text-shadow', 'text-transform', 'text-underline-offset', 'text-wrap', 'top', 'transform', 'transform-origin', 'transition', 'translate', 'user-select', 'vertical-align', 'visibility', 'white-space', 'width', 'will-change', 'word-break', 'word-spacing', 'writing-mode', 'z-index'];
 // Returns an error message, or '' when the declaration was accepted and applied.
-function applyCustom(p, v) {
+function applyCustom(p, v, scope = null) {
   p = p.trim().toLowerCase(); v = v.trim().replace(/\s*!important\s*$/i, '').replace(/;+\s*$/, '');
   if (!/^(--[\w-]+|-?[a-z][a-z-]*)$/.test(p)) return 'Type a CSS property name, like text-underline-offset.';
   if (!v) return 'Type a value.';
   if (!safeCssValue(v)) return 'A value can’t contain { } ; < or comment marks.';
   if (!p.startsWith('--') && !win.CSS.supports(p, v)) return `The browser doesn’t understand “${p}: ${v}”.`;
-  setProp(p, v); return '';
+  setProp(p, v, scope); return '';
 }
 function cssSection() {
   if (!document.getElementById('ed-cssprops')) { const dl = h('datalist', { id: 'ed-cssprops' }, CSS_PROPS.map((p) => h('option', { value: p }))); document.body.append(dl); }
@@ -1715,38 +1944,41 @@ function cssSection() {
   const add = () => { const r = applyCustom(prop.value, val.value); msg.textContent = r; if (!r) { prop.value = val.value = ''; commit(); syncFields(); prop.focus(); } };
   for (const i of [prop, val]) i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
   let key = '';
-  fields.push({ sync() {   // this element's recorded declarations, each editable as plain text
-    if (!sel) return; const cur = state.css[scopeKey()]?.[selectorFor(sel)] || {}, k = JSON.stringify(cur);
+  fields.push({ sync() {   // this element's recorded declarations that apply at this width (all sizes, tablet and smaller, this size), each editable as plain text
+    if (!sel) return; const sl = selectorFor(sel), rows = [];
+    for (const sc of appScopes()) for (const [p, v] of Object.entries(state.css[sc]?.[sl] || {})) rows.push([p, v, sc]);
+    const k = JSON.stringify(rows);
     if (k === key || host.contains(document.activeElement)) return; key = k;
-    host.replaceChildren(...Object.entries(cur).map(([p, v]) => {
-      const inp = h('input', { type: 'text', value: v, spellcheck: 'false', 'aria-label': `${p} value` });
-      inp.addEventListener('change', () => { const r = applyCustom(p, inp.value); msg.textContent = r; if (r) inp.value = v; else { commit(); syncFields(); } });
-      return h('div', { class: 'cssrow' }, h('code', { text: p, title: p }), inp, h('button', { class: 'x', type: 'button', title: 'Remove this declaration', 'aria-label': `Remove ${p}`, text: '×', onclick: () => { delTweak(state.css, scopeKey(), selectorFor(sel), p); renderLive(); commit(); syncFields(); } }));
+    host.replaceChildren(...rows.map(([p, v, sc]) => {
+      const inp = h('input', { type: 'text', value: v, spellcheck: 'false', 'aria-label': `${p} value (${scopeLabel(sc)})` });
+      inp.addEventListener('change', () => { const r = applyCustom(p, inp.value, sc); msg.textContent = r; if (r) inp.value = v; else { commit(); syncFields(); } });
+      return h('div', { class: 'cssrow' }, h('code', { text: p, title: `${p} · ${scopeLabel(sc)}` }), inp, h('span', { class: 'scope ' + scopeKind(sc), text: scopeKind(sc) === 'this' ? 'here' : scopeKind(sc), title: scopeLabel(sc) }), h('button', { class: 'x', type: 'button', title: `Remove this declaration (${scopeLabel(sc)})`, 'aria-label': `Remove ${p} (${scopeLabel(sc)})`, text: '×', onclick: () => { delTweak(state.css, sc, selectorFor(sel), p); renderLive(); commit(); syncFields(); } }));
     }));
   } });
   return sec('All CSS', false,
     h('p', { class: 'muted', style: 'margin:0 0 6px', text: 'Any CSS property, for anything the controls above don’t cover. The browser checks the value before it is recorded.' }),
     h('div', { class: 'cssadd' }, prop, val, h('button', { type: 'button', class: 'primary', text: 'Set', onclick: add })), msg,
-    h('div', { class: 'sub', text: 'Recorded for this element at this width' }), host);
+    h('div', { class: 'sub', text: 'Recorded for this element (applies at this width)' }), host);
 }
 
 function buildPanel() {
   fields = []; panel.replaceChildren();
   const sections = [];
   if (!doc) return;
+  panel.append(applyToBar());
   if (!sel) {
-    panel.append(...[h('p', { class: 'hint', style: 'padding-top:12px' }, 'Click anything on the page to select it. Drag to move, use the handles to resize, arrow keys to nudge (Shift = 10px), double-click text to retype, select a picture and choose Replace image… (or drop an image file onto it). Shift+click or Ctrl/Cmd+click adds to the selection (then whatever you change applies to all of it); Alt+click picks the innermost element. Duplicate and Delete are the buttons at the top of the panel for a selected element.'), embedsOverview(), addSection(), layersSection(), pageSection(true), textStylesSection(true), tokensSection(), changesSection()].filter(Boolean));
+    panel.append(...[h('p', { class: 'hint', style: 'padding-top:12px' }, 'Click anything on the page to select it. Drag to move, use the handles to resize, arrow keys to nudge (Shift = 10px), double-click text to retype, select a picture and choose Replace image… (or drop an image file onto it). Shift+click or Ctrl/Cmd+click adds to the selection (then whatever you change applies to all of it); Alt+click picks the innermost element. Duplicate and Delete are the buttons at the top of the panel for a selected element.'), embedsOverview(), addSection(), layersSection(), pageSection(true), textStylesSection(true), healthSection(), tokensSection(), changesSection()].filter(Boolean));
     syncFields(); afterChange(); return;
   }
   const r = rangeFor(frameW), cs = win.getComputedStyle(sel), all = targets(), many = all.length > 1;
-  const resetAll = () => { for (const t of all) { const s = selectorFor(t); for (const p of Object.keys(state.css[scopeKey()]?.[s] || {})) delTweak(state.css, scopeKey(), s, p); state.text = state.text.filter((x) => x.sel !== s); state.images = state.images.filter((x) => x.sel !== s); state.attrs = state.attrs.filter((x) => x.sel !== s); } renderLive(); commit(); buildPanelSoon(); };
+  const resetAll = () => { for (const t of all) { const s = selectorFor(t); for (const sc of appScopes()) for (const p of Object.keys(state.css[sc]?.[s] || {})) delTweak(state.css, sc, s, p); state.text = state.text.filter((x) => x.sel !== s); state.images = state.images.filter((x) => x.sel !== s); state.attrs = state.attrs.filter((x) => x.sel !== s); } renderLive(); commit(); buildPanelSoon(); };
   const head = h('div', { class: 'sel-head' },
     h('div', { class: 'muted', text: many ? `${all.length} elements selected · tweaks apply to all of them, at ${r.label}` : `Selected · tweaks apply to ${r.label}` }),
     many ? h('div', { class: 'crumbs', role: 'group', 'aria-label': 'Selected elements: pick the active one' }, ...all.map((t) => h('button', { class: t === sel ? 'cur' : '', title: 'Make this the active element (the fields show its values)', text: label(t), onclick: () => selectMany(all, t) })))
          : h('code', { text: selectorFor(sel) }),
     many ? h('p', { class: 'muted', style: 'margin:6px 0 0', text: 'The fields show the active element (highlighted). Whatever you change is written to every selected element. Arrow keys and dragging move them all.' }) : null,
     h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' },
-      h('button', { text: many ? 'Reset elements' : 'Reset element', title: 'Remove the tweaks of ' + (many ? 'these elements' : 'this element') + ' at this width', onclick: resetAll }),
+      h('button', { text: many ? 'Reset elements' : 'Reset element', title: 'Remove the tweaks of ' + (many ? 'these elements' : 'this element') + ' that apply at this width (including ones set for all sizes)', onclick: resetAll }),
       !many && isTextual(sel) ? h('button', { text: 'Edit text', onclick: () => startTextEdit(sel) }) : null,
       h('button', { text: 'Deselect', onclick: () => clearSel() }),
       h('button', { text: many ? `Duplicate ${all.length}` : 'Duplicate', title: 'Add a copy right after ' + (many ? 'each of these elements' : 'this element') + ' (on the page when you push)', onclick: () => duplicateSelection() }),
@@ -1765,7 +1997,8 @@ function buildPanel() {
          numField({ label: 'Move vertically', aria: 'Move vertically in pixels', prop: 'translate', unit: 'px', read: () => getTranslate(sel).y, write: (v) => { for (const t of targets()) setTranslatePx(getTranslate(t).x, v, t); } }),
          numField({ label: 'Width', aria: 'Width in pixels', prop: 'width', unit: 'px', read: (e, c) => parseFloat(c.width) || e.getBoundingClientRect().width, write: (v) => { for (const t of targets()) { ensureMovable(t); setSize('width', v, rootPx(), t); } } }),
          numField({ label: 'Height', aria: 'Height in pixels', prop: 'height', unit: 'px', read: (e, c) => parseFloat(c.height) || e.getBoundingClientRect().height, write: (v) => { for (const t of targets()) { ensureMovable(t); setSize('height', v, rootPx(), t); } } })),
-      h('p', { class: 'muted', style: 'margin:6px 0 0', text: 'Moves are saved as rem offsets, so they scale with the text.' })),
+      h('p', { class: 'muted', style: 'margin:6px 0 0', text: 'Moves are saved as rem offsets, so they scale with the text. Position and layout are written for the size you are previewing (a layout reflows from size to size).' }),
+      useAllRow()),
     ...(many ? [] : [pushSection()]),
     sec('Spacing', true,
       h('div', { class: 'sub', text: 'Padding' }),
@@ -1782,8 +2015,14 @@ function buildPanel() {
          numField({ label: 'Frosted glass blur', aria: 'Frosted-glass blur in pixels (frosted plates only)', prop: '--blur', unit: 'px', step: 0.5, read: (e, c) => parseFloat(c.getPropertyValue('--blur')) || 0, write: (v) => setProp('--blur', r3(v) + 'px') }))),
     ...(!many && sel.hasAttribute('data-riso') ? [risoSection()] : []),
     borderSection(), fxSection(!!layerClass(sel)), layoutSection(), cssSection(),   // rotation lives here, and is a main control for a decorative layer
-    ...[layersSection(), pageSection(false), textStylesSection(false), tokensSection(), changesSection()].filter(Boolean));
+    ...[layersSection(), pageSection(false), textStylesSection(false), healthSection(), tokensSection(), changesSection()].filter(Boolean));
   syncFields(); afterChange();
+}
+// The button that carries this size's position/layout over to every size; disabled when there is nothing recorded for this size.
+function useAllRow() {
+  const btn = h('button', { type: 'button', text: 'Use at all sizes', title: 'Make the position and layout values set for this size the ones every size starts from. Sizes that have their own keep them.', onclick: useAtAllSizes });
+  fields.push({ sync() { btn.disabled = !sel || !hasPositional(); } });
+  return h('div', { class: 'btnrow' }, btn);
 }
 function imageBlock() {
   if (sel.localName === 'img' && cloneRootOf(sel)) return sec('Image', true, h('p', { class: 'muted', style: 'margin:0', text: 'This picture is inside a copy. To change it, replace the picture in the original before copying, or delete the copy.' }));
@@ -1983,15 +2222,15 @@ function textStylesSection(open) {
       read: () => 'f:' + fontKey(firstFamily(tokenValue(name))), write: (v) => setTok(name, v) });
   };
   const block = (r) => {
-    const all = () => els(r.sel), sc = () => scopeKey(), mine = () => state.css[sc()]?.[r.sel] || {};
-    const set = (p, v) => { setTweak(state.css, sc(), r.sel, p, v); renderLive(); };
-    const clear = (ps) => { for (const p of ps) delTweak(state.css, sc(), r.sel, p); renderLive(); };
-    const on = (...ps) => () => ps.some((p) => mine()[p] != null);
+    const all = () => els(r.sel);
+    const set = (p, v) => { putTweak(r.sel, p, v, scopeFor(p)); renderLive(); };
+    const clear = (ps) => { for (const p of ps) peelTweak(r.sel, p); renderLive(); };
+    const on = (...ps) => () => ps.some((p) => findTweak(r.sel, p));
     const same = (fn) => { const v = new Set(all().map((e) => fn(win.getComputedStyle(e)))); return v.size === 1 ? [...v][0] : null; };
     const aria = (t) => `${r.label} ${t}`, r2 = (x) => Math.round(x * 100) / 100, r1000 = (x) => Math.round(x * 1000) / 1000;
     const mixed = (v) => (v == null ? '__mixed' : v);
     const [family, custom] = familyField({ label: 'Font family', aria: aria('font family'), global: true, on: on('font-family'), reset: () => clear(['font-family']),
-      read: () => { const t = mine()['font-family']; if (t === 'var(--display)' || t === 'var(--text)') return t; const v = same((c) => fontKey(firstFamily(c.fontFamily))); return v == null ? '__mixed' : 'f:' + v; },
+      read: () => { const t = findTweak(r.sel, 'font-family')?.value; if (t === 'var(--display)' || t === 'var(--text)') return t; const v = same((c) => fontKey(firstFamily(c.fontFamily))); return v == null ? '__mixed' : 'f:' + v; },
       write: (v) => set('font-family', v) });
     const weight = selectField({ label: 'Weight', aria: aria('font weight'), global: true, props: ['font-weight'], on: on('font-weight'), reset: () => clear(['font-weight']),
       options: () => weightChoices(all()[0] ? firstFamily(win.getComputedStyle(all()[0]).fontFamily) : '').map((w) => [String(w), `${w} ${WEIGHT_NAMES[w]}`]),
@@ -2002,21 +2241,21 @@ function textStylesSection(open) {
     const colour = colorField('Text colour', null, { aria: aria('text colour'), get: () => (all()[0] ? parseColor(win.getComputedStyle(all()[0]).color) : { hex: '#000000', a: 1 }), set: (hex, a) => set('color', colorSpec(hex, a)), on: on('color'), reset: () => clear(['color']) });
     // Elements of this kind that have a setting of their own for what this style sets (a recorded tweak on a selector that only matches elements of this kind).
     // While the style sets nothing yet, any text setting counts.
-    const active = () => TEXT_PROPS.filter((p) => mine()[p] != null);
+    const active = () => TEXT_PROPS.filter((p) => findTweak(r.sel, p));
     const NAMES = { 'font-family': 'font', 'font-weight': 'weight', 'font-size': 'size', 'line-height': 'line height', 'letter-spacing': 'letter spacing', 'text-transform': 'case', color: 'colour' };
     const owners = () => {
-      const css = state.css[sc()] || {}, list = all(), hit = new Set(), keys = [], want = active().length ? active() : TEXT_PROPS;
-      for (const [k, props] of Object.entries(css)) {
+      const list = all(), hit = new Set(), keys = [], want = active().length ? active() : TEXT_PROPS, seen = new Set();
+      for (const sc of appScopes()) for (const [k, props] of Object.entries(state.css[sc] || {})) {
         if (k === ':root' || TEXT_ROLES.some((x) => x.sel === k) || !want.some((p) => props[p] != null)) continue;
         let m; try { m = [...doc.querySelectorAll(k)]; } catch { continue; }
         const inside = m.filter((e) => list.includes(e)); if (!inside.length) continue;
-        inside.forEach((e) => hit.add(e)); if (inside.length === m.length) keys.push(k);
+        inside.forEach((e) => hit.add(e)); if (inside.length === m.length && !seen.has(k)) { seen.add(k); keys.push(k); }
       }
       return { n: hit.size, keys };
     };
     const note = h('p', { class: 'muted', style: 'margin:8px 0 0' });
     const clearBtn = h('button', { type: 'button', text: 'Clear their own settings', title: 'Remove the tweaks recorded on individual elements of this kind for what this style sets (all text settings while it sets nothing yet). Undo with Ctrl/Cmd+Z. Shared rules that also style other elements are left alone.',
-      onclick: () => { const { keys } = owners(), want = active().length ? active() : TEXT_PROPS; for (const k of keys) for (const p of want) delTweak(state.css, sc(), k, p); renderLive(); commit(); syncFields(); } });
+      onclick: () => { const { keys } = owners(), want = active().length ? active() : TEXT_PROPS; for (const k of keys) for (const p of want) for (const sc of appScopes()) delTweak(state.css, sc, k, p); renderLive(); commit(); syncFields(); } });
     fields.push({ sync() {
       const t = all().length, { n } = owners(), a = active(), what = a.length ? a.map((p) => NAMES[p]).join(', ') : 'text settings';
       note.textContent = n ? (a.length ? `${n} of ${t} have their own ${what} and keep it.` : `${n} of ${t} have text settings of their own and keep them when you set a style.`) : `Applies to all ${t} ${t === 1 ? 'element' : 'elements'} (${r.sel}) on the page.`;
@@ -2091,14 +2330,15 @@ async function addImageLayer(where, file) {
 /* Putting an element into the preview (a layer, a copy) or taking one out changes what :nth-child(k) means for its later siblings.
    Rules, text edits and picture swaps are recorded under selectors, so every one that depends on a position is looked up first and
    renamed afterwards, to keep pointing at the same element. (Undo and redo restore whole snapshots, which already agree.) */
-function withRekey(change) {
-  const pos = (sl) => { if (!/:nth-child\(/.test(sl)) return null; let m; try { m = doc.querySelectorAll(sl); } catch { return null; } return m.length === 1 ? m[0] : null; };
+function withRekey(change, opts = {}) {
+  const extra = new Set(opts.extra || []);
+  const pos = (sl) => { let m; try { m = doc.querySelectorAll(sl); } catch { return null; } return m.length === 1 && (/:nth-child\(/.test(sl) || extra.has(m[0])) ? m[0] : null; };
   const css = [], text = [], imgs = [], attrs = [];
   for (const sc of Object.keys(state.css)) for (const k of Object.keys(state.css[sc])) { const e = pos(k); if (e) css.push([sc, k, e]); }
   for (const t of state.text) { const e = pos(t.sel); if (e) text.push([t, e]); }
   for (const x of state.images) { const e = pos(x.sel); if (e) imgs.push([x, e]); }
   for (const x of state.attrs) { const e = pos(x.sel); if (e) attrs.push([x, e]); }
-  push = null;
+  if (!opts.keepPush) push = null;
   change();
   const moves = css.map(([sc, k, e]) => [sc, k, selectorFor(e), state.css[sc] && state.css[sc][k]]).filter(([sc, k, nk, props]) => props && nk !== k);
   for (const [sc, k] of moves) delete state.css[sc][k];
@@ -2148,6 +2388,7 @@ function markDeleted(el) {
     }
     if (!Object.keys(state.css[sc]).length) delete state.css[sc];
   }
+  entry.gone.anchors = (state.anchors || []).filter((a) => inside(liveAt(a.path))); state.anchors = (state.anchors || []).filter((a) => !entry.gone.anchors.includes(a));
   entry.gone.text = state.text.filter((t) => inside(safeQuery(t.sel))); state.text = state.text.filter((t) => !entry.gone.text.includes(t));
   entry.gone.images = state.images.filter((x) => inside(safeQuery(x.sel))); state.images = state.images.filter((x) => !entry.gone.images.includes(x));
   entry.gone.attrs = state.attrs.filter((x) => inside(safeQuery(x.sel))); state.attrs = state.attrs.filter((x) => !entry.gone.attrs.includes(x));
@@ -2164,7 +2405,7 @@ function restoreDeleted(d) {
   state.deleted = state.deleted.filter((x) => x !== d);
   const g = d.gone || {};
   for (const [sc, k, props] of g.css || []) for (const [pr, v] of Object.entries(props)) setTweak(state.css, sc, k, pr, v);
-  state.text.push(...(g.text || [])); state.images.push(...(g.images || [])); state.attrs.push(...(g.attrs || [])); state.layers.push(...(g.layers || [])); state.removed.push(...(g.removed || [])); state.deleted.push(...(g.deleted || []));
+  (state.anchors ||= []).push(...(g.anchors || [])); state.text.push(...(g.text || [])); state.images.push(...(g.images || [])); state.attrs.push(...(g.attrs || [])); state.layers.push(...(g.layers || [])); state.removed.push(...(g.removed || [])); state.deleted.push(...(g.deleted || []));
 }
 function deleteSelection(list = targets()) {
   list = list.filter((e) => e && e.isConnected); if (!list.length) return;
@@ -2195,7 +2436,7 @@ const ID_ATTRS = ['aria-labelledby', 'aria-describedby', 'aria-controls', 'aria-
 function cleanClone(el, suffix) {
   const c = el.cloneNode(true), all = [c, ...c.querySelectorAll('*')];
   for (const n of all) {
-    for (const a of ['data-ed-layer', 'data-ed-gone', 'data-ed-del', 'contenteditable', 'spellcheck', 'data-riso']) n.removeAttribute(a);
+    for (const a of ['data-ed-layer', 'data-ed-gone', 'data-ed-del', ANCHOR, 'data-ed-added', 'contenteditable', 'spellcheck', 'data-riso']) n.removeAttribute(a);
     for (const v of VOLATILE) n.classList.remove(v);
     if (n.hasAttribute('class') && !n.getAttribute('class').trim()) n.removeAttribute('class');
     if (n.style && n.style.getPropertyValue('--edge-mask')) n.style.removeProperty('--edge-mask');   // drawn by the page's script, never saved
@@ -2618,12 +2859,12 @@ function imageSection(img, via = false) {
   const fit = h('select', { 'aria-label': 'How the picture fills its frame' }, ...['cover', 'contain', 'fill', 'none', 'scale-down'].map((v) => h('option', { value: v, text: v })));
   const fitReset = h('button', { class: 'x', type: 'button', title: 'Reset fit and focal point', 'aria-label': 'Reset fit', text: '×' });
   const fitRow = h('div', { class: 'fsel' }, h('span', { class: 'lab', text: 'Image fit' }), fit, fitReset);
-  fit.addEventListener('change', () => { setProp('object-fit', fit.value, scopeKey(), img); commit(); syncFields(); });
+  fit.addEventListener('change', () => { setProp('object-fit', fit.value, null, img); commit(); syncFields(); });
   fitReset.addEventListener('click', () => { resetProps(['object-fit', 'object-position'], img); commit(); syncFields(); });
   fields.push({ sync() { if (document.activeElement !== fit) fit.value = win.getComputedStyle(img).objectFit; fitRow.classList.toggle('on', isTweaked(['object-fit', 'object-position'], img)); } });
   const pos = () => win.getComputedStyle(img).objectPosition.split(/\s+/).map((v) => (v.endsWith('%') ? parseFloat(v) : 50));
   const posField = (label, aria, i) => numField({ label, aria, unit: '%', step: 5, props: ['object-position'], target: () => img,
-    read: () => pos()[i], write: (v) => { const p = pos(); p[i] = r3(v); setProp('object-position', `${p[0]}% ${p[1]}%`, scopeKey(), img); } });
+    read: () => pos()[i], write: (v) => { const p = pos(); p[i] = r3(v); setProp('object-position', `${p[0]}% ${p[1]}%`, null, img); } });
   return sec('Image', true,
     via ? h('p', { class: 'muted', style: 'margin:0 0 8px' }, 'The picture inside this element. ', h('button', { type: 'button', text: 'Select the picture', onclick: () => select(img, true) })) : null,
     info, h('div', { class: 'btnrow' }, pick, revert), file,
@@ -2751,7 +2992,9 @@ function summary() {
       if (m) { rows.splice(rows.indexOf(m), 1); rows.splice(rows.indexOf(d), 1); }
     }
   }
-  return { rows, text: state.text, images: state.images, attrs: state.attrs, layers: state.layers, removed: state.removed, deleted: state.deleted, count: rows.length + state.text.length + state.images.length + state.attrs.length + state.layers.length + state.removed.length + state.deleted.length };
+  const count = rows.length + state.text.length + state.images.length + state.attrs.length + state.layers.length + state.removed.length + state.deleted.length;
+  const used = (state.anchors || []).filter((a) => Object.values(state.css).some((rules) => `[${ANCHOR}="${a.id}"]` in rules));
+  return { rows, text: state.text, images: state.images, attrs: state.attrs, layers: state.layers, removed: state.removed, deleted: state.deleted, anchors: used, count: count || (used.length ? 1 : 0) };
 }
 let changesHost = null;
 function changesSection() {
@@ -2955,6 +3198,30 @@ function rekeyForDeletions(css, goneNodes) {
   for (const [sc, nk, props] of moving) for (const [p, v] of Object.entries(props)) setTweak(css, sc, nk, p, v);
   return css;
 }
+// Put data-ed="id" on the element's start tag. The same safety rules as a deletion: the element must be where it was when the editor opened
+// (path, signature and, if known, attribute/text fingerprint), and the browser must read back the same elements plus the attribute.
+function addAnchorToSource(src, a) {
+  const idx = indexHtml(src); assertSameStructure(src, idx);
+  const body = findBody(idx); if (!body) throw new Error('no <body> found in the page');
+  const node = srcAt(body, a.path); if (!node) throw new Error('the element is not where it was when you opened the editor (the page changed)');
+  if (!sameSig(srcSig(node), a.sig)) throw new Error('the element is not where it was when you opened the editor (the page changed)');
+  if (a.fp) { const now = fpOf(src, node); if (now.attrs !== a.fp.attrs || (a.fp.leaf !== false && now.text !== a.fp.text)) throw new Error('the element’s content changed since you opened the editor (the page changed)'); }
+  if (new RegExp(`\\b${ANCHOR}\\s*=`).test(node.attrs)) throw new Error('the element already has a data-ed attribute (someone anchored it since you opened the editor)');
+  let pos = node.openEnd - 1; if (src[pos] !== '>') throw new Error('could not find the end of its start tag');
+  if (src[pos - 1] === '/') pos--;
+  while (pos > node.start && /\s/.test(src[pos - 1])) pos--;   // before any space that precedes ">" or "/>"
+  const out = src.slice(0, pos) + ` ${ANCHOR}="${a.id}"` + src.slice(pos);
+  const A = parseDoc(src), B = parseDoc(out), hit = B.querySelectorAll(`[${ANCHOR}="${a.id}"]`);
+  if (B.querySelectorAll('*').length !== A.querySelectorAll('*').length || hit.length !== 1 || hit[0].localName !== a.sig.tag) throw new Error('adding the attribute would change something else, so it was not applied');
+  return out;
+}
+function applyAnchors(src, anchors) {
+  let out = src; const done = [], failed = [];
+  for (const a of anchors) { try { out = addAnchorToSource(out, a); done.push(a); } catch (err) { failed.push({ ...a, why: err.message || String(err) }); } }
+  return { src: out, done, failed };
+}
+const moveKey = (css, from, to) => { for (const sc of Object.keys(css)) if (css[sc][from]) { for (const [p, v] of Object.entries(css[sc][from])) setTweak(css, sc, to, p, v); delete css[sc][from]; } };
+const dropKey = (css, key) => { for (const sc of Object.keys(css)) { delete css[sc][key]; if (!Object.keys(css[sc]).length) delete css[sc]; } };
 const descPath = (a, b) => { for (let i = 0; i < Math.max(a.path.length, b.path.length); i++) { const x = a.path[i] ?? -1, y = b.path[i] ?? -1; if (x !== y) return y - x; } return 0; };
 const dropCss = (css, cls) => { for (const sc of Object.keys(css)) { for (const k of Object.keys(css[sc])) if (hasCls(k, cls)) delete css[sc][k]; if (!Object.keys(css[sc]).length) delete css[sc]; } };
 const copyCss = (from, to, cls) => { for (const [sc, sels] of Object.entries(from)) for (const [k, props] of Object.entries(sels)) if (hasCls(k, cls)) for (const [pr, v] of Object.entries(props)) setTweak(to, sc, k, pr, v); };
@@ -3038,7 +3305,10 @@ function applyFonts(src, merged) {
 }
 function buildNewSource(remoteSrc) {
   const remoteCss = parseBlock(remoteSrc), merged = applyOps(remoteCss, diffCss(baseline, state.css));
-  const t = applyTextEdits(remoteSrc, state.text), im = applyImageEdits(t.src, state.images, settings.path), at = applyAttrEdits(im.src, state.attrs);
+  const used = (id) => Object.values(merged).some((rules) => `[${ANCHOR}="${id}"]` in rules);
+  const an = applyAnchors(remoteSrc, (state.anchors || []).filter((a) => used(a.id)));   // an element whose tweaks were all undone needs no attribute
+  for (const f of an.failed) { const key = `[${ANCHOR}="${f.id}"]`; if (f.sel0) moveKey(merged, key, f.sel0); else dropKey(merged, key); }   // never leave rules that point at an anchor that could not be written: use the selector it had before
+  const t = applyTextEdits(an.src, state.text), im = applyImageEdits(t.src, state.images, settings.path), at = applyAttrEdits(im.src, state.attrs);
   let out = at.src; const layersPlaced = [], layersFailed = [], removedDone = [], removedFailed = [], deletedDone = [], deletedFailed = [];
   // New layers go in first and deletions last: every path is measured on the preview, where the doomed elements are still present.
   const placed = new Set();
@@ -3061,7 +3331,7 @@ function buildNewSource(remoteSrc) {
   let fonts = { added: [], removed: [], failed: '' };
   try { const fr = applyFonts(out, merged); out = fr.src; fonts = { added: fr.added, removed: fr.removed, failed: '' }; } catch (err) { fonts.failed = err.message || String(err); }
   out = replaceBlock(out, blockText(merged));
-  return { src: out, merged, fonts, applied: t.applied, failed: t.failed, imgApplied: im.applied, imgFailed: im.failed, attrApplied: at.applied, attrFailed: at.failed, layersPlaced, layersFailed, removedDone, removedFailed, deletedDone, deletedFailed };
+  return { src: out, merged, fonts, anchorsDone: an.done, anchorsFailed: an.failed, applied: t.applied, failed: t.failed, imgApplied: im.applied, imgFailed: im.failed, attrApplied: at.applied, attrFailed: at.failed, layersPlaced, layersFailed, removedDone, removedFailed, deletedDone, deletedFailed };
 }
 function prBody(s, built) {
   const lines = ['Visual tweaks made with the page editor (`/editor/`).', ''];
@@ -3078,6 +3348,8 @@ function prBody(s, built) {
     for (const r of built.removedDone) lines.push(`- Deleted layer \`.${r.cls}\``);
     lines.push('');
   }
+  if (built.anchorsDone.length) { lines.push('**Stable anchors**', `Added a \`data-ed\` attribute to ${built.anchorsDone.length} element(s) so the tweaks written for them are keyed on it (\`[data-ed="…"]\`) and survive a reorder of the page: ${built.anchorsDone.map((a) => `\`${a.id}\` (${a.label})`).join(', ')}`, ''); }
+  if (built.anchorsFailed.length) { lines.push('**Elements that could not be anchored automatically** (their tweaks were written with the old, position/class-based selector instead):'); for (const a of built.anchorsFailed) lines.push(`- ${a.label}: ${a.why}`); lines.push(''); }
   if (built.deletedDone.length) { lines.push('**Deleted elements**'); for (const d of built.deletedDone) lines.push(`- Deleted \`${d.sel}\` (\`${d.label}\`)`); lines.push(''); }
   if (built.deletedFailed.length) { lines.push('**Elements that could not be deleted automatically** (delete by hand):'); for (const d of built.deletedFailed) lines.push(`- \`${d.sel}\`: ${d.why}`); lines.push(''); }
   if (built.fonts.added.length || built.fonts.removed.length) {
@@ -3181,6 +3453,8 @@ function openReview() {
       h('ul', { class: 'thumbs' }, built.imgApplied.map((e) => h('li', {}, assets.get(e.path) ? h('img', { src: assets.get(e.path).url, alt: '' }) : h('span'),
         h('div', {}, h('div', {}, h('code', { text: e.path })), h('div', { class: 'muted', text: `${shortSrc(e.was)} → ${fmtBytes(e.bytes)}${e.w ? `, ${e.w}×${e.h}` : ''}` })))))] : null,
     (s.layers.length || s.removed.length) ? [h('div', { class: 'sub', text: 'Layers' }), h('ul', {}, [...built.layersPlaced.map((l) => h('li', {}, `Add ${describeLayer(l)}${l.kind === 'image' ? ` (uploads ${l.path})` : ''}`)), ...built.removedDone.map((r) => h('li', {}, `Delete layer .${r.cls}`))])] : null,
+    built.anchorsDone.length ? [h('div', { class: 'sub', text: `Stable anchors (${built.anchorsDone.length})` }), h('p', { class: 'muted', style: 'margin:0', text: `${built.anchorsDone.length} element${built.anchorsDone.length === 1 ? '' : 's'} get a data-ed attribute, so their tweaks stay attached if the page is reordered: ${built.anchorsDone.slice(0, 6).map((a) => a.label).join(', ')}${built.anchorsDone.length > 6 ? '…' : ''}` })] : null,
+    built.anchorsFailed.length ? h('p', { class: 'warn', text: `${built.anchorsFailed.length} element(s) can't be anchored automatically (${built.anchorsFailed[0].why}). Their tweaks are still written, keyed the old way (by class or position), and the description says so.` }) : null,
     s.deleted.length ? [h('div', { class: 'sub', text: 'Deleted elements (removed from the page)' }), h('ul', {}, built.deletedDone.map((d) => h('li', {}, `Delete ${d.label}`)))] : null,
     built.deletedFailed.length ? h('p', { class: 'warn', text: `${built.deletedFailed.length} deletion(s) can't be made automatically (${built.deletedFailed[0].why}). Those elements stay in the page; they're listed in the PR description.` }) : null,
     (built.layersFailed.length || built.removedFailed.length) ? h('p', { class: 'warn', text: `${built.layersFailed.length + built.removedFailed.length} layer change(s) can't be made automatically (${[...built.layersFailed.map((f) => f.why), ...built.removedFailed.map((f) => f.why)][0]}). They won't be applied; they're listed in the PR description.` }) : null,
@@ -3216,7 +3490,7 @@ window.addEventListener('resize', () => { layoutFrame(); updateOverlay(); });
 layoutFrame(); renderPageSelect(); loadPage().then(discoverPages);
 
 // handy for debugging and for the automated tests
-window.__editor = { switchPage, discoverPages, fetchPage, normPage, redirectOf, get pageList() { return pageList; }, get state() { return state; }, get baseline() { return baseline; }, selectorFor, select: (e, reveal) => select(e, reveal), setWidth, scopeKey, undo, redo, summary, blockText, cssText, parseBlock, parseRules, replaceBlock, stripBlock, diffCss, applyOps, applyTextEdits, applyImageEdits, applyAttrEdits, setAttrInTag, setAttr, setTextHtml, refreshClone, parseEmbedUrl, addEmbed, fitInstagram, setEmbedPhoto, removeEmbedPhoto, setPhotoMode, embedHtml, igHeights, applyFonts, applyCustom, safeCssValue, qInfo, gfQ, GFONTS, loadCustomFont, ensureFont, get pageFonts() { return pageFonts; }, indexHtml, placeInFlow, placeDecor, removeLayerFromSource, addLayer, addImageLayer, deleteLayer, layerOf, layerClass, pathOf, liveAt, containerFor, buildNewSource, ensurePush, pushTo, pageLen, replaceImage, prepareImage, assets, inkAlpha, inkFor, tokScope, get guarded() { return guarded; }, get doc() { return doc; }, get sel() { return sel; }, get selMore() { return selMore; }, targets, selectMany, clearSel, toggleSel, deleteSelection, duplicateSelection, restoreDeleted, get history() { return history; }, setToken: (t) => { token = t; }, settings: () => settings };
+window.__editor = { get anchorsEnabled() { return anchorsEnabled; }, set anchorsEnabled(v) { anchorsEnabled = !!v; }, appScopes, scopeFor, findTweak, putTweak, peelTweak, tweakKind, useAtAllSizes, get applyTo() { return applyTo; }, set applyTo(v) { applyTo = v; updatePill(); }, scanHealth, anchorFragile, layoutSnapshot, layoutDiff, ensureAnchors, applyAnchors, renderLive, commit, switchPage, discoverPages, fetchPage, normPage, redirectOf, get pageList() { return pageList; }, get state() { return state; }, get baseline() { return baseline; }, selectorFor, select: (e, reveal) => select(e, reveal), setWidth, scopeKey, undo, redo, summary, blockText, cssText, parseBlock, parseRules, replaceBlock, stripBlock, diffCss, applyOps, applyTextEdits, applyImageEdits, applyAttrEdits, setAttrInTag, setAttr, setTextHtml, refreshClone, parseEmbedUrl, addEmbed, fitInstagram, setEmbedPhoto, removeEmbedPhoto, setPhotoMode, embedHtml, igHeights, applyFonts, applyCustom, safeCssValue, qInfo, gfQ, GFONTS, loadCustomFont, ensureFont, get pageFonts() { return pageFonts; }, indexHtml, placeInFlow, placeDecor, removeLayerFromSource, addLayer, addImageLayer, deleteLayer, layerOf, layerClass, pathOf, liveAt, containerFor, buildNewSource, ensurePush, pushTo, pageLen, replaceImage, prepareImage, assets, inkAlpha, inkFor, tokScope, get guarded() { return guarded; }, get doc() { return doc; }, get sel() { return sel; }, get selMore() { return selMore; }, targets, selectMany, clearSel, toggleSel, deleteSelection, duplicateSelection, restoreDeleted, get history() { return history; }, setToken: (t) => { token = t; }, settings: () => settings };
 })();
 </script>
 </body>
