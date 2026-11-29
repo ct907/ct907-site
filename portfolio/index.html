@@ -22,8 +22,8 @@
 
   <!-- ==========================================================
        The look of this page is the homepage's (index.html): same palette, riso graph paper and grain, frosted plates,
-       off-register heading plates, arrow links, badges, footer and motion setting. The CSS below is copied from there
-       (tokens, .glass, riso headings, arrow-link, label, badge, footer) with the homepage's live values, so when one of
+       off-register heading plates, arrow links, decor shapes, footer and motion setting. The CSS below is copied from there
+       (tokens, .glass, riso headings, arrow-link, label, decor shapes, footer) with the homepage's live values, so when one of
        those changes in index.html, change it here too (see CLAUDE.md). What is NOT copied: the liquid cursor effect
        (hover/press tints use the plain CSS fallback the homepage uses on touch) and the page editor's per-element nudges.
        ========================================================== -->
@@ -55,41 +55,53 @@
     :root {
       /* palette (as index.html) */
       --bg: #f2eeea;
-      --ink: #0b0b0b;
+      --ink: #3c341e;              /* warm brown (as the homepage's live value) */
       --muted: #55524f;
       --accent: #ff6546;           /* arrows and shapes */
       --accent-text: #c2370f;      /* the same orange darkened to 4.7:1 on --bg, for text (#ff6546 is only 2.5:1) */
       --rule: #117b9a;
 
-      /* Risograph paper + inks (live values from index.html: grain 8%, pale cyan and magenta grid) */
+      /* Risograph paper + inks (the homepage's live values: grain 20% at 800px, a fine pale grid) */
       --paper: #fffdf8;
-      --ink-c: #cdf6ff;
-      --ink-m: #f6ecf5;
-      --grain: .08;
-      --grain-size: 1126px;        /* the 563px grain tile shown at 2x on purpose: coarse and soft like a riso print */
+      --ink-c: #e6fbff;
+      --ink-m: #fbf6fa;
+      --grain: .2;
+      --grain-size: 800px;         /* one tile of the 563px paper-grain file, enlarged on purpose: coarse and soft like a riso print */
 
       /* Riso misregistration on headings: yellow plate up-left, magenta plate down-right (per-heading overrides below) */
       --riso-yellow: #ffe600;
-      --riso-magenta: #ff3d9a;
+      --riso-magenta: #be2d74;
       --riso-yellow-shift: 2px;
-      --riso-magenta-shift: 4px;
-      --riso-text: .2;
-      /* Overprint (see index.html and the homepage editor's Header riso > Style). These are the CLASSIC values, so nothing changes until one is set:
-         plates behind the text (-1), normal blending, the text keeps its own colour. Overprint = plates over the text (1), multiply, text in a third ink. */
-      --riso-z: -1;
-      --riso-blend: normal;
-      --riso-ink: currentColor;
+      --riso-magenta-shift: 1px;
+      --riso-text: .5;
+      /* Overprint, as the homepage ships it: the heading text is a third ink (blue), and the yellow and magenta plates print OVER it with multiply.
+         (Classic = plates behind the text (-1), normal blending, --riso-ink: currentColor. Reset for increased contrast below.) */
+      --riso-z: 1;
+      --riso-blend: multiply;
+      --riso-ink: #3535a5;
       --riso-mask: url("/assets/images/paper-texture.webp");
-      --riso-grain-size: var(--grain-size);
+      --riso-grain-size: 680px;
+      /* Ink bleed: a small blur on the yellow and magenta plates only (the text stays sharp). Leave unset for none. */
+      --riso-yellow-blur: .5px;
+      --riso-magenta-blur: .8px;
 
-      /* Graph-paper grid: one cell is 2.25rem, so it scales with the text */
-      --cell: 2.25rem;
+      /* Riso print on pictures (the portrait): a live SVG filter, #riso-photo, after the footer. Same tokens and values as index.html. */
+      --riso-photos: url(#riso-photo);
+      --riso-photo-cyan: blue;
+      --riso-photo-magenta: fluorescent_pink;
+      --riso-photo-yellow: yellow;
+      --riso-photo-black: black;
+      --riso-photo-shift: 1px;
+      --riso-photo-strength: .3;
+
+      /* Graph-paper grid: one cell is 2rem, so it scales with the text */
+      --cell: 2rem;
       --lv: 1px;
       --lc: 2px;
 
-      /* Frosted plates: clickable ones blur a little, everything else a lot */
-      --blur: 4px;
-      --blur-static: 24px;
+      /* Frosted plates (the homepage's live values): clickable ones 8px, everything else a light 2px */
+      --blur: 8px;
+      --blur-static: 2px;
       --edge: 4px;                            /* the blur fades out over this width at the plate's border */
       --glass: rgb(242 238 234 / .05);
       --glass-hover: rgb(255 129 3 / .2);
@@ -104,9 +116,9 @@
     }
     @supports (width: round(1px, 1px)) {
       :root {
-        --cell: round(2.25rem, 1px);
-        --lv: round(max(1px, calc(var(--cell) * .036)), 1px);
-        --lc: round(max(1px, calc(var(--cell) * .044)), 1px);
+        --cell: round(2rem, 1px);
+        --lv: round(max(2px, calc(var(--cell) * .036)), 1px);
+        --lc: round(max(2px, calc(var(--cell) * .044)), 1px);
       }
     }
     @media (min-width: 1100px) {
@@ -237,10 +249,6 @@
       letter-spacing: -.01em;
       margin: .7rem 0 0;
     }
-    .caret {
-      display: inline-block; width: 0; height: 0; margin-left: .5rem; vertical-align: .9em;
-      border-left: .42rem solid transparent; border-right: .42rem solid transparent; border-top: .7rem solid #444;
-    }
 
     .copy { --gx: 1.3rem; --gy: 1.1rem; --gr: 1.2rem; margin-top: 2.6rem; }
     .copy p { margin: 0 0 1.4rem; }
@@ -257,6 +265,14 @@
     .portrait img { width: 100%; height: 100%; object-fit: cover; border-radius: 1rem; }
     /* Pictures that aren't links have no frosted plate (as on the homepage). */
     .portrait.glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: transparent; }
+    /* Riso print on pictures (--riso-photo*, see :root; the filter itself is #riso-photo after the footer). Only on screens for people with no contrast
+       preference, so the washed-out look never reaches increased-contrast visitors or a printout. --riso-photos is handed to the portrait through its
+       frame; --riso-photo on one picture wins. With nothing set the pictures have no filter at all. */
+    #riso-photo-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+    @media screen and (prefers-contrast: no-preference) {
+      :where(img) { filter: var(--riso-photo,); }
+      .portrait { --riso-photo: var(--riso-photos,); }
+    }
     /* Stacked up to 960px (the homepage stacks at 720px): beside the portrait the title would wrap on a tablet. */
     @media (max-width: 960px) {
       .hero { grid-template-columns: 1fr; padding-bottom: 1rem; }
@@ -285,17 +301,15 @@
 
     /* ---------- sections ---------- */
     .block { padding-block: 2.6rem 3.4rem; }
-    .badge {
-      display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem;
-      background: #4a4846; color: #fff; font-size: .8rem; line-height: 1;
-    }
-    .badge.sq { border-radius: 3px; }
-    .badge.round { border-radius: 50%; }
-    /* From 1100px the homepage shows a small grey riso shape above each heading instead of the badge. */
-    .deco { display: none; }
+    /* A small riso shape above each heading, at every width (the homepage's decor shapes; its grey badge squares are gone). Pale at desktop,
+       full strength and a little smaller on tablets and phones, as there. */
+    .deco { display: block; height: auto; opacity: 1; pointer-events: none; user-select: none; }
+    #design-work .deco { width: 4.8rem; }
+    #contact .deco { width: 6rem; }
     @media (min-width: 1100px) {
-      .badge { display: none; }
-      .deco { display: block; width: 6.6rem; height: auto; opacity: .25; mix-blend-mode: hard-light; filter: brightness(.35); pointer-events: none; user-select: none; }
+      .deco { opacity: .4; }
+      #design-work .deco { width: 5.4rem; }
+      #contact .deco { width: 6.1rem; }
     }
     h2 {
       --gx: .4em; --gy: .1em; --gr: .3em;
@@ -332,13 +346,21 @@
     /* ---------- desktop values (the homepage's live ones, set there by the page editor) ---------- */
     @media (min-width: 1100px) {
       h1 { --riso-yellow-x: -3px; --riso-yellow-y: -2px; --riso-yellow-a: 1; --riso-magenta-x: 4px; --riso-magenta-y: 3px; --riso-magenta-a: .4; }
-      .lede { font-weight: 300; --riso-yellow-x: -2px; --riso-yellow-y: -.5px; --riso-yellow-a: 1; --riso-magenta-x: 2px; --riso-magenta-y: 2px; --riso-magenta-a: .4; }
+      /* The sub-headline is set in the body face, light, like the homepage's. */
+      .lede { font-family: var(--text); font-weight: 300; font-size: 2.449rem; --riso-yellow-x: -2px; --riso-yellow-y: -.5px; --riso-yellow-a: 1; --riso-magenta-x: 2px; --riso-magenta-y: 2px; --riso-magenta-a: .4; }
       h2 { --riso-yellow-x: -2px; --riso-yellow-y: -1px; --riso-yellow-a: 1; --riso-magenta-x: 2px; --riso-magenta-y: 2.5px; --riso-magenta-a: .4; }
-      .hello, .welcome { font-family: var(--text); font-size: 1.02rem; }
+      .hello, .welcome { font-family: var(--text); font-size: 1.0204rem; font-weight: 400; }
       .copy p { font-weight: 300; }
+      .copy .small { font-size: 1.25rem; }
       .arrow-link { font-weight: 600; }
       .block { --blur: 2px; }
       .strip-line { background-color: #94cce1; }
+      /* Warm text colours (the homepage sets these per kind of text): body, links, labels. The orange "welcome" line keeps its own colour. */
+      p, .lede[data-riso] { color: #4a4422; }   /* the sub-headline is a paragraph, so on the homepage it takes the body colour too (the plates keep the ink) */
+      a { color: #565028; }
+      .label { color: #554f27; font-weight: 400; }
+      footer .name, footer .year { font-family: var(--text); }
+      footer nav a { font-weight: 600; }
     }
 
     /* ---------- hover / press / keyboard focus ----------
@@ -350,8 +372,8 @@
     :is(a, button).glass:active { --fill: var(--glass-press); }
 
     /* ---------- reveal on scroll (content stays visible without JS) ---------- */
-    :root.js:not([data-motion="reduced"]) .reveal:not(.in) :is(.glass, .badge) { opacity: 0; }
-    :root.js:not([data-motion="reduced"]) .reveal.in :is(.glass, .badge) { animation: rise .7s ease backwards; }
+    :root.js:not([data-motion="reduced"]) .reveal:not(.in) .glass { opacity: 0; }
+    :root.js:not([data-motion="reduced"]) .reveal.in .glass { animation: rise .7s ease backwards; }
     :root.js:not([data-motion="reduced"]) .portrait { opacity: 0; animation: portrait-in .9s .2s ease forwards; }
     @keyframes rise { from { opacity: 0; translate: 0 16px; } }
     @keyframes portrait-in {
@@ -395,7 +417,7 @@
       <p class="welcome glass">welcome to my portfolio page.</p>
     </div>
     <h1 class="glass">Chris Tan</h1>
-    <p class="lede glass">is a UX Designer. <span class="caret" aria-hidden="true"></span></p>
+    <p class="lede glass">is a UX Designer.</p>
     <div class="copy glass">
       <p class="big">I have over 3 years of experience in UX, starting from UX Research on AI Interaction Design. I moved on to doing website revamps for gov agencies.</p>
       <p class="small">A lot of what I do is confidential, please reach out to me to find out more about my experience :)</p>
@@ -410,7 +432,6 @@
 
 <main>
   <section id="design-work" class="block wrap reveal" aria-labelledby="work-h">
-    <span class="badge sq" aria-hidden="true">✎</span>
     <img class="deco" src="/assets/images/riso-shapes-deco-copy-4-3a9ac58e.webp" alt="" aria-hidden="true" width="495" height="111" loading="lazy">
     <h2 id="work-h" class="glass">Design Work</h2>
 
@@ -441,7 +462,6 @@
 
 
   <section id="contact" class="block wrap reveal" aria-labelledby="contact-h">
-    <span class="badge round" aria-hidden="true">✆</span>
     <img class="deco" src="/assets/images/riso-shapes-deco-copy-2-da6dac41.webp" alt="" aria-hidden="true" width="562" height="111" loading="lazy">
     <h2 id="contact-h" class="glass">Contact Me</h2>
     <p class="note glass">I'm Chris Tan, nice to meet you!</p>
@@ -463,6 +483,40 @@
     <a class="glass" href="mailto:gax907@gmail.com">Email</a>
   </nav>
 </footer>
+
+<!-- Riso print for pictures (the #riso-photo filter). Nothing uses it until the editor's Photo riso switch (--riso-photos) or a picture's own --riso-photo
+     turns it on. It separates a picture into cyan, magenta, yellow and black plates the way instantrisograph.com does, prints each in an ink, shifts the
+     plates a few pixels and multiplies them onto white. The numbers below are the defaults; the script at the bottom keeps them in step with the
+     --riso-photo-* tokens. -->
+<svg id="riso-photo-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="riso-photo" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feColorMatrix in="SourceGraphic" type="matrix" values="-1 0 0 0 1 -1 0 0 0 1 -1 0 0 0 1 0 0 0 0 1" result="ir"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 -1 0 0 1 0 -1 0 0 1 0 -1 0 0 1 0 0 0 0 1" result="ig"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 -1 0 1 0 0 -1 0 1 0 0 -1 0 1 0 0 0 0 1" result="ib"/>
+      <feBlend in="ir" in2="ig" mode="darken" result="k1"/>
+      <feBlend in="k1" in2="ib" mode="darken" result="K"/>
+      <feBlend in="ir" in2="K" mode="difference" result="C"/>
+      <feBlend in="ig" in2="K" mode="difference" result="M"/>
+      <feBlend in="ib" in2="K" mode="difference" result="Y"/>
+      <feColorMatrix id="rp-mc" in="C" type="matrix" values="-1.089 0 0 0 1 -0.242 0 0 0 1 0 0 0 0 1 0 0 0 0 1" result="pcc"/>
+      <feOffset id="rp-oc" in="pcc" dx="2" dy="-2" result="pc"/>
+      <feColorMatrix id="rp-mm" in="M" type="matrix" values="0 0 0 0 1 -1.008 0 0 0 1 -0.434 0 0 0 1 0 0 0 0 1" result="pmc"/>
+      <feOffset id="rp-om" in="pmc" dx="-2" dy="-2" result="pm"/>
+      <feColorMatrix id="rp-my" in="Y" type="matrix" values="0 0 0 0 1 -0.099 0 0 0 1 -1.1 0 0 0 1 0 0 0 0 1" result="pyc"/>
+      <feOffset id="rp-oy" in="pyc" dx="2" dy="2" result="py"/>
+      <feColorMatrix id="rp-mk" in="K" type="matrix" values="-0.7 0 0 0 1 -0.7 0 0 0 1 -0.7 0 0 0 1 0 0 0 0 1" result="pkc"/>
+      <feOffset id="rp-ok" in="pkc" dx="-2" dy="2" result="pk"/>
+      <feFlood flood-color="#fff" result="paper"/>
+      <feBlend in="pc" in2="paper" mode="multiply" result="b1"/>
+      <feBlend in="pm" in2="b1" mode="multiply" result="b2"/>
+      <feBlend in="py" in2="b2" mode="multiply" result="b3"/>
+      <feBlend in="pk" in2="b3" mode="multiply" result="print"/>
+      <feComposite id="rp-mix" in="SourceGraphic" in2="print" operator="arithmetic" k1="0" k2="0" k3="1" k4="0" result="mix"/>
+      <feComposite in="mix" in2="SourceGraphic" operator="in"/>
+    </filter>
+  </defs>
+</svg>
 
 <script>
   /* ---------- reveal on scroll ---------- */
@@ -574,6 +628,49 @@
     function again() { for (var i = 0; i < els.length; i++) nudge(els[i]); }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
     window.addEventListener('load', again);
+  })();
+
+  /* ---------- riso print on pictures ----------
+     The #riso-photo filter (below the footer) is a live version of the instantrisograph.com look, so pictures stay exactly as they are and the effect
+     can be switched on and tweaked in the editor (Page & background > Photo riso). It costs nothing while nothing uses it. This keeps the filter's
+     numbers in step with the --riso-photo-* tokens: the ink of each plate (names from the table, densities are that site's own), how far the plates
+     are shifted, and how much of the print is mixed with the original picture. The editor calls window.ct907RisoPhoto() after changing a token. */
+  (function () {
+    var INKS = {
+      fluorescent_pink: ['Fluorescent Pink', '#FF48B0', 0, 72, 31],
+      coral: ['Coral', '#FF8E91', 0, 44, 43],
+      fluorescent_orange: ['Fluorescent Orange', '#FF7477', 0, 55, 53],
+      red: ['Red', '#FF665E', 0, 60, 63],
+      orange: ['Orange', '#FF6C2F', 0, 58, 82],
+      sunflower: ['Sunflower', '#FFB511', 0, 29, 93],
+      yellow: ['Yellow', '#FFE800', 0, 9, 100],
+      light_lime: ['Light Lime', '#E3ED55', 10, 0, 60],
+      kelly_green: ['Kelly Green', '#67B346', 52, 0, 86],
+      seafoam: ['Seafoam', '#62C2B1', 53, 0, 33],
+      aqua: ['Aqua', '#5EC8E5', 49, 0, 11],
+      cornflower: ['Cornflower', '#62A8E5', 54, 10, 0],
+      blue: ['Blue', '#0078BF', 99, 22, 0],
+      flat_gold: ['Flat Gold', '#BB8B41', 6, 26, 97],
+      metallic_gold: ['Metallic Gold', '#AC936E', 22, 33, 68],
+      white: ['White', '#FFFFFF', 0, 0, 0],
+      black: ['Black', '#000000', 100, 100, 100]
+    };
+    var GAIN = { cyan: 1.1, magenta: 1.4, yellow: 1.1, black: .7 }, DIR = { cyan: [1, -1], magenta: [-1, -1], yellow: [1, 1], black: [-1, 1] };
+    var ID = { cyan: 'c', magenta: 'm', yellow: 'y', black: 'k' }, root = document.documentElement;
+    function put(id, name, v) { var e = document.getElementById(id); if (e && e.getAttribute(name) !== String(v)) e.setAttribute(name, v); }
+    function num(v) { return Math.round(v * 1e4) / 1e4; }
+    function apply() {
+      var cs = getComputedStyle(root), shift = parseFloat(cs.getPropertyValue('--riso-photo-shift')), mix = parseFloat(cs.getPropertyValue('--riso-photo-strength'));
+      if (!(shift >= 0)) shift = 2; if (!(mix >= 0)) mix = 1; mix = Math.min(1, mix);
+      for (var p in ID) {
+        var d = (INKS[cs.getPropertyValue('--riso-photo-' + p).trim()] || INKS.black).slice(2);
+        put('rp-m' + ID[p], 'values', d.map(function (v) { return num(-v * GAIN[p] / 100) + ' 0 0 0 1'; }).join(' ') + ' 0 0 0 0 1');
+        put('rp-o' + ID[p], 'dx', num(DIR[p][0] * shift)); put('rp-o' + ID[p], 'dy', num(DIR[p][1] * shift));
+      }
+      put('rp-mix', 'k2', num(1 - mix)); put('rp-mix', 'k3', num(mix));
+    }
+    window.ct907RisoInks = INKS; window.ct907RisoPhoto = apply;
+    apply();
   })();
 </script>
 </body>
