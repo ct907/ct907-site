@@ -894,7 +894,7 @@ function syncDeleted() {
 }
 const rootPx = () => parseFloat(win.getComputedStyle(root).fontSize) || 16;
 function renderLive() {
-  if (!doc) return;
+  if (!doc || !doc.defaultView) return;   // no live document: the preview is mid-reload (the old page is gone, the new one is not loaded). onFrameLoad renders everything again from the recorded state
   let st = doc.getElementById('__ed_live');
   if (!st) { st = doc.createElement('style'); st.id = '__ed_live'; doc.head.append(st); }
   st.textContent = cssText(state.css);
