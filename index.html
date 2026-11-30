@@ -410,8 +410,9 @@
       background-size: var(--grain-size) var(--grain-size);
     }
     /* Leaf shadows: one fixed canvas the script adds, above the grid and under everything else (the grain stays on top). It is drawn at half resolution, never redrawn
-       for scrolling, and takes no clicks. Hidden in dark mode (a shadow on dark paper means nothing), for increased contrast, forced colours and print. */
-    #shades { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+       for scrolling, and takes no clicks. Hidden in dark mode (a shadow on dark paper means nothing), for increased contrast, forced colours and print.
+       Its height is the LARGE viewport (100lvh), so scrolling a phone (address bar in or out) never resizes it and never makes the script redo its work. */
+    #shades { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; }   /* the large viewport: it does not change size when a phone's address bar slides away */
     @media print, (forced-colors: active), (prefers-contrast: more) { #shades { display: none !important; } }
     :root[data-theme="dark"] #shades { display: none !important; }
     /* Riso shift on heading text: a yellow and a magenta ghost of the text behind it, printed off-register in opposite directions
@@ -1917,7 +1918,9 @@
 
   function mq(q) { return !!(window.matchMedia && matchMedia(q).matches); }
   function motionOn() { return root.getAttribute('data-motion') !== 'reduced'; }
-  function baseWidth() { return Math.max(.9 * Math.min(innerWidth, innerHeight), 380); }   // CSS px width of a leaf at 100%
+  function viewW() { return cv.clientWidth || innerWidth; }   // the canvas's own size (see the CSS): steady while a phone's address bar moves
+  function viewH() { return cv.clientHeight || innerHeight; }
+  function baseWidth() { return Math.max(.9 * Math.min(viewW(), viewH()), 380); }   // CSS px width of a leaf at 100%
   function num(cs, n, d) { var v = parseFloat(cs.getPropertyValue(n)); return isFinite(v) ? v : d; }
   function str(cs, n) { var v = cs.getPropertyValue(n).trim(); var m = v.match(/^(["'])(.*)\1$/); return m ? m[2] : v; }
 
@@ -2009,13 +2012,13 @@
     } catch (e) { gl = null; return false; }
   }
   function sizeCanvas() {
-    cv.width = Math.max(1, Math.round(innerWidth * RENDER)); cv.height = Math.max(1, Math.round(innerHeight * RENDER));
+    cv.width = Math.max(1, Math.round(viewW() * RENDER)); cv.height = Math.max(1, Math.round(viewH() * RENDER));
     if (gl) gl.viewport(0, 0, cv.width, cv.height);
   }
 
   /* One texture per group: the screen plus a margin (so the sway never shows an edge), every leaf drawn at its own place, then blurred. */
   function bake(g, i, sil) {
-    var vw = innerWidth, vh = innerHeight, Wb = baseWidth() * g.size / 100, s = st[i];
+    var vw = viewW(), vh = viewH(), Wb = baseWidth() * g.size / 100, s = st[i];
     var tw = vw + 2 * MARGIN, th = vh + 2 * MARGIN, k = Math.min(1, 1280 / Math.max(tw, th));
     var cw = Math.max(2, Math.ceil(tw * k)), ch = Math.max(2, Math.ceil(th * k));
     var tmp = s.tmp || (s.tmp = document.createElement('canvas')), out = s.out || (s.out = document.createElement('canvas'));
@@ -2041,7 +2044,7 @@
       var url = g.image, sil = sils[url];
       if (sil === undefined) { loadSil(url); return; }
       if (!sil || sil === 'loading') return;
-      var sig = JSON.stringify([g.size, g.blur, url, g.leaves, innerWidth, innerHeight]);
+      var sig = JSON.stringify([g.size, g.blur, url, g.leaves, viewW(), viewH()]);
       if (sig !== st[i].sig) { st[i].sig = sig; bake(g, i, sil); }
     });
   }
@@ -2050,7 +2053,7 @@
   var UA = new Float32Array(12), UB = new Float32Array(12), UC = new Float32Array(12);
   function draw() {
     if (!gl || !cfg) return;
-    var sw = motionOn(), vw = innerWidth, vh = innerHeight;
+    var sw = motionOn(), vw = viewW(), vh = viewH();
     cfg.groups.forEach(function (g, i) {
       var s = st[i], ph = MOTION[i][2], n = g.leaves.length, cx = vw / 2, cy = vh / 2;
       var sway = sw ? g.sway * 1.2 * Math.PI / 180 * Math.sin(6.2831853 * s.p1 + ph) : 0;
@@ -2068,19 +2071,29 @@
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function active() { return !!(cfg && cfg.on && root.getAttribute('data-theme') !== 'dark' && !mq('(prefers-contrast: more)') && !mq('(forced-colors: active)')); }
-  /* Runs while motion is on, at --shade-fps (and not at all while the tab is hidden). With motion reduced it draws once per change: a still frame. */
+  /* Runs while motion is on, at --shade-fps (and not at all while the tab is hidden). With motion reduced it draws once per change: a still frame.
+     The timer sleeps between frames (at 10 fps the page is not woken 60 times a second), and nothing is drawn while the page is scrolling: the shadows are a
+     finished picture the browser already keeps fixed on the screen, so a scroll costs them nothing; they carry on a moment after it stops, from where they were. */
+  var timer = 0, scrolling = false, scrollT = 0;
+  function schedule() { clearTimeout(timer); timer = setTimeout(function () { timer = 0; if (!raf) raf = requestAnimationFrame(tick); }, Math.max(0, 1000 / cfg.fps - 12)); }
   function tick(now) {
     raf = 0;
     if (!active()) return;
     if (motionOn()) {
+      if (scrolling) { last = 0; return; }                       // asleep until the scroll ends (see below)
+      if (!last) last = now;                                    // first frame after a pause: no time has passed
       if (now - last < 1000 / cfg.fps - 4) { raf = requestAnimationFrame(tick); return; }
       var dt = Math.min(.5, (now - last) / 1000 || 0); last = now;
       tm += dt * cfg.mspeed;
       st.forEach(function (s, i) { s.p1 += dt * cfg.groups[i].speed / MOTION[i][0]; s.p2 += dt * cfg.groups[i].speed / MOTION[i][1]; });
-      draw(); raf = requestAnimationFrame(tick);
+      draw(); schedule();
     } else draw();
   }
-  function requestDraw() { if (!raf) raf = requestAnimationFrame(tick); }
+  function requestDraw() { if (!raf && !timer) raf = requestAnimationFrame(tick); }
+  addEventListener('scroll', function () {
+    scrolling = true; clearTimeout(scrollT);
+    scrollT = setTimeout(function () { scrolling = false; last = 0; requestDraw(); }, 200);
+  }, { passive: true });
 
   /* Read the tokens again and bring everything in step. Called on load, on resize, when the theme or motion setting changes, and by the page editor after a change. */
   function refresh() {
@@ -2088,7 +2101,7 @@
     var on = active(); cv.style.display = on ? '' : 'none';
     if (!on) return;
     if (!gl && !initGL()) { cv.style.display = 'none'; return; }
-    var v = innerWidth + 'x' + innerHeight;
+    var v = viewW() + 'x' + viewH();
     if (v !== vsig) { vsig = v; sizeCanvas(); }
     bakeChanged(); last = 0; requestDraw();
   }
