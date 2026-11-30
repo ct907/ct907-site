@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en" data-motion="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Water grid test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400..700&family=Signika:wght@300..700&display=swap" rel="stylesheet">
+
+  <!-- Same motion rule as the homepage: a saved choice (ct907-motion), else the OS "reduce motion" setting. -->
+  <script>
+    (function () {
+      var m = null;
+      try { m = localStorage.getItem('ct907-motion'); } catch (e) {}
+      if (m !== 'full' && m !== 'reduced') {
+        m = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+      }
+      document.documentElement.setAttribute('data-motion', m);
+    })();
+  </script>
+
+  <style>
+    :root {
+      --display: "Signika", system-ui, sans-serif;
+      --text: "Lora", Georgia, serif;
+      --bg: #F2EEEA; --paper: #fffdf8; --ink: #3c341e;
+      --ink-c: #e6fbff; --ink-m: #fbf6fa;   /* the homepage's live pale inks */
+      --cell: 2.25rem; --lv: 1px; --lc: 2px;
+      --grain: .08; --grain-size: 1126px;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); font-size: 16px; }
+    body { position: relative; margin: 0; min-height: 160vh; color: var(--ink); font: 400 1rem/1.6 var(--text); overflow-x: clip; }
+
+    /* The CSS grid, copied from index.html. It is the fallback: with no WebGL, or with motion reduced, the canvas is hidden and this shows. */
+    body::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to bottom, var(--ink-m) var(--lv), transparent 0),
+        linear-gradient(to right,  var(--ink-m) var(--lv), transparent 0),
+        linear-gradient(to bottom, var(--ink-c) var(--lc), transparent 0),
+        linear-gradient(to right,  var(--ink-c) var(--lv), transparent 0);
+      background-size: var(--cell) var(--cell);
+      background-position: 0 calc(var(--lv) * -1), 0 0, 0 0, 0 0;
+      background-blend-mode: multiply;
+    }
+    body::after {
+      content: ""; position: absolute; inset: 0; z-index: 9999; pointer-events: none;
+      opacity: var(--grain); mix-blend-mode: overlay;
+      background-image: url("../../assets/images/paper-texture.webp");
+      background-size: var(--grain-size) var(--grain-size);
+    }
+
+    /* The water: one fixed canvas that redraws the same grid, displaced. Decorative, never takes a click. */
+    #water { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: none; }
+    html.water-on #water { display: block; }
+
+    main { max-width: 38rem; margin: 0 auto; padding: 6rem 1.5rem 4rem; }
+    h1 { font: 600 clamp(2.4rem, 8vw, 4.2rem)/1.05 var(--display); letter-spacing: -.012em; margin: 0 0 1rem; }
+    p { margin: 0 0 1.2rem; }
+    a.pill { display: inline-block; padding: .55em 1.1em; border-radius: 999px; background: rgba(255,129,3,.2); color: var(--ink); text-decoration: none; font-weight: 600; border: 1px solid rgba(60,52,30,.25); }
+
+    /* Test controls (not part of the effect) */
+    .panel { position: fixed; left: 12px; bottom: 12px; z-index: 10000; width: min(19rem, calc(100vw - 24px)); padding: 12px 14px; border-radius: 12px;
+      background: rgba(255,253,248,.92); border: 1px solid rgba(60,52,30,.25); font: 13px/1.4 system-ui, sans-serif; }
+    .panel label { display: grid; grid-template-columns: 7.5rem 1fr; gap: 8px; align-items: center; margin: 4px 0; }
+    .panel button { font: inherit; margin-top: 6px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(60,52,30,.35); background: #fff; cursor: pointer; }
+    .panel output { display: block; margin-top: 6px; color: #5b5440; }
+  </style>
+</head>
+<body>
+  <canvas id="water" aria-hidden="true"></canvas>
+
+  <main>
+    <h1>Test the pool</h1>
+    <p>Move the cursor over the grid, or tap and drag on a phone. The lines bend where the surface tilts, and bright threads of light gather where it focuses.
+       Scroll the page: the grid scrolls with it, as the real one does.</p>
+    <p>This paragraph is here to judge legibility. Dark text sits on top of everything the water does, so it should stay easy to read at the strongest setting.</p>
+    <p><a class="pill" href="#water">A link pill</a></p>
+    <p>The page is an experiment, kept out of the homepage until it is judged.</p>
+  </main>
+
+  <div class="panel">
+    <label>Bend <input id="p-disp" type="range" min="0" max="30" step="1" value="14"></label>
+    <label>Light threads <input id="p-caus" type="range" min="0" max="2" step=".05" value="1"></label>
+    <label>Calm down <input id="p-damp" type="range" min=".95" max=".998" step=".001" value=".988"></label>
+    <button id="p-motion" type="button" aria-pressed="false">Reduce motion</button>
+    <output id="p-status" role="status"></output>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement, cv = document.getElementById('water');
+  var status = document.getElementById('p-status');
+  var P = { disp: 14, caus: 1, damp: .988 };
+  var SC = 4;                       // CSS px per simulation cell
+  var gl = null, prog, tex, U = {};
+  var W = 0, H = 0, h, hp, buf, raf = 0, last = 0, acc = 0, frames = 0, awake = false;
+  var STEP = 1000 / 60;
+
+  var VS = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}';
+  var FS = '#version 300 es\nprecision highp float;\n' +
+    'uniform sampler2D uWave; uniform vec2 uView; uniform float uDpr,uScroll,uCell,uLv,uLc,uDisp,uCaus;\n' +
+    'out vec4 o;\n' +
+    // coverage of a printed line [0,w) repeating every uCell, antialiased by how fast q changes per pixel
+    'float line(float q,float w){float d=mod(q,uCell);float aa=max(fwidth(q),1e-4);\n' +
+    '  float a=clamp((w-d)/aa+.5,0.,1.)*clamp(d/aa+.5,0.,1.);\n' +
+    '  float d2=d-uCell;float b=clamp((w-d2)/aa+.5,0.,1.)*clamp(d2/aa+.5,0.,1.);return max(a,b);}\n' +
+    'void main(){\n' +
+    '  vec2 f=vec2(gl_FragCoord.x,uView.y*uDpr-gl_FragCoord.y)/uDpr;\n' +
+    '  vec4 s=texture(uWave,f/uView);\n' +
+    '  vec2 g=s.rg*2.-1.; float L=s.b*2.-1.;\n' +
+    '  vec2 p=f+vec2(0.,uScroll)+g*uDisp;\n' +
+    '  vec3 paper=vec3(1.,.992,.973), inkC=vec3(.902,.984,1.), inkM=vec3(.984,.965,.980);\n' +
+    '  vec3 c=paper;\n' +
+    '  c*=mix(vec3(1.),inkM,line(p.y+uLv,uLv));\n' +
+    '  c*=mix(vec3(1.),inkM,line(p.x,uLv));\n' +
+    '  c*=mix(vec3(1.),inkC,line(p.y,uLc));\n' +
+    '  c*=mix(vec3(1.),inkC,line(p.x,uLv));\n' +
+    // water: a pale cyan wash where the surface is moving, darker in troughs, and white light where it focuses
+    '  float act=clamp(length(g)*2.5+abs(L)*1.2,0.,1.);\n' +
+    '  c*=mix(vec3(1.),vec3(.80,.93,1.),act*.7);\n' +
+    '  c*=1.-.10*clamp(-L,0.,1.)*uCaus;\n' +
+    '  float lit=pow(clamp(L*2.2,0.,1.),2.2)*uCaus;\n' +
+    '  c=mix(c,vec3(1.),clamp(lit*.9,0.,.9));\n' +
+    '  o=vec4(c,1.);}\n';
+
+  function motionOn() { return root.getAttribute('data-motion') !== 'reduced'; }
+
+  function shader(type, src) {
+    var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+
+  function initGL() {
+    if (gl) return true;
+    try {
+      gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
+      if (!gl) return false;
+      prog = gl.createProgram();
+      gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS));
+      gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      gl.useProgram(prog);
+      ['uWave', 'uView', 'uDpr', 'uScroll', 'uCell', 'uLv', 'uLc', 'uDisp', 'uCaus'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+      tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.uniform1i(U.uWave, 0);
+      return true;
+    } catch (e) { gl = null; return false; }
+  }
+
+  function size() {
+    var vw = innerWidth, vh = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+    W = Math.ceil(vw / SC) + 2; H = Math.ceil(vh / SC) + 2;
+    h = new Float32Array(W * H); hp = new Float32Array(W * H); buf = new Uint8Array(W * H * 4);
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+    draw();
+  }
+
+  /* One step of the 2D wave equation: each cell becomes the average of its four neighbours, minus where it was a step ago, then loses a little energy. */
+  function step() {
+    var max = 0, y, x, i, v, a;
+    for (y = 1; y < H - 1; y++) {
+      for (x = 1, i = y * W + 1; x < W - 1; x++, i++) {
+        v = ((h[i - 1] + h[i + 1] + h[i - W] + h[i + W]) * .5 - hp[i]) * P.damp;
+        hp[i] = v; a = v < 0 ? -v : v; if (a > max) max = a;
+      }
+    }
+    var t = h; h = hp; hp = t;
+    return max;
+  }
+
+  function enc(v) { v = 128 + 127 * v; return v < 0 ? 0 : v > 255 ? 255 : v | 0; }
+
+  /* Pack slope (x, y), curvature and height into one small texture; the GPU's linear filtering smooths it up to full resolution. */
+  function pack() {
+    var y, x, i, o = 0;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++, o += 4) {
+      i = y * W + x;
+      if (x === 0 || y === 0 || x === W - 1 || y === H - 1) { buf[o] = buf[o + 1] = buf[o + 2] = buf[o + 3] = 128; continue; }
+      buf[o]     = enc((h[i + 1] - h[i - 1]) * 1.2);
+      buf[o + 1] = enc((h[i + W] - h[i - W]) * 1.2);
+      buf[o + 2] = enc((h[i - 1] + h[i + 1] + h[i - W] + h[i + W] - 4 * h[i]) * 3);
+      buf[o + 3] = enc(h[i]);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+  }
+
+  function draw() {
+    if (!gl) return;
+    var rem = parseFloat(getComputedStyle(root).fontSize) || 16;
+    gl.uniform2f(U.uView, innerWidth, innerHeight);
+    gl.uniform1f(U.uDpr, cv.width / innerWidth);
+    gl.uniform1f(U.uScroll, scrollY);
+    gl.uniform1f(U.uCell, 2.25 * rem);
+    gl.uniform1f(U.uLv, 1); gl.uniform1f(U.uLc, 2);
+    gl.uniform1f(U.uDisp, P.disp); gl.uniform1f(U.uCaus, P.caus);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    frames++;
+  }
+
+  function frame(now) {
+    raf = 0;
+    acc += Math.min(now - (last || now), 100); last = now;
+    var max = 0, ran = false;
+    while (acc >= STEP) { max = Math.max(max, step()); acc -= STEP; ran = true; }
+    pack(); draw();
+    if (!ran || max > .004) { raf = requestAnimationFrame(frame); }
+    else { awake = false; last = 0; acc = 0; if (status) status.textContent = ''; }
+  }
+
+  function wake() { if (!raf && gl && motionOn()) { awake = true; last = 0; raf = requestAnimationFrame(frame); } }
+
+  function splash(cx, cy, amp, r) {
+    if (!gl) return;
+    var gx = cx / SC + 1, gy = cy / SC + 1, R = Math.ceil(r * 2.2), x, y, d2, i;
+    for (y = Math.max(1, Math.floor(gy - R)); y <= Math.min(H - 2, Math.ceil(gy + R)); y++)
+      for (x = Math.max(1, Math.floor(gx - R)); x <= Math.min(W - 2, Math.ceil(gx + R)); x++) {
+        d2 = (x - gx) * (x - gx) + (y - gy) * (y - gy);
+        i = y * W + x; h[i] = Math.max(-1, Math.min(1, h[i] + amp * Math.exp(-d2 / (r * r))));
+      }
+    wake();
+  }
+
+  /* Pointer input: a drop on press, a wake along the path while moving. Strength follows speed and is capped. */
+  var prev = {};
+  addEventListener('pointerdown', function (e) {
+    prev[e.pointerId] = [e.clientX, e.clientY];
+    splash(e.clientX, e.clientY, .8, 2.2);
+  }, { passive: true });
+  addEventListener('pointermove', function (e) {
+    var p = prev[e.pointerId] || [e.clientX, e.clientY];
+    var dx = e.clientX - p[0], dy = e.clientY - p[1], dist = Math.sqrt(dx * dx + dy * dy);
+    prev[e.pointerId] = [e.clientX, e.clientY];
+    if (dist < 1) return;
+    var n = Math.max(1, Math.ceil(dist / (SC * 1.5))), a = Math.max(.03, Math.min(.3, dist * .012)), k;
+    for (k = 1; k <= n; k++) splash(p[0] + dx * k / n, p[1] + dy * k / n, a, 1.6);
+  }, { passive: true });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
+    addEventListener(t, function (e) { delete prev[e.pointerId]; }, { passive: true });
+  });
+  addEventListener('scroll', function () { if (gl && motionOn() && !raf) draw(); }, { passive: true });
+  addEventListener('resize', function () { if (gl && motionOn()) size(); });
+
+  /* On / off, following the page's motion setting. Off = the plain CSS grid underneath. */
+  function sync() {
+    var on = motionOn() && initGL();
+    root.classList.toggle('water-on', on);
+    if (on) size(); else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    var b = document.getElementById('p-motion');
+    b.setAttribute('aria-pressed', String(!motionOn()));
+    b.textContent = motionOn() ? 'Reduce motion' : 'Motion is reduced: turn on';
+  }
+  document.getElementById('p-motion').addEventListener('click', function () {
+    var next = motionOn() ? 'reduced' : 'full';
+    root.setAttribute('data-motion', next);
+    try { localStorage.setItem('ct907-motion', next); } catch (e) {}
+    sync();
+  });
+  [['p-disp', 'disp'], ['p-caus', 'caus'], ['p-damp', 'damp']].forEach(function (c) {
+    var el = document.getElementById(c[0]);
+    el.addEventListener('input', function () { P[c[1]] = parseFloat(el.value); draw(); });
+  });
+
+  window.__water = { splash: splash, P: P, step: step, frames: function () { return frames; }, awake: function () { return awake; }, wake: wake };
+  sync();
+})();
+</script>
+</body>
+</html>
