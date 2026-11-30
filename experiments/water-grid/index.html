@@ -97,13 +97,15 @@
     <label><span>Which side</span> <select id="p-side"><option value="right">Right</option><option value="left">Left</option></select></label>
     <label title="How far the water fades out past the edge of its area"><span>Edge softness <b id="o-soft"></b></span> <input id="p-soft" type="range" min="0" max="50" step="5" value="15"></label>
     <label title="1 = images move exactly like the grid. Higher = they bend more (parallax), which some people find harder to watch."><span>Image depth <b id="o-depth"></b></span> <input id="p-depth" type="range" min="1" max="2" step=".05" value="1.4"></label>
+    <label title="A frame around the screen edges where the water never moves"><span>Still frame margin <b id="o-frame"></b></span> <input id="p-frame" type="range" min="0" max="400" step="10" value="140"></label>
+    <label title="How gradually the water fades in from the still frame"><span>Frame softness <b id="o-fsoft"></b></span> <input id="p-fsoft" type="range" min="0" max="300" step="10" value="100"></label>
     <button id="p-motion" type="button" aria-pressed="false">Reduce motion</button>
 
     <hr>
     <details id="imgs">
       <summary>Water images</summary>
       <p style="margin:2px 0 0;color:#6b6450">PNGs with transparency, such as leaf shadows. They sit above the grid and bend with the water. Added files last until you reload.</p>
-      <button id="img-add" type="button">Add image…</button><button id="img-sample" type="button">Add sample leaves</button>
+      <button id="img-add" type="button">Add image…</button><button id="img-sample" type="button">Scatter 5 sample leaves</button>
       <input id="img-file" type="file" accept="image/*" multiple hidden>
       <div id="img-list"></div>
     </details>
@@ -115,7 +117,7 @@
   'use strict';
   var root = document.documentElement, cv = document.getElementById('water');
   var status = document.getElementById('p-status');
-  var P = { disp: 9, caus: .15, damp: .974, op: 1, skip: 20, wid: 100, soft: 15, side: 'right', depth: 1.4 };
+  var P = { disp: 9, caus: .15, damp: .974, op: 1, skip: 20, wid: 100, soft: 15, side: 'right', depth: 1.4, frame: 140, fsoft: 100 };
   var SC = 4;                       // CSS px per simulation cell
     var gl = null, prog, tex, dtex, U = {};
   var W = 0, H = 0, h, hp, buf, raf = 0, last = 0, acc = 0, frames = 0, awake = false;
@@ -124,7 +126,7 @@
 
   var VS = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}';
   var FS = '#version 300 es\nprecision highp float;\n' +
-    'uniform sampler2D uWave,uDecor; uniform vec2 uView,uPage; uniform vec3 uRegion; uniform float uDpr,uScroll,uCell,uLv,uLc,uDisp,uCaus,uHasDecor,uDepth;\n' +
+    'uniform sampler2D uWave,uDecor; uniform vec2 uView,uPage; uniform vec3 uRegion; uniform vec2 uFrame; uniform float uDpr,uScroll,uCell,uLv,uLc,uDisp,uCaus,uHasDecor,uDepth;\n' +
     'out vec4 o;\n' +
     // coverage of a printed line [0,w) repeating every uCell, antialiased by how fast q changes per pixel
     'float line(float q,float w){float d=mod(q,uCell);float aa=max(fwidth(q),1e-4);\n' +
@@ -135,6 +137,8 @@
     '  vec4 s=texture(uWave,f/uView);\n' +
     '  float fx=f.x/uView.x, m=1.;\n' +
     '  if(uRegion.y<.999){float e=uRegion.x>0.?fx-(1.-uRegion.y):uRegion.y-fx; m=smoothstep(-max(uRegion.z,.001),0.,e);}\n' +
+    '  float ed=min(min(f.x,uView.x-f.x),min(f.y,uView.y-f.y));\n' +
+    '  m*=smoothstep(uFrame.x,uFrame.x+max(uFrame.y,1.),ed);\n' +
     '  vec2 g=(s.rg*2.-1.)*m; float L=(s.b*2.-1.)*m;\n' +
     '  vec2 pg=f+vec2(0.,uScroll);\n' +
     '  vec2 p=pg+g*uDisp;\n' +
@@ -185,7 +189,7 @@
       gl.linkProgram(prog);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
       gl.useProgram(prog);
-      ['uWave', 'uDecor', 'uView', 'uPage', 'uDpr', 'uScroll', 'uCell', 'uLv', 'uLc', 'uDisp', 'uCaus', 'uHasDecor', 'uDepth', 'uRegion'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+      ['uWave', 'uDecor', 'uView', 'uPage', 'uDpr', 'uScroll', 'uCell', 'uLv', 'uLc', 'uDisp', 'uCaus', 'uHasDecor', 'uDepth', 'uRegion', 'uFrame'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
       dtex = newTex(1);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
       tex = newTex(0);
@@ -249,6 +253,7 @@
     gl.uniform1f(U.uLv, 1); gl.uniform1f(U.uLc, 2);
     gl.uniform1f(U.uDisp, P.disp); gl.uniform1f(U.uCaus, P.caus);
     gl.uniform1f(U.uHasDecor, items.length ? 1 : 0); gl.uniform1f(U.uDepth, P.depth);
+    gl.uniform2f(U.uFrame, P.frame, P.fsoft);
     gl.uniform3f(U.uRegion, P.side === 'left' ? -1 : 1, P.wid / 100, P.soft / 100);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     frames++;
@@ -267,13 +272,18 @@
   function wake() { if (!raf && gl && motionOn()) { awake = true; last = 0; raf = requestAnimationFrame(frame); } }
 
   /* 1 inside the water area, falling to 0 past its soft edge (the same rule as the shader). */
-  function regionMask(cx) {
-    if (P.wid >= 99.9) return 1;
-    var w = P.wid / 100, fx = cx / innerWidth, e = P.side === 'left' ? w - fx : fx - (1 - w), z = Math.max(P.soft / 100, .001);
-    var t = Math.max(0, Math.min(1, (e + z) / z)); return t * t * (3 - 2 * t);
+  function sstep(a, b, v) { var t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function regionMask(cx, cy) {
+    var m = 1;
+    if (P.wid < 99.9) {
+      var w = P.wid / 100, fx = cx / innerWidth, e = P.side === 'left' ? w - fx : fx - (1 - w), z = Math.max(P.soft / 100, .001);
+      m = sstep(-z, 0, e);
+    }
+    var ed = Math.min(cx, innerWidth - cx, cy, innerHeight - cy);
+    return m * sstep(P.frame, P.frame + Math.max(P.fsoft, 1), ed);
   }
   function splash(cx, cy, amp, r) {
-    if (!gl || !motionOn() || regionMask(cx) < .05) return;
+    if (!gl || !motionOn() || regionMask(cx, cy) < .05) return;
     var gx = cx / SC + 1, gy = cy / SC + 1, R = Math.ceil(r * 2.2), x, y, d2, i;
     for (y = Math.max(1, Math.floor(gy - R)); y <= Math.min(H - 2, Math.ceil(gy + R)); y++)
       for (x = Math.max(1, Math.floor(gx - R)); x <= Math.min(W - 2, Math.ceil(gx + R)); x++) {
@@ -348,9 +358,10 @@
     return l;
   }
 
-  function addItem(img, name) {
+  function addItem(img, name, preset) {
     var n = items.length;
     var it = { img: img, name: name, size: 700, x: 35 + (n * 27) % 50, y: 25 + (n * 31) % 45, rot: (n * 40) % 120 - 20, op: .6 };
+    if (preset) for (var k in preset) it[k] = preset[k];
     items.push(it);
     var box = document.createElement('div'); box.className = 'imgitem';
     var t = document.createElement('h4'); t.textContent = name; box.appendChild(t);
@@ -374,26 +385,53 @@
     img.src = url;
   }
 
-  /* A generated stand-in for a leaf-shadow PNG, so the effect can be judged before real files exist. */
-  function sampleLeaves() {
-    var c = document.createElement('canvas'); c.width = 900; c.height = 700;
-    var x = c.getContext('2d'); x.filter = 'blur(3px)'; x.fillStyle = 'rgba(28,44,34,.7)'; x.strokeStyle = 'rgba(28,44,34,.7)'; x.lineWidth = 7; x.lineCap = 'round';
-    x.beginPath(); x.moveTo(40, 640); x.bezierCurveTo(280, 560, 520, 420, 840, 90); x.stroke();
+  /* Generated stand-ins for leaf-shadow PNGs (three shapes), so the effect can be judged before real files exist. */
+  function sprite(kind) {
+    var c = document.createElement('canvas'), x;
+    c.width = kind === 'branch' ? 900 : kind === 'sprig' ? 560 : 520; c.height = kind === 'branch' ? 700 : kind === 'sprig' ? 560 : 420;
+    x = c.getContext('2d'); x.filter = 'blur(3px)'; x.fillStyle = x.strokeStyle = 'rgba(28,44,34,.7)'; x.lineWidth = 7; x.lineCap = 'round';
     function leaf(px, py, len, wid, ang) {
       x.save(); x.translate(px, py); x.rotate(ang);
       x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(len * .5, -wid, len, 0); x.quadraticCurveTo(len * .5, wid, 0, 0); x.fill(); x.restore();
     }
-    for (var i = 0; i < 9; i++) {
-      var t = (i + .5) / 9, px = 40 + 800 * t, py = 640 - 550 * Math.pow(t, 1.15);
-      leaf(px, py, 190 - i * 8, 62 - i * 3, -1.15 + (i % 2 ? .1 : -.1) - .55 * (i % 2));
-      leaf(px, py, 170 - i * 8, 56 - i * 3, 1.0 + (i % 2 ? .25 : 0) + .2);
+    if (kind === 'branch') {
+      x.beginPath(); x.moveTo(40, 640); x.bezierCurveTo(280, 560, 520, 420, 840, 90); x.stroke();
+      for (var i = 0; i < 9; i++) {
+        var t = (i + .5) / 9, px = 40 + 800 * t, py = 640 - 550 * Math.pow(t, 1.15);
+        leaf(px, py, 190 - i * 8, 62 - i * 3, -1.15 + (i % 2 ? .1 : -.1) - .55 * (i % 2));
+        leaf(px, py, 170 - i * 8, 56 - i * 3, 1.0 + (i % 2 ? .25 : 0) + .2);
+      }
+    } else if (kind === 'sprig') {
+      x.beginPath(); x.moveTo(50, 520); x.quadraticCurveTo(160, 470, 300, 300); x.stroke();
+      leaf(300, 300, 230, 80, -1.2); leaf(300, 300, 210, 74, -.3); leaf(300, 300, 200, 70, .6);
+      leaf(180, 420, 160, 56, -2.2); leaf(150, 440, 150, 50, -.9);
+    } else {
+      x.lineWidth = 6; x.beginPath(); x.moveTo(30, 390); x.lineTo(70, 335); x.stroke();
+      leaf(70, 335, 400, 130, -.35);
     }
-    var img = new Image(); img.onload = function () { addItem(img, 'Sample leaves'); }; img.src = c.toDataURL('image/png');
+    return c.toDataURL('image/png');
+  }
+
+  /* Five leaf shadows scattered over the page (x and y are % of the page, so they stay put while it scrolls). */
+  var SCATTER = [
+    { kind: 'branch', x: 84, y: 16, size: 800, rot: 200, op: .55 },
+    { kind: 'leaf',   x: 12, y: 30, size: 430, rot: -30, op: .5 },
+    { kind: 'sprig',  x: 72, y: 62, size: 560, rot: 140, op: .55 },
+    { kind: 'branch', x: 18, y: 82, size: 700, rot: -160, op: .5 },
+    { kind: 'leaf',   x: 47, y: 90, size: 380, rot: 60, op: .3 }
+  ];
+  function scatter() {
+    items.length = 0; document.getElementById('img-list').innerHTML = '';
+    SCATTER.forEach(function (d, i) {
+      var img = new Image();
+      img.onload = function () { addItem(img, 'Sample leaf ' + (i + 1) + ' (' + d.kind + ')', { size: d.size, x: d.x, y: d.y, rot: d.rot, op: d.op }); };
+      img.src = sprite(d.kind);
+    });
   }
 
   document.getElementById('img-add').addEventListener('click', function () { document.getElementById('img-file').click(); });
   document.getElementById('img-file').addEventListener('change', function (e) { Array.prototype.forEach.call(e.target.files, addFile); e.target.value = ''; });
-  document.getElementById('img-sample').addEventListener('click', sampleLeaves);
+  document.getElementById('img-sample').addEventListener('click', scatter);
 
   /* ---------- On / off and the sliders ---------- */
   /* Reduced motion keeps the canvas (so water images still show) but never starts the simulation: a still grid. */
@@ -411,7 +449,7 @@
     try { localStorage.setItem('ct907-motion', next); } catch (e) {}
     sync();
   });
-  [['disp', '', 'o-disp'], ['caus', '', 'o-caus'], ['damp', '', 'o-damp'], ['op', '', 'o-op'], ['skip', ' px', 'o-skip'], ['wid', ' %', 'o-wid'], ['soft', ' %', 'o-soft'], ['depth', '', 'o-depth']].forEach(function (c) {
+  [['disp', '', 'o-disp'], ['caus', '', 'o-caus'], ['damp', '', 'o-damp'], ['op', '', 'o-op'], ['skip', ' px', 'o-skip'], ['wid', ' %', 'o-wid'], ['soft', ' %', 'o-soft'], ['depth', '', 'o-depth'], ['frame', ' px', 'o-frame'], ['fsoft', ' px', 'o-fsoft']].forEach(function (c) {
     var el = document.getElementById('p-' + c[0]), out = document.getElementById(c[2]);
     function apply() {
       P[c[0]] = parseFloat(el.value); out.textContent = ' ' + el.value + c[1];
@@ -423,8 +461,9 @@
 
   document.getElementById('p-side').addEventListener('change', function (e) { P.side = e.target.value; draw(); });
 
-  window.__water = { splash: splash, P: P, step: step, sampleLeaves: sampleLeaves, frames: function () { return frames; }, awake: function () { return awake; }, wake: wake };
+  window.__water = { splash: splash, P: P, step: step, scatter: scatter, frames: function () { return frames; }, awake: function () { return awake; }, wake: wake };
   sync();
+  scatter();
 })();
 </script>
 </body>
