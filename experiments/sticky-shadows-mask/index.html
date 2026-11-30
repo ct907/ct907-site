@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en" data-motion="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sticky shadows with mask test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400..700&family=Signika:wght@300..700&display=swap" rel="stylesheet">
+
+  <!-- Same motion rule as the homepage: a saved choice (ct907-motion), else the OS "reduce motion" setting. -->
+  <script>
+    (function () {
+      var m = null;
+      try { m = localStorage.getItem('ct907-motion'); } catch (e) {}
+      if (m !== 'full' && m !== 'reduced') {
+        m = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+      }
+      document.documentElement.setAttribute('data-motion', m);
+    })();
+  </script>
+
+  <style>
+    :root {
+      --display: "Signika", system-ui, sans-serif;
+      --text: "Lora", Georgia, serif;
+      --bg: #F2EEEA; --paper: #fffdf8; --ink: #3c341e;
+      --ink-c: #e6fbff; --ink-m: #fbf6fa;   /* the homepage's live pale inks */
+      --cell: 2.25rem; --lv: 1px; --lc: 2px;
+      --grain: .08; --grain-size: 1126px;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); font-size: 16px; }
+    body { position: relative; margin: 0; min-height: 160vh; color: var(--ink); font: 400 1rem/1.6 var(--text); overflow-x: clip; }
+
+    /* The page's own CSS grid, unchanged and scrolling natively. */
+    body::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to bottom, var(--ink-m) var(--lv), transparent 0),
+        linear-gradient(to right,  var(--ink-m) var(--lv), transparent 0),
+        linear-gradient(to bottom, var(--ink-c) var(--lc), transparent 0),
+        linear-gradient(to right,  var(--ink-c) var(--lv), transparent 0);
+      background-size: var(--cell) var(--cell);
+      background-position: 0 calc(var(--lv) * -1), 0 0, 0 0, 0 0;
+      background-blend-mode: multiply;
+    }
+    body::after {
+      content: ""; position: absolute; inset: 0; z-index: 9999; pointer-events: none;
+      opacity: var(--grain); mix-blend-mode: overlay;
+      background-image: url("../../assets/images/paper-texture.webp");
+      background-size: var(--grain-size) var(--grain-size);
+    }
+
+    /* The shadows: ONE fixed canvas, drawn at half resolution (the shadows are soft) and stretched to the screen. It is fixed to the screen and
+       never redrawn for scrolling, so it cannot lag behind the page. Black at partial alpha over the grid = a shadow. Under the text. */
+    #shades { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+    @media (forced-colors: active), print { #shades { display: none; } }
+
+    main { max-width: 38rem; margin: 0 auto; padding: 6rem 1.5rem 4rem; }
+    h1 { font: 600 clamp(2.4rem, 8vw, 4.2rem)/1.05 var(--display); letter-spacing: -.012em; margin: 0 0 1rem; }
+    p { margin: 0 0 1.2rem; }
+    a.pill { display: inline-block; padding: .55em 1.1em; border-radius: 999px; background: rgba(255,129,3,.2); color: var(--ink); text-decoration: none; font-weight: 600; border: 1px solid rgba(60,52,30,.25); }
+
+    /* Test controls (not part of the effect) */
+    .panel { position: fixed; left: 12px; bottom: 12px; z-index: 10000; width: min(22rem, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto;
+      padding: 12px 14px; border-radius: 12px; background: rgba(255,253,248,.94); border: 1px solid rgba(60,52,30,.25); font: 13px/1.4 system-ui, sans-serif; color: #3c341e; }
+    .panel label { display: grid; grid-template-columns: 8.5rem 1fr; gap: 8px; align-items: center; margin: 4px 0; }
+    .panel label b { font-weight: 400; color: #6b6450; }
+    .panel button { font: inherit; margin: 6px 6px 0 0; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(60,52,30,.35); background: #fff; cursor: pointer; }
+    .panel output { display: block; margin-top: 6px; color: #5b5440; }
+    .panel summary { cursor: pointer; font-weight: 600; margin: 8px 0 2px; }
+    .panel h3 { font-size: 13px; margin: 8px 0 2px; }
+    .panel hr { border: 0; border-top: 1px solid rgba(60,52,30,.2); margin: 8px 0; }
+    .group { border: 1px solid rgba(60,52,30,.2); border-radius: 8px; padding: 2px 8px 6px; margin: 8px 0; }
+    .leaf { border-top: 1px solid rgba(60,52,30,.15); margin-top: 6px; padding-top: 2px; }
+    .leaf summary { font-weight: 400; }
+  </style>
+</head>
+<body>
+  <canvas id="shades" aria-hidden="true"></canvas>
+
+  <main>
+    <h1>Sticky shadows</h1>
+    <p>Three groups of leaf shadow sit on the grid, sharpest nearest and softest farthest. A slowly changing cell pattern hides parts of the leaves, so the light seems to
+       break up and drift across them, a little like sun through a tree.</p>
+    <p>This paragraph is here to judge legibility. Dark text sits above the shadows, and the panel says how dark the page gets where every group overlaps.</p>
+    <p><a class="pill" href="#shades">A link pill</a></p>
+    <p style="margin-top:60vh">More page, so there is something to scroll past the shadows. They stay on the screen.</p>
+    <p style="margin-top:40vh">The page is an experiment, kept out of the homepage until it is judged.</p>
+  </main>
+
+  <div class="panel">
+    <label><span>Shadow strength <b id="o-strength"></b></span> <input id="p-strength" type="range" min="0" max="2" step=".05" value="1"></label>
+    <button id="p-motion" type="button" aria-pressed="false">Reduce motion</button>
+    <output id="p-contrast" role="status"></output>
+    <hr>
+    <h3>Cell mask</h3>
+    <label title="Size of one cell of the pattern"><span>Cell size <b id="o-cell"></b></span> <input id="p-cell" type="range" min="80" max="700" step="10" value="240"></label>
+    <label title="How much of the pattern is cut away. 0 = nothing hidden."><span>Hole amount <b id="o-hole"></b></span> <input id="p-hole" type="range" min="0" max="1" step=".02" value=".35"></label>
+    <label title="How completely a hidden cell removes the shadow. 1 = fully."><span>Mask strength <b id="o-mstr"></b></span> <input id="p-mstr" type="range" min="0" max="1" step=".05" value=".85"></label>
+    <label title="Soft or crisp cell edges"><span>Edge softness <b id="o-soft"></b></span> <input id="p-soft" type="range" min="0" max="1" step=".05" value=".4"></label>
+    <label title="How fast the cells change. 0 freezes the pattern."><span>Mask speed <b id="o-mspeed"></b></span> <input id="p-mspeed" type="range" min="0" max="2" step=".05" value=".6"></label>
+    <hr>
+    <div id="groups"></div>
+    <output id="p-status" role="status"></output>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement, cv = document.getElementById('shades'), statusEl = document.getElementById('p-status');
+  var NATIVE = 'filter' in CanvasRenderingContext2D.prototype;
+  var RENDER = .5;                  // drawing resolution as a share of the screen (shadows are soft; this keeps the work small)
+  var FRAME = 32;                   // ms between drawn frames (about 30 per second)
+  var G = { strength: 1, cell: 240, hole: .35, mstr: .85, soft: .4, mspeed: .6 };
+
+  /* Three groups, each holding several leaf images. A group is baked into one blurred texture; the group sways as a whole.
+     Defaults: similar positions, small rotation differences, small size steps. `area` picks which part of the cell pattern a group sees. */
+  var GROUPS = [
+    { name: 'Group 1 (nearest)',  size: 100, blur: 3,  op: .16, x: 72, y: 50, rot: 0,  sway: 1, speed: 1, area: 0,  dur: 17, dur2: 23, ph: 0,
+      leaves: [ { dx: -18, dy: -12, rot: -8, scale: 100 }, { dx: 14, dy: 8, rot: 5, scale: 92 }, { dx: -2, dy: 26, rot: -2, scale: 85 } ] },
+    { name: 'Group 2',            size: 105, blur: 7,  op: .13, x: 70, y: 52, rot: 4,  sway: 1, speed: 1, area: 33, dur: 23, dur2: 31, ph: 2.1,
+      leaves: [ { dx: -12, dy: -18, rot: 6, scale: 100 }, { dx: 20, dy: 2, rot: -6, scale: 95 }, { dx: -14, dy: 24, rot: 2, scale: 88 } ] },
+    { name: 'Group 3 (farthest)', size: 110, blur: 14, op: .10, x: 68, y: 48, rot: -3, sway: 1, speed: 1, area: 66, dur: 31, dur2: 41, ph: 4.2,
+      leaves: [ { dx: -20, dy: -6, rot: 2, scale: 104 }, { dx: 10, dy: -16, rot: -4, scale: 96 }, { dx: 6, dy: 22, rot: 7, scale: 90 } ] }
+  ];
+  GROUPS.forEach(function (g) { g.p1 = 0; g.p2 = 0; });
+
+  function motionOn() { return root.getAttribute('data-motion') !== 'reduced'; }
+  function baseWidth() { return Math.max(.9 * Math.min(innerWidth, innerHeight), 380); }   // CSS px width of a 100% leaf
+
+  /* ---------- WebGL ---------- */
+  var VS = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}';
+  var FS = '#version 300 es\nprecision highp float;\n' +
+    'uniform vec2 uView; uniform float uScale,uTime,uStrength,uCell,uHole,uMstr,uSoft;\n' +
+    'uniform sampler2D uT0,uT1,uT2; uniform vec4 uA[3],uB[3],uC[3];\n' +   // A: centre x,y (px), rotation, sway. B: drift x,y, texture width, height (px). C: opacity, mask x, mask y, pivot
+    'out vec4 o;\n' +
+    'vec2 h22(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}\n' +
+    'float h21(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}\n' +
+    // A cell pattern (Voronoi): every cell has a seed that wanders, a slow fade rhythm of its own, and a presence that comes and goes, so the number of
+    // seeds in play changes over time (a seed that is fading out hands its territory to its neighbours). Cell values blend across borders for soft edges.
+    'float cells(vec2 q,float t){\n' +
+    '  vec2 ip=floor(q),fp=fract(q); float d1=9.,d2=9.,v1=0.,v2=0.;\n' +
+    '  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){\n' +
+    '    vec2 g=vec2(float(i),float(j)),id=ip+g,r=h22(id); float ph=h21(id);\n' +
+    '    vec2 pos=.5+.35*sin(t*.4+6.2831*r);\n' +
+    '    float d=length(g+pos-fp);\n' +
+    '    float act=smoothstep(.25,.75,.5+.5*sin(t*.12+6.2831*ph));\n' +
+    '    d+=(1.-act)*1.2;\n' +
+    '    float v=.5+.5*sin(t*.5*(.6+ph)+6.2831*h21(id+7.7));\n' +
+    '    if(d<d1){d2=d1;v2=v1;d1=d;v1=v;}else if(d<d2){d2=d;v2=v;}\n' +
+    '  }\n' +
+    '  float w=smoothstep(0.,max(uSoft*.6,.02),d2-d1);\n' +
+    '  return mix(.5*(v1+v2),v1,w);}\n' +
+    'float layer(sampler2D T,vec4 A,vec4 B,vec4 C,vec2 p){\n' +
+    '  vec2 u=p-A.xy-B.xy; float cr=cos(-A.z),sr=sin(-A.z); u=vec2(cr*u.x-sr*u.y,sr*u.x+cr*u.y);\n' +    // undo the group rotation
+    '  vec2 pv=vec2(0.,C.w*B.w); u-=pv; float cs=cos(-A.w),ss=sin(-A.w); u=vec2(cs*u.x-ss*u.y,ss*u.x+cs*u.y); u+=pv;\n' + // undo the sway about the stem end
+    '  vec2 uv=u/B.zw+.5; if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return 0.;\n' +
+    '  float a=texture(T,uv).a; if(a<.002)return 0.;\n' +
+    '  float v=cells(p/uCell+C.yz,uTime);\n' +
+    '  float m=smoothstep(uHole-.12,uHole+.12,v);\n' +
+    '  return a*C.x*uStrength*mix(1.-uMstr,1.,m);}\n' +
+    'void main(){\n' +
+    '  vec2 p=vec2(gl_FragCoord.x,uView.y*uScale-gl_FragCoord.y)/uScale;\n' +
+    '  float t=1.;\n' +
+    '  t*=1.-clamp(layer(uT0,uA[0],uB[0],uC[0],p),0.,1.);\n' +
+    '  t*=1.-clamp(layer(uT1,uA[1],uB[1],uC[1],p),0.,1.);\n' +
+    '  t*=1.-clamp(layer(uT2,uA[2],uB[2],uC[2],p),0.,1.);\n' +
+    '  o=vec4(0.,0.,0.,1.-t);}\n';
+
+  var gl = null, U = {}, tex = [], sample = null, tmr = 0;
+  function shader(type, src) {
+    var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  function initGL() {
+    try {
+      gl = cv.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'low-power' });
+      if (!gl) return false;
+      var prog = gl.createProgram();
+      gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      gl.useProgram(prog);
+      ['uView', 'uScale', 'uTime', 'uStrength', 'uCell', 'uHole', 'uMstr', 'uSoft', 'uT0', 'uT1', 'uT2', 'uA', 'uB', 'uC'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+      for (var i = 0; i < 3; i++) {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+        tex.push(t); gl.uniform1i(U['uT' + i], i);
+      }
+      return true;
+    } catch (e) { gl = null; statusEl.textContent = 'WebGL 2 is not available here: ' + e.message; return false; }
+  }
+  function resize() {
+    cv.width = Math.max(1, Math.round(innerWidth * RENDER)); cv.height = Math.max(1, Math.round(innerHeight * RENDER));
+    if (gl) gl.viewport(0, 0, cv.width, cv.height);
+  }
+
+  /* ---------- Baking: leaf images -> one blurred texture per group ---------- */
+  /* The shadow shape: the image's own transparency if it has any, otherwise its darkness (a leaf photo on white). Always pure black. */
+  function silhouette(img) {
+    var N = 900, ar = img.naturalHeight / img.naturalWidth;
+    var w = ar > 1 ? Math.max(1, Math.round(N / ar)) : N, h = ar > 1 ? N : Math.max(1, Math.round(N * ar));
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h), p = d.data, i, hasAlpha = false;
+    for (i = 3; i < p.length; i += 4) if (p[i] < 250) { hasAlpha = true; break; }
+    for (i = 0; i < p.length; i += 4) {
+      if (!hasAlpha) {
+        var l = (.299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2]) / 255, t = Math.max(0, Math.min(1, (.95 - l) / .15));
+        p[i + 3] = t * t * (3 - 2 * t) * 255;
+      }
+      p[i] = p[i + 1] = p[i + 2] = 0;
+    }
+    x.putImageData(d, 0, 0);
+    return c;
+  }
+
+  /* Without canvas blur (older Safari), shrink and enlarge: crude, but soft. */
+  function softCopy(src, dst, radius) {
+    var f = Math.max(1, radius * 1.1), s = document.createElement('canvas');
+    s.width = Math.max(1, Math.round(src.width / f)); s.height = Math.max(1, Math.round(src.height / f));
+    var sx = s.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(src, 0, 0, s.width, s.height);
+    var dx = dst.getContext('2d'); dx.imageSmoothingQuality = 'high'; dx.drawImage(s, 0, 0, dst.width, dst.height);
+  }
+
+  function bake(g, i) {
+    var Wb = baseWidth() * g.size / 100, S = 1.8 * Wb;                // a leaf at 100% is Wb wide; the group's stage is 1.8 of that square
+    var padCss = Math.min(300, 2.5 * g.blur), k = Math.min(1, 1100 / S);
+    var cw = Math.max(2, Math.ceil((S + 2 * padCss) * k)), ch = cw;
+    var tmp = g.tmp || (g.tmp = document.createElement('canvas')), out = g.cv || (g.cv = document.createElement('canvas'));
+    tmp.width = out.width = cw; tmp.height = out.height = ch;
+    var x = tmp.getContext('2d'); x.clearRect(0, 0, cw, ch);
+    g.leaves.forEach(function (lf) {
+      if (!lf.sil) return;
+      var w = Wb * lf.scale / 100 * k, h = w * lf.sil.height / lf.sil.width;
+      x.save(); x.translate(cw / 2 + lf.dx / 100 * S * k, ch / 2 + lf.dy / 100 * S * k); x.rotate(lf.rot * Math.PI / 180);
+      x.drawImage(lf.sil, -w / 2, -h / 2, w, h); x.restore();
+    });
+    var ox = out.getContext('2d'); ox.clearRect(0, 0, cw, ch);
+    if (g.blur <= 0) ox.drawImage(tmp, 0, 0);
+    else if (NATIVE) { ox.filter = 'blur(' + (g.blur * k) + 'px)'; ox.drawImage(tmp, 0, 0); ox.filter = 'none'; }
+    else softCopy(tmp, out, g.blur * k);
+    g.W = cw / k; g.H = ch / k;                                      // the texture's size in CSS px
+    if (gl) {
+      gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, out);
+    }
+    requestDraw();
+  }
+  function rebake(i) { clearTimeout(tmr); tmr = setTimeout(function () { bake(GROUPS[i], i); }, 120); }
+  function rebakeAll() { clearTimeout(tmr); tmr = setTimeout(function () { GROUPS.forEach(bake); }, 120); }
+
+  /* ---------- Drawing ---------- */
+  var tm = 0, raf = 0, last = 0;
+  var UA = new Float32Array(12), UB = new Float32Array(12), UC = new Float32Array(12);
+  function draw() {
+    if (!gl) return;
+    var sw = motionOn();
+    GROUPS.forEach(function (g, i) {
+      var sway = sw ? g.sway * 1.2 * Math.PI / 180 * Math.sin(6.2831853 * g.p1 + g.ph) : 0;
+      var dxp = sw ? g.sway * 12 * Math.sin(6.2831853 * g.p2 + g.ph) : 0, dyp = sw ? g.sway * 5 * Math.cos(6.2831853 * g.p2 + g.ph * 1.7) : 0;
+      UA.set([g.x / 100 * innerWidth, g.y / 100 * innerHeight, g.rot * Math.PI / 180, sway], i * 4);
+      UB.set([dxp, dyp, g.W || 1, g.H || 1], i * 4);
+      UC.set([g.op, g.area * .41 + i * 7.3, g.area * .27 + i * 13.1, .35], i * 4);
+    });
+    gl.uniform2f(U.uView, innerWidth, innerHeight); gl.uniform1f(U.uScale, cv.width / innerWidth);
+    gl.uniform1f(U.uTime, tm); gl.uniform1f(U.uStrength, G.strength); gl.uniform1f(U.uCell, G.cell);
+    gl.uniform1f(U.uHole, G.hole); gl.uniform1f(U.uMstr, G.mstr); gl.uniform1f(U.uSoft, G.soft);
+    gl.uniform4fv(U.uA, UA); gl.uniform4fv(U.uB, UB); gl.uniform4fv(U.uC, UC);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  /* Runs while motion is on (about 30 frames a second, paused with the tab). With motion reduced it draws once per change, a still frame. */
+  function tick(now) {
+    raf = 0;
+    if (motionOn()) {
+      if (now - last < FRAME) { raf = requestAnimationFrame(tick); return; }
+      var dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
+      tm += dt * G.mspeed;
+      GROUPS.forEach(function (g) { g.p1 += dt * g.speed / g.dur; g.p2 += dt * g.speed / g.dur2; });
+      draw(); raf = requestAnimationFrame(tick);
+    } else { draw(); }
+  }
+  function requestDraw() { if (!raf) raf = requestAnimationFrame(tick); }
+
+  /* Worst case for reading: every group overlapping at full silhouette, with nothing masked out. Black at alpha a over the paper = paper x (1 - a). */
+  function lum(c) { return c.map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce(function (s, v, i) { return s + v * [.2126, .7152, .0722][i]; }, 0); }
+  function contrast() {
+    var t = 1; GROUPS.forEach(function (g) { t *= 1 - Math.min(1, g.op * G.strength); });
+    var bg = [255, 253, 248].map(function (v) { return v * t; }), a = lum(bg), b = lum([60, 52, 30]), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    document.getElementById('p-contrast').textContent = 'Where every group overlaps: page ' + Math.round((1 - t) * 100) + '% darker, text contrast ' + r.toFixed(1) + ':1 ' + (r >= 4.5 ? '(passes 4.5:1)' : '(below 4.5:1)');
+  }
+
+  /* ---------- Panel ---------- */
+  function slider(label, min, max, step, val, unit, on) {
+    var l = document.createElement('label'), sp = document.createElement('span'), b = document.createElement('b'), inp = document.createElement('input');
+    inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step; inp.value = val;
+    function show() { b.textContent = ' ' + inp.value + unit; }
+    inp.addEventListener('input', function () { show(); on(parseFloat(inp.value)); });
+    sp.textContent = label; sp.appendChild(b); l.appendChild(sp); l.appendChild(inp); show();
+    return l;
+  }
+  function loadImage(file, cb) { var img = new Image(); img.onload = function () { cb(silhouette(img)); }; img.src = URL.createObjectURL(file); }
+  function button(text, fn) { var b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', fn); return b; }
+
+  function buildGroup(g, i, host) {
+    var d = document.createElement('details'); d.className = 'group';
+    var s = document.createElement('summary'); s.textContent = g.name; d.appendChild(s);
+    function geo(key) { return function (v) { g[key] = v; rebake(i); }; }
+    function live(key, fn) { return function (v) { g[key] = v; if (fn) fn(); requestDraw(); }; }
+    d.appendChild(slider('Size', 50, 200, 5, g.size, '%', geo('size')));
+    d.appendChild(slider('Blur', 0, 40, 1, g.blur, ' px', geo('blur')));
+    d.appendChild(slider('Opacity', 0, .6, .01, g.op, '', live('op', contrast)));
+    d.appendChild(slider('Across the screen', 0, 100, 1, g.x, '%', live('x')));
+    d.appendChild(slider('Down the screen', 0, 100, 1, g.y, '%', live('y')));
+    d.appendChild(slider('Rotation', -180, 180, 1, g.rot, '°', live('rot')));
+    d.appendChild(slider('Sway strength', 0, 3, .1, g.sway, '', live('sway')));
+    d.appendChild(slider('Sway speed', .25, 2, .05, g.speed, '', live('speed')));
+    d.appendChild(slider('Mask area', 0, 100, 1, g.area, '', live('area')));
+    var list = document.createElement('div'); d.appendChild(list);
+    function leaves() {
+      list.innerHTML = '';
+      g.leaves.forEach(function (lf, n) {
+        var q = document.createElement('details'); q.className = 'leaf';
+        var qs = document.createElement('summary'); qs.textContent = 'Leaf ' + (n + 1); q.appendChild(qs);
+        function lv(key) { return function (v) { lf[key] = v; rebake(i); }; }
+        q.appendChild(slider('Across the group', -60, 60, 1, lf.dx, '%', lv('dx')));
+        q.appendChild(slider('Down the group', -60, 60, 1, lf.dy, '%', lv('dy')));
+        q.appendChild(slider('Rotation', -180, 180, 1, lf.rot, '°', lv('rot')));
+        q.appendChild(slider('Size', 30, 200, 1, lf.scale, '%', lv('scale')));
+        q.appendChild(button('Remove leaf', function () { g.leaves.splice(n, 1); leaves(); rebake(i); }));
+        list.appendChild(q);
+      });
+    }
+    leaves();
+    var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.multiple = true; f.hidden = true;
+    f.addEventListener('change', function () {
+      Array.prototype.forEach.call(f.files, function (file) {
+        loadImage(file, function (sil) { var n = g.leaves.length; g.leaves.push({ sil: sil, dx: (n * 17) % 40 - 20, dy: (n * 23) % 40 - 20, rot: (n * 5) % 14 - 7, scale: 95 }); leaves(); rebake(i); });
+      });
+      f.value = '';
+    });
+    d.appendChild(button('Add leaf image…', function () { f.click(); }));
+    d.appendChild(button('Add sample leaf', function () {
+      if (!sample) return; var n = g.leaves.length;
+      g.leaves.push({ sil: sample, dx: (n * 17) % 40 - 20, dy: (n * 23) % 40 - 20, rot: (n * 5) % 14 - 7, scale: 95 }); leaves(); rebake(i);
+    }));
+    d.appendChild(f); host.appendChild(d);
+  }
+
+  [['strength', ''], ['cell', ' px'], ['hole', ''], ['mstr', ''], ['soft', ''], ['mspeed', '']].forEach(function (c) {
+    var el = document.getElementById('p-' + c[0]), out = document.getElementById('o-' + c[0]);
+    function apply() { G[c[0]] = parseFloat(el.value); out.textContent = ' ' + el.value + c[1]; if (c[0] === 'strength') contrast(); requestDraw(); }
+    el.addEventListener('input', apply); apply();
+  });
+
+  function motionLabel() {
+    var b = document.getElementById('p-motion');
+    b.setAttribute('aria-pressed', String(!motionOn()));
+    b.textContent = motionOn() ? 'Reduce motion' : 'Motion is reduced: turn on';
+  }
+  document.getElementById('p-motion').addEventListener('click', function () {
+    var next = motionOn() ? 'reduced' : 'full';
+    root.setAttribute('data-motion', next);
+    try { localStorage.setItem('ct907-motion', next); } catch (e) {}
+    motionLabel(); last = 0; requestDraw();
+  });
+  motionLabel();
+  addEventListener('resize', function () { resize(); rebakeAll(); requestDraw(); });
+
+  if (initGL()) {
+    resize();
+    var host = document.getElementById('groups');
+    GROUPS.forEach(function (g, i) { buildGroup(g, i, host); });
+    contrast();
+    var img = new Image();
+    img.onload = function () {
+      sample = silhouette(img);
+      GROUPS.forEach(function (g, i) { g.leaves.forEach(function (lf) { lf.sil = sample; }); bake(g, i); });
+    };
+    img.src = 'leaf.webp';
+    requestDraw();
+  }
+  window.__shades = { GROUPS: GROUPS, G: G, draw: draw, frames: function () { return tm; } };
+})();
+</script>
+</body>
+</html>
