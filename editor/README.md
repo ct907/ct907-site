@@ -226,7 +226,7 @@ that picture. Like the other groups, it only appears on a page that has the filt
 
 **Leaf shadows** (home page only) are the soft leaf shadows on the grid: three groups, the nearest sharpest and the farthest largest and blurriest, each swaying very slowly, partly
 hidden by a slowly changing cell pattern. **Shadows: Off | On** switches them. **Place leaves on the page** puts a numbered circle (group.leaf, coloured by group) on every leaf in
-the preview: drag one to move that leaf, or Tab to it and use the arrow keys (Shift for bigger steps); press **Done placing leaves** to go back. Beside it: *Frame rate*
+the preview: drag one to move that leaf, or Tab to it and use the arrow keys (Shift for bigger steps); press **Done placing leaves** to go back. Beside it: *Pause while the page scrolls* (off: the shadows keep animating during a scroll; tick it to hold them still while scrolling, which is lighter on a weak phone) and *Frame rate*
 (redraws per second, ships at 10, which looks hand-animated under the grain and spares weak devices), *Shadow strength* (multiplies every group's opacity; ships at 65%) and a
 **contrast note** that works out, from the page's own link, body and label colours, how readable the text stays where all three groups overlap with nothing hidden by the mask
 (4.5:1 is the target; it turns amber below that). *Cell mask* has *Cell size*, *Hole amount*, *Mask strength*, *Cell edge blur* (higher = softer, no sharp edges) and *Mask speed*.

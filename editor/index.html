@@ -311,7 +311,7 @@ const PHOTO_PLATES = [['cyan', 'Cyan'], ['magenta', 'Magenta'], ['yellow', 'Yell
 // Leaf shadows: three groups of four leaf slots, every number a --shade-* token on :root (the page's script reads them; see "Leaf shadows" in CLAUDE.md).
 const SHADE_G = 3, SHADE_L = 4;
 const shadeG = (g, k) => `--shade-g${g}-${k}`, shadeL = (g, l, k) => `--shade-g${g}-l${l}-${k}`;
-const SHADE_TOKENS = ['--shade-on', '--shade-fps', '--shade-strength', '--shade-cell', '--shade-hole', '--shade-mask', '--shade-soft', '--shade-mask-speed', '--shade-image',
+const SHADE_TOKENS = ['--shade-on', '--shade-fps', '--shade-scroll-pause', '--shade-strength', '--shade-cell', '--shade-hole', '--shade-mask', '--shade-soft', '--shade-mask-speed', '--shade-image',
   ...Array.from({ length: SHADE_G }, (_, i) => i + 1).flatMap((g) => [...['size', 'blur', 'op', 'sway', 'speed', 'area', 'image'].map((k) => shadeG(g, k)),
     ...Array.from({ length: SHADE_L }, (_, j) => j + 1).flatMap((l) => ['x', 'y', 'rot', 'scale'].map((k) => shadeL(g, l, k)))])];
 // Where leaves sit and how big they are is what differs between a phone and a desktop: by default those are written for the width range being previewed (like position and
@@ -2297,6 +2297,11 @@ function shadowControls() {
   const place = h('button', { type: 'button', 'aria-pressed': 'false', text: 'Place leaves on the page', title: 'Show a numbered circle on each leaf in the preview: drag it, or use the arrow keys (Shift for bigger steps)',
     onclick: () => { showShadeHandles(!shadeHandlesOn()); syncFields(); } });
   fields.push({ sync() { place.setAttribute('aria-pressed', String(shadeHandlesOn())); place.textContent = shadeHandlesOn() ? 'Done placing leaves' : 'Place leaves on the page'; placeShadeHandles(); } });
+  // Off by default: the shadows keep animating while the page scrolls. On: nothing is drawn during a scroll, which saves work on a weak phone.
+  const pauseBox = h('input', { type: 'checkbox', 'aria-label': 'Pause the shadows while the page scrolls' });
+  pauseBox.addEventListener('change', () => { setShade('--shade-scroll-pause', pauseBox.checked ? '1' : '0'); commit(); syncFields(); });
+  fields.push({ sync() { pauseBox.checked = tnum('--shade-scroll-pause', 0) > 0; } });
+  const pauseTick = h('label', { class: 'tick', style: 'margin-top:4px', title: 'Hold the shadows still while the page scrolls, then carry on: lighter on a weak phone' }, pauseBox, 'Pause while the page scrolls');
   // The shadows darken the paper under the text. Worst case = every group overlapping with nothing hidden by the mask; shown against the page's own text colours.
   const note = h('p', { class: 'muted', style: 'margin:6px 0 0' });
   fields.push({ sync() {
@@ -2336,6 +2341,7 @@ function shadowControls() {
     h('p', { class: 'muted', style: 'margin:0 0 2px', text: `Each leaf’s place, rotation and size, and each group’s Leaf size, are written for the width you are previewing (${rangeFor(frameW).label}): use the width buttons to arrange the leaves differently on a phone, a tablet and a desktop. A field’s border colour shows where its value comes from. Everything else applies at every width. The “Edits apply to” setting changes this.` }),
     h('div', { class: 'btnrow' }, h('span', { class: 'muted', style: 'align-self:center', text: 'Shadows' }), h('div', { class: 'seg' }, sw.off, sw.on)),
     h('div', { class: 'btnrow' }, place),
+    pauseTick,
     rng('Frame rate', '--shade-fps', 2, 30, 1, 'fps', 10, 'Redraws per second. Low looks hand-animated under the grain and is lighter on weak devices.'),
     rng('Shadow strength', '--shade-strength', 0, 200, 1, '%', 1, 'Multiplies every group’s opacity', 100),
     note,
