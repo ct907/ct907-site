@@ -70,8 +70,23 @@
         m = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
       }
       d.setAttribute('data-motion', m);
-      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)'), set = function () { d.setAttribute('data-theme', q && q.matches ? 'dark' : 'light'); };
-      set(); if (q && q.addEventListener) q.addEventListener('change', set);   // the colour theme follows the OS setting, also while the page is open
+      /* Colour theme: the visitor's saved choice (the Dark Mode toggle, key ct907-theme), else the OS setting, which it keeps following while the page is open.
+         <html data-theme-chosen> marks a choice, so an OS change no longer overrides it. The browser's theme-color tags follow the OS, so a manual choice rewrites them. */
+      var T = null; try { T = localStorage.getItem('ct907-theme'); } catch (e) {}
+      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      function paint(mode) {
+        d.setAttribute('data-theme', mode);
+        if (!d.hasAttribute('data-theme-chosen')) return;
+        var ms = document.querySelectorAll('meta[name="theme-color"]');
+        for (var i = 0; i < ms.length; i++) { ms[i].removeAttribute('media'); ms[i].setAttribute('content', mode === 'dark' ? '#13100e' : '#f2eeea'); }
+      }
+      window.ct907SetTheme = function (mode, remember) {
+        d.setAttribute('data-theme-chosen', '');
+        if (remember) { try { localStorage.setItem('ct907-theme', mode); } catch (e) {} }
+        paint(mode);
+      };
+      if (T === 'light' || T === 'dark') window.ct907SetTheme(T, false); else paint(q && q.matches ? 'dark' : 'light');
+      if (q && q.addEventListener) q.addEventListener('change', function () { if (!d.hasAttribute('data-theme-chosen')) paint(q.matches ? 'dark' : 'light'); });
     })();
   </script>
 
@@ -109,6 +124,16 @@
       --riso-ink: #3535a5;
       --riso-mask: url("/assets/images/paper-texture.webp");
       --riso-grain-size: 680px;
+
+      /* Dark mode MONOTONE for the headings (replaces the yellow / magenta hue shift there; light mode is untouched). In dark the heading text is ONE ink
+         --riso-duo-ink and ONE blurred plate behind it (--riso-duo-shadow, the same colour by default, offset --riso-duo-x / -y, opacity --riso-duo-a, blur --riso-duo-blur, with the paper grain on it):
+         a single-ink print with a soft bleed, no hue shift. Set the shadow to another colour and offsets for a duotone. Plain colours, only used in dark mode. */
+      --riso-duo-ink: #e6dcc0;
+      --riso-duo-shadow: #e6dcc0;
+      --riso-duo-x: 0px;
+      --riso-duo-y: 0px;
+      --riso-duo-a: .75;
+      --riso-duo-blur: 3px;
       /* Ink bleed: a small blur on the yellow and magenta plates only (the text stays sharp). Leave unset for none. */
       --riso-yellow-blur: .5px;
       --riso-magenta-blur: .8px;
@@ -134,8 +159,16 @@
       --glass: rgb(242 238 234 / .05);
       --glass-hover: rgb(255 129 3 / .2);
       --glass-press: rgb(0 180 255 / .2);
+      /* Buttons and link plates REST orange and turn OFF-WHITE on hover / focus (blue while pressed); same as the homepage. */
+      --btn-rest: rgb(255 129 3 / .2);
+      --btn-hover-rgb: 255 255 255;
+      --btn-hover-a: .9;
+      --btn-hover: rgb(var(--btn-hover-rgb) / var(--btn-hover-a));
 
-      --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14'%3E%3Cpath d='M0 7h22M16 1l6 6-6 6' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+      /* Link pills are framed like the grid is printed: a cyan ring and a magenta ring, the magenta registered 1px above the cyan, multiplied (overlaps come out
+         blue). Between the grid's shipped pale inks and the full-strength reference print, so a 1px line still reads. */
+      --btn-ink-c: #7cd4f0;
+      --btn-ink-m: #f3b9da;
       --pad: clamp(1.25rem, 5.5vw, 5.25rem);
 
       /* Type: Signika for headings and display text, Lora for body text (site-wide rule) */
@@ -163,8 +196,8 @@
        brown ink (L .33) into cream (.92), and keeps every colour in between in the same order. Tune the whole mode with --dk-a / --dk-b. To set one dark colour by hand, set its --dark-* token (--dark-bg, --dark-ink, …: the editor's
        "Dark mode" row under each colour); unset, the twin is the formula.
        Not mapped on purpose: --accent, the hover / press tints (--glass-hover / -press) and the riso yellow and magenta plates, which read well on
-       both papers. The grid inks print with SCREEN instead of multiply in the dark (light ink on dark paper), the riso text ink is kept light
-       (--dk-ink-floor), and the grain stays as it is. The mode is <html data-theme="dark|light">, set before first paint by the script in <head>
+       both papers. The grid inks print with SCREEN instead of multiply in the dark (light ink on dark paper), the headings
+       print as a duotone (see --riso-duo-*), and the grain stays as it is. The mode is <html data-theme="dark|light">, set before first paint by the script in <head>
        from the OS setting. It is wrapped in @supports because it needs relative colours (the heading riso plates need them too), and it is
        left out of print and forced colours. Colours the editor writes for single elements get a dark twin written by the editor
        ("dark twins" at the end of its managed block). */
@@ -175,7 +208,6 @@
       --dk-paper-lift: .055;       /* the paper sits a little lighter than the page in light mode; in dark it is lifted by this much to sit level with it */
       --dk-grid-l: .17;            /* dark grid lines: lightness of the two inks (they are screened onto the paper) */
       --dk-grid-c: 1.7;            /* ... and how much their light-mode chroma is multiplied */
-      --dk-ink-floor: .85;         /* the riso text ink is never darker than this on the dark paper */
       --c-bg: var(--bg); --c-paper: var(--paper); --c-ink: var(--ink); --c-muted: var(--muted); --c-green: var(--green); --c-rule: var(--rule);
       --c-ink-c: var(--ink-c); --c-ink-m: var(--ink-m); --c-glass: var(--glass);
       --c-ink-p: var(--ink-p); --c-ink-a: var(--ink-a); --c-ink-label: var(--ink-label); --c-rule-soft: var(--rule-soft);
@@ -202,12 +234,22 @@
           --c-bg: var(--d-bg); --c-paper: var(--d-paper); --c-ink: var(--d-ink); --c-muted: var(--d-muted); --c-green: var(--d-green); --c-rule: var(--d-rule);
           --c-ink-c: var(--d-ink-c); --c-ink-m: var(--d-ink-m); --c-glass: var(--d-glass);
           --c-ink-p: var(--d-ink-p); --c-ink-a: var(--d-ink-a); --c-ink-label: var(--d-ink-label); --c-rule-soft: var(--d-rule-soft);
+          --btn-hover-rgb: 255 253 248; --btn-hover-a: .16;   /* off-white on dark paper is a soft light glow */
         }
         :root[data-theme="dark"] body::before { background-blend-mode: screen; }
-        /* The riso text ink is worked out on the heading itself, not on the root, because a single heading can set its own --riso-ink. */
-        :root[data-theme="dark"] [data-riso] { color: oklab(from var(--riso-ink) max(l, var(--dk-ink-floor)) a b); }
-        /* Overprinted plates mix by multiplying on light paper; on dark paper the same inks add light, so they screen. */
-        :root[data-theme="dark"] [data-riso]::before, :root[data-theme="dark"] [data-riso]::after { mix-blend-mode: screen; }
+        @media (prefers-contrast: no-preference) {
+          /* DUOTONE headings: no hue shift in dark. The text is the dark base ink and the one remaining plate (the one that is magenta in light mode) is the light shadow behind
+             it; the yellow plate is off. Increased contrast keeps the plain, plate-free heading (its own media block hides the plates). */
+          /* !important and :not(#x) (an id's worth of specificity): a colour set on one heading in the editor, and its generated dark twin, would otherwise keep that heading out of the
+             duotone (the sub-headline and #between-h have their own). To colour one heading differently in dark, set --riso-duo-ink on it. */
+          :root[data-theme="dark"] [data-riso]:not(#x) { color: var(--riso-duo-ink) !important; }
+          :root[data-theme="dark"] [data-riso]::before { display: none; }
+          :root[data-theme="dark"] [data-riso]::after {
+            z-index: -1; mix-blend-mode: normal; filter: blur(var(--riso-duo-blur));
+            color: rgb(from var(--riso-duo-shadow) r g b / var(--riso-duo-a));
+            translate: var(--riso-duo-x) calc(var(--riso-duo-y) + var(--riso-dy, 0px));
+          }
+        }
       }
     }
     * { box-sizing: border-box; }
@@ -302,7 +344,7 @@
       transition: background-color .18s ease;
     }
     .glass:focus-visible { -webkit-mask-image: none; mask-image: none; }
-    .glass:not(a, button, .release) { --blur: var(--blur-static); }
+    .glass:not(a, button) { --blur: var(--blur-static); }
 
     /* ---------- hero ---------- */
     /* Two columns: the text stack on the left, the portrait bottom-right beside the sub-headline and copy (single column on phones). */
@@ -362,9 +404,14 @@
     @media (max-width: 40rem) { .hero { padding-top: 3.6rem; } }   /* room for the motion toggle */
 
     /* ---------- reduce-motion toggle (top right; first thing in the tab order) ---------- */
+    /* The two toggles (Reduce Motion first, so it stays first in the tab order, then Dark Mode) sit in one flex row at the top right. Both are .motion-toggle plates. */
+    .toggles {
+      position: absolute; top: .9rem; right: max(.9rem, calc(var(--pad) * .5)); z-index: 3;
+      display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .5rem;
+    }
+    :root:not(.js) .toggles { display: none; }
     .motion-toggle {
       --gx: .9em; --gy: .55em; --gr: 999px;
-      position: absolute; top: .9rem; right: max(.9rem, calc(var(--pad) * .5)); z-index: 3;
       display: inline-flex; align-items: center; gap: .6em;
       border: 0; margin: 0; font: 500 .8rem/1 var(--text); color: var(--c-ink); cursor: pointer;
     }
@@ -404,15 +451,24 @@
     .label + .links { margin-top: .2rem; }
     .note { --gx: 1.1rem; --gy: .8rem; --gr: 1rem; max-width: 40rem; margin: 0 0 .4rem; }
 
-    /* Arrow link: the arrow sits inside the pill, so the hover/press tint covers arrow + label. */
+    /* Pill link. (The class is still called .arrow-link: the editor's saved tweaks are keyed on it.) The orange arrow that used to sit inside the pill is
+       gone, so the label starts where the arrow was. The pill is framed the way the grid is printed: its border is the cyan plate, and ::after is the
+       magenta plate, registered 1px above it and multiplied (the multiply stays inside the plate, so it only mixes the two rings). A plate with a border
+       keeps a crisp edge (the soft-edge script skips it), which is what shows the frame. */
     .arrow-link {
       --gx: 1.1em; --gy: .5em; --gr: 999px;
-      display: inline-flex; align-items: center; gap: .7em; text-decoration: none;
+      position: relative;
+      display: inline-flex; align-items: center; text-decoration: none;
+      border: 1px solid var(--btn-ink-c);
     }
-    .arrow-link::before {
-      content: ""; flex: none; width: 1.6em; height: .95em; background: var(--accent);
-      -webkit-mask: var(--arrow) center / contain no-repeat;
-              mask: var(--arrow) center / contain no-repeat;
+    .arrow-link::after {
+      content: ""; position: absolute; inset: -1px; border: 1px solid var(--btn-ink-m); border-radius: inherit;
+      translate: 0 -1px; mix-blend-mode: multiply; pointer-events: none;
+    }
+    /* Increased contrast, forced colours and print: one solid, readable ring instead of two pale plates. */
+    @media (prefers-contrast: more), print, (forced-colors: active) {
+      .arrow-link { border-color: var(--rule); }
+      .arrow-link::after { display: none; }
     }
 
     /* ---------- the content sections (copy from the SEO copy deck) ---------- */
@@ -424,8 +480,10 @@
     .panel { --gx: 1.3rem; --gy: 1.1rem; --gr: 1.2rem; max-width: 44rem; }
     .panel p { margin: 0 0 1rem; line-height: 1.65; }
     .panel > :last-child { margin-bottom: 0; }
-    .plain { margin: 0; padding-left: 1.15rem; }
-    .plain li { margin: 0 0 .65rem; line-height: 1.55; }
+    /* The bullet sits on the column's left edge and the text hangs from it (a real marker would float in the gutter, off the line). */
+    .plain { margin: 0; padding: 0; list-style: none; }
+    .plain li { position: relative; margin: 0 0 .65rem; padding-left: 1.1rem; line-height: 1.55; }
+    .plain li::before { content: "\2022"; position: absolute; left: 0; }
     .plain li:last-child { margin-bottom: 0; }
     .glance li { font-size: 1.05rem; }
     .skills { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .8rem 1.6rem; margin: 0; }
@@ -439,7 +497,6 @@
     .more { --gx: 1.2rem; --gy: .75rem; --gr: 1rem; max-width: 44rem; margin-top: 1.2rem; }
     .more summary { cursor: pointer; font-weight: 600; }
     .more[open] summary { margin-bottom: .9rem; }
-    .more .plain { padding-left: 1.1rem; }
     .refs li { margin-bottom: .9rem; }
     .strip-line { border: 0; height: 2px; background: var(--c-rule); margin: 0 auto; max-width: 56rem; }
 
@@ -469,12 +526,26 @@
     }
 
     /* ---------- hover / press / keyboard focus ----------
-       Clickable plates tint orange on hover and blue on press (only where a real hover exists). */
+       Clickable plates rest orange, turn off-white on hover / focus and blue on press (hover only where a real hover exists). */
+    :is(a, button).glass { --fill: var(--btn-rest); }
     @media (hover: hover) {
-      :is(a, button).glass:hover { --fill: var(--glass-hover); }
+      :is(a, button).glass:hover { --fill: var(--btn-hover); }
     }
-    :is(a, button).glass:focus-visible { --fill: var(--glass-hover); }
+    :is(a, button).glass:focus-visible { --fill: var(--btn-hover); }
     :is(a, button).glass:active { --fill: var(--glass-press); }
+
+    /* ---------- one left edge (as on the homepage) ----------
+       A plate pads its text inwards, so it hangs out into the margin by its own padding (--gx) and the text starts exactly on the column's left edge;
+       pills draw their own edge and start there themselves. */
+    :is(.hero, section.block) .glass:not(.arrow-link, .portrait, .aside) { margin-left: calc(var(--gx, .5em) * -1); }
+
+    /* ---------- phone buttons (as on the homepage): 16px text, and one gap between stacked buttons ---------- */
+    @media (max-width: 720px) {
+      :root { --btn-gap: .8rem; }
+      :is(.arrow-link, footer nav a, .motion-toggle) { font-size: 16px; }
+      .links li { margin-block: var(--btn-gap); }
+      footer nav { gap: var(--btn-gap); }
+    }
 
     /* ---------- reveal on scroll (content stays visible without JS) ---------- */
     :root.js:not([data-motion="reduced"]) .reveal:not(.in) .glass { opacity: 0; }
@@ -488,7 +559,7 @@
 
     /* ---------- accessibility fallbacks (as on the homepage) ---------- */
     @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
-      :root { --glass: rgb(242 238 234 / .92); --glass-hover: #f5d8bc; --glass-press: #c2e2ee; }
+      :root { --glass: rgb(242 238 234 / .92); --glass-hover: #f5d8bc; --glass-press: #c2e2ee; --btn-rest: #f5d8bc; --btn-hover-a: 1; }
       .glass { -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; }
     }
     @media (prefers-contrast: more) {
@@ -511,9 +582,14 @@
 </head>
 <body>
 
-<button type="button" id="motion-toggle" class="glass motion-toggle" aria-pressed="false">
-  <span class="sw" aria-hidden="true"></span>Reduce Motion
-</button>
+<div class="toggles">
+  <button type="button" id="motion-toggle" class="glass motion-toggle" aria-pressed="false">
+    <span class="sw" aria-hidden="true"></span>Reduce Motion
+  </button>
+  <button type="button" id="theme-toggle" class="glass motion-toggle" aria-pressed="false">
+    <span class="sw" aria-hidden="true"></span>Dark Mode
+  </button>
+</div>
 
 <header class="wrap hero">
   <div class="hero-text">
@@ -744,6 +820,18 @@
     }
     function osChange(e) { if (stored !== 'full' && stored !== 'reduced') setMode(e.matches ? 'reduced' : 'full', false); }
     if (os) { if (os.addEventListener) os.addEventListener('change', osChange); else if (os.addListener) os.addListener(osChange); }
+  })();
+
+  /* ---------- colour theme toggle (Dark Mode, next to Reduce Motion) ----------
+     Flips <html data-theme> through ct907SetTheme (defined in <head>), which remembers the choice (key ct907-theme). aria-pressed means "dark".
+     Until the visitor has chosen, the theme follows the OS; the button also follows any other change of data-theme (the OS, the page editor's preview). */
+  (function () {
+    var root = document.documentElement, btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    function sync() { btn.setAttribute('aria-pressed', root.getAttribute('data-theme') === 'dark' ? 'true' : 'false'); }
+    sync();
+    btn.addEventListener('click', function () { if (window.ct907SetTheme) window.ct907SetTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); sync(); });
+    if (window.MutationObserver) new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   })();
 
   /* ---------- soft glass edges ----------

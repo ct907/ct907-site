@@ -118,8 +118,23 @@
         m = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
       }
       d.setAttribute('data-motion', m);
-      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)'), set = function () { d.setAttribute('data-theme', q && q.matches ? 'dark' : 'light'); };
-      set(); if (q && q.addEventListener) q.addEventListener('change', set);   // follows the OS setting, also while the page is open
+      /* Colour theme: the visitor's saved choice (the Dark Mode toggle, key ct907-theme), else the OS setting, which it keeps following while the page is open.
+         <html data-theme-chosen> marks a choice, so an OS change no longer overrides it. The browser's theme-color tags follow the OS, so a manual choice rewrites them. */
+      var T = null; try { T = localStorage.getItem('ct907-theme'); } catch (e) {}
+      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      function paint(mode) {
+        d.setAttribute('data-theme', mode);
+        if (!d.hasAttribute('data-theme-chosen')) return;
+        var ms = document.querySelectorAll('meta[name="theme-color"]');
+        for (var i = 0; i < ms.length; i++) { ms[i].removeAttribute('media'); ms[i].setAttribute('content', mode === 'dark' ? '#13100e' : '#f2eeea'); }
+      }
+      window.ct907SetTheme = function (mode, remember) {
+        d.setAttribute('data-theme-chosen', '');
+        if (remember) { try { localStorage.setItem('ct907-theme', mode); } catch (e) {} }
+        paint(mode);
+      };
+      if (T === 'light' || T === 'dark') window.ct907SetTheme(T, false); else paint(q && q.matches ? 'dark' : 'light');
+      if (q && q.addEventListener) q.addEventListener('change', function () { if (!d.hasAttribute('data-theme-chosen')) paint(q.matches ? 'dark' : 'light'); });
     })();
   </script>
 
@@ -173,6 +188,16 @@
       --riso-mask: url("assets/images/paper-texture.webp");
       --riso-grain-size: var(--grain-size);
 
+      /* Dark mode MONOTONE for the headings (replaces the yellow / magenta hue shift there; light mode is untouched). In dark the heading text is ONE ink
+         --riso-duo-ink and ONE blurred plate behind it (--riso-duo-shadow, the same colour by default, offset --riso-duo-x / -y, opacity --riso-duo-a, blur --riso-duo-blur, with the paper grain on it):
+         a single-ink print with a soft bleed, no hue shift. Set the shadow to another colour and offsets for a duotone. Plain colours, only used in dark mode. */
+      --riso-duo-ink: #e6dcc0;
+      --riso-duo-shadow: #e6dcc0;
+      --riso-duo-x: 0px;
+      --riso-duo-y: 0px;
+      --riso-duo-a: .75;
+      --riso-duo-blur: 3px;
+
       /* Riso print on pictures: a live SVG filter (#riso-photo, after the footer), so the pictures stay as they are and the effect can be tweaked in the
          editor (Page & background > Photo riso). OFF until the editor writes --riso-photos: url(#riso-photo) (the portrait, the Slow Food card
          picture and the embed photos; not the album covers or icons) or --riso-photo on one picture. The plates print in these inks (keys from the table in the script), shifted by --riso-photo-shift,
@@ -200,8 +225,16 @@
       --glass: rgb(242 238 234 / .05);       /* #F2EEEA @ 5%  */
       --glass-hover: rgb(255 129 3 / .2);    /* #FF8103 @ 20% */
       --glass-press: rgb(0 180 255 / .2);    /* #00B4FF @ 20% */
+      /* Buttons and link plates REST orange and turn OFF-WHITE on hover / focus (blue while pressed). --glass-hover stays the old orange for the embed cards. */
+      --btn-rest: rgb(255 129 3 / .2);       /* #FF8103 @ 20%: a clickable plate at rest */
+      --btn-hover-rgb: 255 255 255;          /* off-white on hover (the dark theme sets its own: a light glow, not a white slab) */
+      --btn-hover-a: .9;
+      --btn-hover: rgb(var(--btn-hover-rgb) / var(--btn-hover-a));
 
-      --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14'%3E%3Cpath d='M0 7h22M16 1l6 6-6 6' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+      /* Link pills are framed like the grid is printed: a cyan ring and a magenta ring, the magenta registered 1px above the cyan, multiplied (overlaps come out
+         blue). Between the grid's shipped pale inks and the full-strength reference print, so a 1px line still reads. */
+      --btn-ink-c: #7cd4f0;
+      --btn-ink-m: #f3b9da;
       /* Side gutter inside the page column. Phones and tablets: ~5.5% of the width (about 20px on a phone, 42px on a tablet).
          From 1100px up it is a fixed 5.25rem (see the media query below), so the desktop layout is one rigid design that
          scales as a whole with the root font size. */
@@ -228,8 +261,8 @@
        brown ink (L .33) into cream (.92), and keeps every colour in between in the same order. Tune the whole mode with --dk-a / --dk-b. To set one dark colour by hand, set its --dark-* token (--dark-bg, --dark-ink, …: the editor's
        "Dark mode" row under each colour); unset, the twin is the formula.
        Not mapped on purpose: --accent, the hover / press tints (--glass-hover / -press) and the riso yellow and magenta plates, which read well on
-       both papers. The grid inks print with SCREEN instead of multiply in the dark (light ink on dark paper), the riso text ink is kept light
-       (--dk-ink-floor), and the grain stays as it is. The mode is <html data-theme="dark|light">, set before first paint by the script in <head>
+       both papers. The grid inks print with SCREEN instead of multiply in the dark (light ink on dark paper), the headings
+       print as a duotone (see --riso-duo-*), and the grain stays as it is. The mode is <html data-theme="dark|light">, set before first paint by the script in <head>
        from the OS setting. It is wrapped in @supports because it needs relative colours (the heading riso plates need them too), and it is
        left out of print and forced colours. Edits made in the editor to single elements' colours get a dark twin written by the editor
        (see "Dark twins" in the editor block). */
@@ -240,7 +273,6 @@
       --dk-paper-lift: .055;       /* the paper sits a little lighter than the page in light mode; in dark it is lifted by this much to sit level with it */
       --dk-grid-l: .17;            /* dark grid lines: lightness of the two inks (they are screened onto the paper) */
       --dk-grid-c: 1.7;            /* ... and how much their light-mode chroma is multiplied */
-      --dk-ink-floor: .85;         /* the riso text ink is never darker than this on the dark paper */
       --c-bg: var(--bg); --c-paper: var(--paper); --c-ink: var(--ink); --c-muted: var(--muted); --c-green: var(--green); --c-rule: var(--rule);
       --c-outline: var(--outline); --c-ink-c: var(--ink-c); --c-ink-m: var(--ink-m); --c-glass: var(--glass);
     }
@@ -262,12 +294,22 @@
           color-scheme: dark;
           --c-bg: var(--d-bg); --c-paper: var(--d-paper); --c-ink: var(--d-ink); --c-muted: var(--d-muted); --c-green: var(--d-green); --c-rule: var(--d-rule);
           --c-outline: var(--d-outline); --c-ink-c: var(--d-ink-c); --c-ink-m: var(--d-ink-m); --c-glass: var(--d-glass);
+          --btn-hover-rgb: 255 253 248; --btn-hover-a: .16;   /* off-white on dark paper is a soft light glow */
         }
         :root[data-theme="dark"] body::before { background-blend-mode: screen; }
-        /* The riso text ink is worked out on the heading itself, not on the root, because a single heading can set its own --riso-ink. */
-        :root[data-theme="dark"] [data-riso] { color: oklab(from var(--riso-ink) max(l, var(--dk-ink-floor)) a b); }
-        /* Overprinted plates mix by multiplying on light paper; on dark paper the same inks add light, so they screen. */
-        :root[data-theme="dark"] [data-riso]::before, :root[data-theme="dark"] [data-riso]::after { mix-blend-mode: screen; }
+        @media (prefers-contrast: no-preference) {
+          /* DUOTONE headings: no hue shift in dark. The text is the dark base ink and the one remaining plate (the one that is magenta in light mode) is the light shadow behind
+             it; the yellow plate is off. Increased contrast keeps the plain, plate-free heading (its own media block hides the plates). */
+          /* !important and :not(#x) (an id's worth of specificity): a colour set on one heading in the editor, and its generated dark twin, would otherwise keep that heading out of the
+             duotone (the sub-headline and #between-h have their own). To colour one heading differently in dark, set --riso-duo-ink on it. */
+          :root[data-theme="dark"] [data-riso]:not(#x) { color: var(--riso-duo-ink) !important; }
+          :root[data-theme="dark"] [data-riso]::before { display: none; }
+          :root[data-theme="dark"] [data-riso]::after {
+            z-index: -1; mix-blend-mode: normal; filter: blur(var(--riso-duo-blur));
+            color: rgb(from var(--riso-duo-shadow) r g b / var(--riso-duo-a));
+            translate: var(--riso-duo-x) calc(var(--riso-duo-y) + var(--riso-dy, 0px));
+          }
+        }
       }
     }
     * { box-sizing: border-box; }
@@ -396,7 +438,7 @@
     .glass:focus-visible { -webkit-mask-image: none; mask-image: none; }
     /* Plates that aren't clickable (everything frosted except links, buttons and the album card) are blurred much harder than the
        clickable ones: --blur-static against --blur. Set on the plate itself, so it also beats a --blur inherited from a section. */
-    .glass:not(a, button, .release) { --blur: var(--blur-static); }
+    .glass:not(a, button) { --blur: var(--blur-static); }
 
     /* ---------- hero ---------- */
     .hero { position: relative; padding-block: .6rem 4.5rem; }
@@ -431,34 +473,55 @@
     .arrows { list-style: none; margin: 4.2rem 0 0; padding: 0; font-size: .95rem; }
     .arrows li { display: flex; align-items: center; gap: .15rem; width: max-content; margin: .3rem 0; }
 
-    /* Arrow link: the arrow sits inside the pill, so the hover/press tint covers arrow + label. */
+    /* Pill link. (The class is still called .arrow-link: the editor's saved tweaks are keyed on it.) The orange arrow that used to sit inside the pill is
+       gone, so the label starts where the arrow was. The pill is framed the way the grid is printed: its border is the cyan plate, and ::after is the
+       magenta plate, registered 1px above it and multiplied (the multiply stays inside the plate, so it only mixes the two rings). A plate with a border
+       keeps a crisp edge (the soft-edge script skips it), which is what shows the frame. */
     .arrow-link {
       --gx: 1.1em; --gy: .5em; --gr: 999px;
-      display: inline-flex; align-items: center; gap: .7em; text-decoration: none;
+      position: relative;
+      display: inline-flex; align-items: center; text-decoration: none;
+      border: 1px solid var(--btn-ink-c);
     }
-    .arrow-link::before {
-      content: ""; flex: none; width: 1.6em; height: .95em; background: var(--accent);
-      -webkit-mask: var(--arrow) center / contain no-repeat;
-              mask: var(--arrow) center / contain no-repeat;
+    .arrow-link::after {
+      content: ""; position: absolute; inset: -1px; border: 1px solid var(--btn-ink-m); border-radius: inherit;
+      translate: 0 -1px; mix-blend-mode: multiply; pointer-events: none;
+    }
+    /* Increased contrast, forced colours and print: one solid, readable ring instead of two pale plates. */
+    @media (prefers-contrast: more), print, (forced-colors: active) {
+      .arrow-link { border-color: var(--rule); }
+      .arrow-link::after { display: none; }
     }
 
-    /* The words after a link drift in (from slightly lower-right and tilted) on hover/focus
-       and drift out again on leave. On touch screens they are simply always shown. */
-    .aside {
-      --gx: .8em; --gy: .3em; --gr: 999px;
-      display: inline-block; color: var(--c-ink);
-      opacity: 0; transform: translate(.9rem, .6rem) rotate(-8deg); transform-origin: left center;
-      transition: opacity .25s ease-in, transform .25s ease-in;
-      pointer-events: none;
+    /* The hero links are ONE pill that grows into a phrase. At rest the pill is orange (the button token --btn-rest). On hover or keyboard focus it extends to
+       take in the words that follow ("Design" becomes "Design by day,"), in normal word spacing, and the new part fades from the pill's orange to off-white, so it
+       reads as a word forming into a phrase, not as two boxes. Pressed, the whole pill turns blue (--glass-press). Tablet and phone (no hover) start in the hovered
+       state. The words are a span INSIDE the link, so the pill, its riso ring, the click target and the press colour are one element; the span is collapsed
+       (max-width 0) at rest and stretches to the pill's edge when open (negative margin + padding cover the pill's own padding). The span is not a .glass plate and
+       the liquid cursor layer ignores these links (see pick() in the script): it would pour a second orange tint over the gradient. */
+    .arrows .aside {
+      display: inline-block; white-space: nowrap; overflow: hidden;
+      --open: 6.5em;   /* the open width: just over each row's own text (set per row below), so the growth is spread over the whole transition */
+      max-width: 0; opacity: 0; padding: var(--gy) 0; margin: calc(-1 * var(--gy)) 0;
+      border-radius: 0 999px 999px 0;
+      background: linear-gradient(to right, transparent 0, var(--btn-hover) 88%);   /* --btn-hover: the themed off-white */
+      transition: max-width .6s cubic-bezier(.3, .1, .2, 1), padding .6s cubic-bezier(.3, .1, .2, 1), margin .6s cubic-bezier(.3, .1, .2, 1), opacity .35s ease;
     }
-    .arrows li:hover .aside, .arrows li:focus-within .aside {
-      opacity: 1; transform: none; transition: opacity .22s ease-out, transform .22s ease-out;
+    .arrows .arrow-link:is(:hover, :focus-visible) .aside, :root[data-editing] .arrows .aside {   /* data-editing: the page editor's preview shows the open state */
+      max-width: var(--open); opacity: 1; padding-left: .3em; padding-right: var(--gx); margin-right: calc(-1 * var(--gx));
     }
-    @media (hover: none) { .aside { opacity: 1; transform: none; } }
-    :root[data-motion="reduced"] .aside { transform: none; transition: opacity .15s; }
-    @media (prefers-reduced-motion: reduce) {
-      :root:not(.js) .aside { transform: none; transition: opacity .15s; }
+    @media (hover: none) {
+      .arrows .aside { max-width: var(--open); opacity: 1; padding-left: .3em; padding-right: var(--gx); margin-right: calc(-1 * var(--gx)); }
     }
+    .arrows li:nth-child(1) .aside { --open: 4.55em; }
+    .arrows li:nth-child(2) .aside { --open: 5.3em; }
+    .arrows li:nth-child(3) .aside { --open: 6.5em; }
+    /* The global button rules (below, and later in the file) turn a hovered plate off-white, or transparent with the liquid cursor running. These links keep their
+       orange when hovered (only the extension fades to off-white) and turn blue when pressed: .glass in the selector makes them win over those rules whatever the order. */
+    :root .arrows a.arrow-link.glass:is(:hover, :focus-visible) { --fill: var(--btn-rest); }
+    :root .arrows a.arrow-link.glass:active { --fill: var(--glass-press); }
+    :root .arrows a.arrow-link.glass:active .aside { background: none; }
+    :root[data-motion="reduced"] .arrows .aside { transition: opacity .15s; }
 
     .portrait {
       --gx: .5rem; --gy: .5rem; --gr: 1.5rem;
@@ -480,9 +543,14 @@
 
     /* ---------- reduce-motion toggle (top right of the page) ----------
        First thing in the tab order, so someone who needs it can reach it before anything moves. */
+    /* The two toggles (Reduce Motion first, so it stays first in the tab order, then Dark Mode) sit in one flex row at the top right. Both are .motion-toggle plates. */
+    .toggles {
+      position: absolute; top: .9rem; right: max(.9rem, calc(var(--pad) * .5)); z-index: 3;
+      display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .5rem;
+    }
+    :root:not(.js) .toggles { display: none; }
     .motion-toggle {
       --gx: .9em; --gy: .55em; --gr: 999px;
-      position: absolute; top: .9rem; right: max(.9rem, calc(var(--pad) * .5)); z-index: 3;
       display: inline-flex; align-items: center; gap: .6em;
       border: 0; margin: 0; font: 500 .8rem/1 var(--text); color: var(--c-ink); cursor: pointer;
     }
@@ -532,37 +600,16 @@
     /* ---------- music ---------- */
     .label { --gx: .8em; --gy: .5em; --gr: 999px; font: 500 .78rem/1 var(--text); letter-spacing: .18em; text-transform: uppercase; margin: 2rem 0 .8rem; }
     .music-intro { --gx: 1.1rem; --gy: .8rem; --gr: 1rem; max-width: 40rem; margin: 0 0 .4rem; }
-    .release {
-      --gx: 0; --gy: 0; --gr: .4rem;
-      position: relative; display: grid; grid-template-columns: minmax(0, 11.7rem) 1fr;
-      border: 1px solid var(--c-outline); overflow: hidden; width: auto; max-width: 44rem;
-      transition: transform .25s, box-shadow .25s, background-color .18s;
+    /* Earlier releases: the four covers and their caption are ONE framed component. */
+    .earlier-grid {
+      --gx: .9rem; --gy: .9rem; --gr: 1rem;
+      width: 100%; max-width: 44rem; margin: 1.3rem 0 0; border: 1px solid var(--btn-ink-c);
     }
-    .release:hover { box-shadow: 0 8px 18px rgba(0,0,0,.14); }
-    :root:not([data-motion="reduced"]) .release:hover { transform: translateY(-3px); }
-    .release img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 1; }
-    .release .body { padding: 1rem 1.2rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 11.7rem; }
-    .release h3 { font: 600 1.4rem/1.2 var(--display); letter-spacing: .1em; margin: 0; }
-    .release h3 a { text-decoration: none; }
-    .release h3 a::after { content: ""; position: absolute; inset: 0; }   /* whole card is the link */
-    .release .meta { font: 500 .72rem/1.4 var(--display); letter-spacing: .2em; text-transform: uppercase; margin: .3rem 0 0; }
-    .release .latest { font: 500 .62rem/1 var(--display); letter-spacing: .22em; text-transform: uppercase; margin: 0; }
-    .release .play {
-      position: absolute; right: 1.1rem; bottom: .9rem; width: 1.4rem; height: 1.4rem;
-      border: 1.5px solid var(--c-ink); border-radius: 50%;
-      pointer-events: none;   /* clicks fall through to the card link */
-    }
-    .release .play::after {
-      content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-35%, -50%);
-      border-left: .42rem solid var(--c-ink); border-top: .28rem solid transparent; border-bottom: .28rem solid transparent;
-    }
-    .tiles { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; max-width: 44rem; }
-    .tiles a {
-      --gx: .4rem; --gy: .4rem; --gr: .8rem;
-      display: block; width: auto;
-    }
+    .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+    .tiles a { display: block; }
+    .earlier-cap { margin: .85rem 0 0; font-size: .9rem; line-height: 1.5; color: var(--c-muted); }
     /* The lift and the drop shadow sit on the <li>, not the link: the link's soft-edge mask would clip a shadow drawn outside it. */
-    .tiles li { border-radius: .8rem; transition: transform .25s, box-shadow .25s; }
+    .tiles li { border-radius: .5rem; transition: transform .25s, box-shadow .25s; }
     .tiles li:hover { box-shadow: 0 8px 16px rgba(0,0,0,.2); }
     .tiles li:has(a:focus-visible) { box-shadow: 0 8px 16px rgba(0,0,0,.2); }
     :root:not([data-motion="reduced"]) .tiles li:hover { transform: translateY(-4px); }
@@ -584,7 +631,6 @@
 
     /* ---------- intro line, buttons under a paragraph, quick answers ---------- */
     .intro { --gx: 1.1rem; --gy: .8rem; --gr: 1rem; max-width: 40rem; margin: 0 0 .4rem; }
-    .cta { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: 1.2rem 0 0; font-size: .95rem; }
     .ux .aka { --gx: 1rem; --gy: .55rem; --gr: .9rem; font-size: .9rem; color: var(--c-muted); margin: 1rem 0 0; max-width: 34rem; }
     .qa { --gx: 1.3rem; --gy: 1.1rem; --gr: 1.2rem; max-width: 40rem; margin: 0; }
     .qa dt { font: 600 1rem/1.4 var(--display); letter-spacing: .01em; margin: 0 0 .2rem; }
@@ -592,9 +638,9 @@
     .qa dd:last-child { margin-bottom: 0; }
     /* Spacing between sections after the music section moved first and Quick answers was added. The editor's nudges below move things
        with `translate` (which doesn't change the flow), so the gaps are set here with margins, one set per editor breakpoint. */
-    @media (min-width: 1100px) { #ux-portfolio { margin-top: 9rem; } #in-between { margin-top: -5rem; } #quick-answers { margin-top: 8rem; } }
-    @media (min-width: 721px) and (max-width: 1099px) { #quick-answers { margin-top: 2rem; } }
-    @media (max-width: 720px) { .intro-wrap { margin-bottom: 3.2rem; } #quick-answers { margin-top: -3rem; } }
+    @media (min-width: 1100px) { #ux-portfolio { margin-top: 7.75rem; } #in-between { margin-top: -5rem; } #quick-answers { margin-top: 8rem; } }
+    @media (min-width: 721px) and (max-width: 1099px) { #ux-portfolio { margin-top: -2.73rem; } #quick-answers { margin-top: 2rem; } }
+    @media (max-width: 720px) { .intro-wrap { margin-bottom: 3.2rem; } #ux-portfolio { margin-top: .57rem; } #quick-answers { margin-top: -3rem; } }
 
     /* ---------- in between ---------- */
     .between { text-align: center; padding-bottom: 1.6rem; }
@@ -607,7 +653,7 @@
     #riso-photo-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
     @media screen and (prefers-contrast: no-preference) {
       :where(img) { filter: var(--riso-photo,); }
-      :is(.portrait, .release, .embed) { --riso-photo: var(--riso-photos,); }
+      :is(.portrait, .embed) { --riso-photo: var(--riso-photos,); }
     }
 
     /* ---------- personal projects (embeds) ----------
@@ -723,22 +769,19 @@
     .strip-line { border: 0; height: 2px; background: var(--c-rule); margin: 0 auto; max-width: 56rem; }
 
     /* ---------- hover / press / keyboard focus ----------
-       Clickable plates (links, buttons, the album card) tint orange on hover and blue on press.
+       Clickable plates (links and buttons) rest orange, turn off-white on hover and blue on press.
        Plates that aren't clickable do nothing on hover. Hover only applies where a real hover exists
        (not on touch, where it would stick after a tap).
        With the cursor effects running (html.fx) the tint is drawn by the liquid layer instead
        (see the script), so these plain CSS tints are the fallback: reduced motion, touch,
        contrast modes, or no JS. Keyboard focus always uses the plate itself. */
+    :is(a, button).glass { --fill: var(--btn-rest); }
     @media (hover: hover) {
-      :root:not(.fx) :is(a, button).glass:hover, :root:not(.fx) .release:hover { --fill: var(--glass-hover); }
+      :is(a, button).glass:hover { --fill: var(--btn-hover); }
+      :root.fx :is(a, button).glass:hover { --fill: transparent; }   /* the liquid layer pours the off-white tint from behind the plate */
     }
-    :is(a, button).glass:focus-visible { --fill: var(--glass-hover); }
-    :root:not(.fx) :is(a, button).glass:active, :root:not(.fx) .release:active { --fill: var(--glass-press); }
-    /* Whole-card link: ring the card instead of just the title. */
-    @supports selector(:has(*)) {
-      .release:has(a:focus-visible) { --fill: var(--glass-hover); outline: 2px solid var(--c-ink); outline-offset: 3px; }
-      .release a:focus-visible { outline: none; }
-    }
+    :is(a, button).glass:focus-visible { --fill: var(--btn-hover); }
+    :root:not(.fx) :is(a, button).glass:active { --fill: var(--glass-press); }
 
     /* ---------- reveal on scroll (content stays visible without JS) ----------
        Each glass item fades in on its own. Fading a whole section with opacity would stop
@@ -770,7 +813,7 @@
     /* ---------- accessibility fallbacks ---------- */
     /* Increased contrast / reduced transparency: solid plates, no blur, calmer grid. */
     @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
-      :root { --glass: rgb(242 238 234 / .92); --glass-hover: #f5d8bc; --glass-press: #c2e2ee; }
+      :root { --glass: rgb(242 238 234 / .92); --glass-hover: #f5d8bc; --glass-press: #c2e2ee; --btn-rest: #f5d8bc; --btn-hover-a: 1; }
       .glass { -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; }   /* crisp, solid plates */
     }
     /* Increased contrast: pale inks, and no grain, so text sits on clean paper. */
@@ -793,159 +836,223 @@
       a.glass:hover, a.glass:focus-visible { outline: 2px solid Highlight; }
     }
 
+    /* ---------- Slow Food banner: a call to action for the album site, with the video as its picture (not a player) ----------
+       The whole thing is dark whatever the theme, because the video is. The text sits on a left-to-right scrim; the two buttons are the usual pills,
+       recoloured for a dark ground. On phones the video goes on top and the text below it (a scrim over a small video would hide it). */
+    .banner {
+      position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end;
+      min-height: 22rem; margin: 1.8rem 0 0; border: 1px solid var(--btn-ink-c); border-radius: 1.1rem;
+      background: #15110e; color: #fff;
+    }
+    .banner-media { position: absolute; inset: 0; }
+    .banner-video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+    .banner::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background: linear-gradient(90deg, rgba(14,10,8,.92) 0%, rgba(14,10,8,.72) 38%, rgba(14,10,8,.12) 78%, rgba(14,10,8,0) 100%),
+                  linear-gradient(0deg, rgba(14,10,8,.5), rgba(14,10,8,0) 45%);
+    }
+    .banner-body { padding: 2rem 2.2rem; max-width: 29rem; }
+    .banner .banner-kicker { margin: 0 0 .7rem; font: 500 .72rem/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: #ffc9a0 !important; }
+    .banner h3 { margin: 0 0 .8rem; font: 600 clamp(1.8rem, 3.4vw, 2.5rem)/1.12 var(--display); letter-spacing: -.01em; color: #fff; text-wrap: balance; }
+    :root .banner h3 { text-shadow: none; }   /* no flat riso plates on a dark picture */
+    .banner .banner-copy { margin: 0 0 1.3rem; font-size: .95rem; line-height: 1.6; color: rgba(255,255,255,.9) !important; }
+    .banner-cta { display: flex; flex-wrap: wrap; gap: .6rem .8rem; }
+    .banner .arrow-link { color: #fff !important; border-color: rgba(255,255,255,.6); --fill: rgb(255 129 3 / .4); }
+    .banner .arrow-link::after { display: none; }
+    :root .banner .arrow-link.glass:is(:hover, :focus-visible) { --fill: rgb(255 253 248 / .95); color: #3c341e !important; }   /* beats the liquid-mode hover rule, which would leave the plate see-through over the video */
+    .banner-pause {
+      position: absolute; right: .9rem; bottom: .9rem; z-index: 2; width: 2.6rem; height: 2.6rem; padding: 0; display: grid; place-items: center;
+      border: 1px solid rgba(255,255,255,.6); border-radius: 50%; background: rgba(14,10,8,.55); color: #fff; cursor: pointer;
+    }
+    .banner-pause::before { content: ""; width: .5rem; height: .9rem; border-left: .26rem solid currentColor; border-right: .26rem solid currentColor; }   /* pause */
+    .banner[data-paused] .banner-pause::before { width: 0; height: 0; margin-left: .2rem; border: .5rem solid transparent; border-left: .8rem solid currentColor; border-right: 0; }   /* play */
+    .banner-pause:hover, .banner-pause:focus-visible { background: rgba(255,253,248,.95); color: #3c341e; }
+    .banner-pause:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    :root:not(.js) .banner-pause { display: none; }
+    @media (max-width: 720px) {
+      .banner { display: block; min-height: 0; }
+      .banner-media { position: relative; inset: auto; aspect-ratio: 16 / 9; }
+      .banner::before { display: none; }
+      .banner-body { max-width: none; padding: 1.3rem 1.2rem 1.5rem; }
+    }
+    @media (forced-colors: active) { .banner { border-color: CanvasText; } .banner-pause { border-color: ButtonText; background: ButtonFace; color: ButtonText; } }
+
+    /* ---------- one left edge ----------
+       The frosted plates are nearly invisible, so the eye lines up what is drawn on them: the first letter of a heading or paragraph, the edge of a pill or
+       a framed component. A plate pads its text inwards, so it hangs out into the margin by its own padding (--gx) and the text starts exactly on the
+       column's left edge; pills and framed components (they draw their own edge) start there themselves. Centred sections are left alone. */
+    :is(.hero, .intro-wrap, section.block:not(.between)) .glass:not(.arrow-link, .pill, .earlier-grid, .portrait, .art, .aside, .banner *) { margin-left: calc(var(--gx, .5em) * -1); }
+
+    /* ---------- phone buttons ----------
+       16px text on every button and link pill, and the same gap (--btn-gap) between stacked or wrapped ones, so a thumb can tell them apart. */
+    @media (max-width: 720px) {
+      :root { --btn-gap: .8rem; }
+      :is(.arrow-link, .pill, footer nav a, .motion-toggle) { font-size: 16px; }
+      .arrows li, .links li { margin-block: var(--btn-gap); }   /* stacked margins collapse, so each one carries the whole gap */
+      .banner-cta { gap: var(--btn-gap); }
+      footer nav { gap: var(--btn-gap); }
+    }
+
     /* ===== editor tweaks: start (managed by /editor/; safe to hand-edit) ===== */
-    :root { --grain: 0.2 !important; --text: "Merriweather", Georgia, "Times New Roman", serif !important; --blur: 8px !important; --blur-static: 2px !important; --riso-z: 1 !important; --riso-blend: multiply !important; --riso-text: 0.5 !important; --riso-magenta-shift: 1px !important; --riso-magenta: #be2d74 !important; --riso-grain-size: 680px !important; --ink: #3c341e !important; --riso-magenta-blur: 0.8px !important; --riso-yellow-blur: 0.5px !important; --riso-photos: url(#riso-photo) !important; --riso-photo-shift: 1px !important; --riso-photo-strength: 0.3 !important; --cell: round(2rem, 1px) !important; --lv: round(max(2px, calc(round(2rem, 1px) * .036)), 1px) !important; --lc: round(max(2px, calc(round(2rem, 1px) * .044)), 1px) !important; --grain-size: 800px !important; }
+    :root { --grain: 0.16 !important; --text: "Merriweather", Georgia, "Times New Roman", serif !important; --blur: 8px !important; --blur-static: 2px !important; --riso-z: 1 !important; --riso-blend: multiply !important; --riso-text: 0.5 !important; --riso-magenta-shift: 1px !important; --riso-magenta: #be2d74 !important; --riso-grain-size: 770px !important; --ink: #3c341e !important; --riso-magenta-blur: 0.8px !important; --riso-yellow-blur: 0.5px !important; --riso-photos: url(#riso-photo) !important; --riso-photo-shift: 1px !important; --riso-photo-strength: 0.3 !important; --cell: round(3rem, 1.5px) !important; --lv: round(max(2px, calc(round(2rem, 1px) * .036)), 1px) !important; --lc: round(max(2px, calc(round(2rem, 1px) * .044)), 1px) !important; --grain-size: 800px !important; }
     .ed-deco { position: absolute !important; pointer-events: none !important; user-select: none !important; margin: 0 !important; }
     .ed-deco-tj9q { left: 35% !important; top: 144.0221rem !important; z-index: -1 !important; width: 12rem !important; }
     .ed-deco-1it7 { left: 35% !important; top: 70.6165rem !important; z-index: -1 !important; width: 12rem !important; }
     .ed-deco-d6un { left: 35% !important; top: 29.8291rem !important; z-index: -1 !important; width: 12rem !important; }
     #between-h { text-decoration-line: none !important; }
+    #projects-h { font-weight: 700 !important; font-size: 0.9184rem !important; }
+    .ed-image-yu7y { width: 12rem !important; }
+    #theme-toggle { font-size: 0.7143rem !important; }
+    #motion-toggle { font-size: 0.7143rem !important; }
+    .ed-deco-afkx { left: 35% !important; top: 69.8274rem !important; z-index: 20 !important; width: 12rem !important; rotate: 12deg !important; border-radius: 0.6122rem !important; box-shadow: 0px 4px 12px 4px rgb(0 0 0 / 0.25) !important; }
+    [data-ed="big-3n26"] { font-size: 0.9949rem !important; }
+    [data-ed="lede-akwa"] { font-size: 1.8367rem !important; }
+    [data-ed="dt-uhld"] { font-size: 1.2245rem !important; }
+    [data-ed="dt-qkt2"] { font-size: 1.2245rem !important; }
+    [data-ed="dt-949w"] { font-size: 1.2245rem !important; }
+    [data-ed="dt-k4i7"] { font-size: 1.2245rem !important; }
+    [data-ed="dd-151f"] { font-weight: 300 !important; }
+    [data-ed="dd-xglt"] { font-weight: 300 !important; }
+    [data-ed="dd-b65v"] { font-weight: 300 !important; }
+    [data-ed="dd-c470"] { font-weight: 300 !important; }
+    [data-ed="main-x2hk"] { translate: 0rem 9.3925rem !important; }
     @media (max-width: 720px) {
-      .ed-deco-d6un { translate: -10.8928rem 86.9646rem !important; scale: 0.4 !important; }
+      .ed-deco-d6un { translate: -11.6428rem 97.2499rem !important; scale: 0.4 !important; }
       #ux-h { translate: 0rem -1.0704rem !important; }
-      div.ux { translate: 0rem -1.0704rem !important; }
-      #music-projects { translate: 0rem -2.2131rem !important; }
-      #in-between { translate: 0rem -1.8557rem !important; }
-      footer.wrap { translate: 0rem -3.3726rem !important; }
-      .ed-deco-tj9q { translate: -2.3215rem 31.7514rem !important; scale: 0.5 !important; }
-      .ed-deco-1it7 { translate: -10.3571rem -21.1775rem !important; scale: 0.5 !important; }
-      body { height: 353.79rem !important; }
+      #in-between { translate: 0rem 1.1438rem !important; }
+      .ed-deco-tj9q { translate: -1.9287rem 44.1795rem !important; scale: 0.5 !important; }
+      .ed-deco-1it7 { translate: -10.3571rem -17.8208rem !important; scale: 0.5 !important; }
+      body { height: 379.5693rem !important; }
       .projects { translate: 0rem -2.9141rem !important; }
-      #music-h { translate: 0rem 1.6429rem !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2.5px !important; --riso-magenta-x: 2px !important; --riso-magenta-a: 0.3 !important; }
-      p.music-intro.glass { translate: 0rem 1.6429rem !important; font-size: 1.1429rem !important; }
-      article.release.glass { translate: 0rem 1.6429rem !important; }
-      ul.tiles { translate: 0rem 1.6429rem !important; }
-      p.earlier.glass { translate: 0rem 1.5715rem !important; font-size: 1rem !important; }
-      a.pill.glass { translate: 0rem 1.5715rem !important; font-size: 1rem !important; }
-      div.portrait.glass > img { width: 14.5357rem !important; height: 9.7214rem !important; translate: 5.0001rem -2.25rem !important; }
-      #ux-portfolio { translate: 0rem 1.3572rem !important; }
-      #between-h { translate: 0rem -2.7141rem !important; text-decoration-line: none !important; }
-      ul.arrows { font-size: 1.0714rem !important; }
-      main { translate: 0rem -4.7144rem !important; }
-      h1.glass { --riso-magenta-y: 2px !important; --riso-magenta-x: 3px !important; --riso-yellow-a: 1 !important; font-size: 4.5714rem !important; }
-      p.lede.glass { --riso-yellow-a: 0.6 !important; --riso-magenta-y: 2px !important; --riso-magenta-a: 0.3 !important; --riso-magenta-x: 1px !important; --riso-yellow-y: -1.5px !important; font-size: 1.7143rem !important; }
-      #riso-photo-defs { translate: 0rem -18.2134rem !important; }
-      p.small { font-size: 1.1429rem !important; translate: 0rem 0.5rem !important; }
+      #music-h { --riso-yellow-a: 1 !important; --riso-magenta-y: 2.5px !important; --riso-magenta-x: 2px !important; --riso-magenta-a: 0.3 !important; }
+      #ux-portfolio { translate: 0rem 4.3567rem !important; }
+      #between-h { translate: 0rem -0.3927rem !important; text-decoration-line: none !important; }
+      #riso-photo-defs { translate: 0rem -15.2853rem !important; }
       img.art.glass { width: 17.8214rem !important; height: 13.0179rem !important; translate: -0.0357rem -0.7143rem !important; }
       div.copy.glass { translate: 0rem -3.4999rem !important; }
       ul.links { translate: 0rem -2.9999rem !important; }
       div.ux > div { translate: 0rem 0.2857rem !important; }
-      p.big { translate: 0rem 0.5rem !important; font-size: 1.1429rem !important; }
-      p.aka.glass { translate: 0rem -2.9999rem !important; }
-      #quick-answers { translate: 0rem -0.9283rem !important; }
-      div.cta { translate: 0rem 1.3571rem !important; }
-      [data-ed="glass-78zx"] { translate: 0rem -0.5712rem !important; font-size: 1.2857rem !important; }
-      [data-ed="aside-hb3n"] { translate: -0.9282rem -0.4998rem !important; font-size: 1.2857rem !important; }
-      [data-ed="aside-9am6"] { translate: -1.5708rem -0.2856rem !important; font-size: 1.2857rem !important; }
-      [data-ed="glass-b61h"] { translate: 0rem -0.2856rem !important; font-size: 1.2857rem !important; }
-      [data-ed="label-gdo6"] { translate: 0rem 1.6429rem !important; font-size: 0.9643rem !important; }
-      [data-ed="label-ppqu"] { translate: 0rem 1.5715rem !important; font-size: 1rem !important; }
-      [data-ed="aside-4o20"] { font-size: 1.2857rem !important; translate: -1.5708rem 0rem !important; }
-      [data-ed="glass-o4vf"] { font-size: 1.2857rem !important; }
-      [data-ed="glass-m26p"] { font-size: 1.1429rem !important; }
-      [data-ed="glass-0r68"] { font-size: 1.1429rem !important; }
+      #quick-answers { translate: 0rem 2.0712rem !important; }
+      .ed-image-yu7y { width: 18.9643rem !important; height: 17.7rem !important; translate: 0.0357rem 1.0357rem !important; }
+      #theme-toggle { height: 1.6429rem !important; }
+      #motion-toggle { height: 1.7143rem !important; }
+      #music-projects { translate: 0rem 2.9995rem !important; }
+      .ed-deco-afkx { translate: 8.3214rem 31.6429rem !important; width: 8.5714rem !important; }
+      [data-ed="glass-78zx"] { font-size: 16px !important; translate: 0rem 1.2143rem !important; }
+      [data-ed="glass-b61h"] { font-size: 16px !important; translate: 0rem 1.2143rem !important; }
+      [data-ed="glass-o4vf"] { font-size: 16px !important; translate: 0rem 1.2143rem !important; }
+      [data-ed="glass-m26p"] { font-size: 16px !important; }
+      [data-ed="glass-0r68"] { font-size: 16px !important; }
+      [data-ed="small-8d0s"] { font-size: 1.1429rem !important; translate: 0rem 0.5rem !important; }
+      [data-ed="big-3n26"] { translate: 0rem 0.5rem !important; font-size: 1.1429rem !important; }
+      [data-ed="music-intro-eezg"] { font-size: 1.1429rem !important; }
+      [data-ed="aka-t7lm"] { translate: 0rem -2.9999rem !important; }
+      [data-ed="wrap-78ab"] { translate: 0rem -0.4445rem !important; }
+      [data-ed="lede-akwa"] { --riso-yellow-a: 0.6 !important; --riso-magenta-y: 2px !important; --riso-magenta-a: 0.3 !important; --riso-magenta-x: 1px !important; --riso-yellow-y: -1.5px !important; font-size: 1.7143rem !important; translate: 0rem -2.6786rem !important; }
+      [data-ed="arrows-yr76"] { font-size: 1.0714rem !important; translate: 0rem -0.0714rem !important; }
+      [data-ed="main-x2hk"] { translate: 0rem -4.7858rem !important; }
+      [data-ed="glass-vldz"] { --riso-magenta-y: 2px !important; --riso-magenta-x: 3px !important; --riso-yellow-a: 1 !important; font-size: 4.5714rem !important; translate: 0rem -1.7857rem !important; }
+      [data-ed="ux-gqo9"] { translate: 0rem -1.0704rem !important; }
+      [data-ed="hello-suv8"] { translate: 0rem -0.0714rem !important; }
+      [data-ed="portrait-v50x"] { translate: 0rem -0.0714rem !important; }
+      [data-ed="img-axb1"] { width: 14.5357rem !important; height: 9.7214rem !important; translate: 5.3215rem -0.0714rem !important; }
+      [data-ed="intro-qpjm"] { translate: 0rem 2.9995rem !important; }
     }
     @media (min-width: 721px) and (max-width: 1099px) {
-      .ed-deco-d6un { translate: -15.4671rem 74.2136rem !important; width: 5.2872rem !important; height: 1.2722rem !important; }
-      #ux-h { translate: 0rem 1.3148rem !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2px !important; --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; }
-      div.ux { translate: 0rem 1.3148rem !important; }
-      #music-projects { translate: 0rem 0.2768rem !important; }
-      #in-between { translate: 0rem 2.768rem !important; }
-      footer.wrap { translate: 0rem 1.9644rem !important; }
-      .ed-deco-tj9q { translate: 2.4221rem 1.834rem !important; scale: 0.55 !important; }
-      .ed-deco-1it7 { translate: -18.6505rem -31.1073rem !important; scale: 0.5 !important; }
-      body { height: 272.97rem !important; }
+      .ed-deco-d6un { translate: -16.436rem 70.4671rem !important; width: 5.2872rem !important; height: 1.2722rem !important; }
+      #ux-h { translate: 0rem 2.0068rem !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2px !important; --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; }
+      #in-between { translate: 0rem 3.46rem !important; }
+      .ed-deco-tj9q { translate: 2.4221rem -1.1868rem !important; scale: 0.55 !important; }
+      .ed-deco-1it7 { translate: -18.6505rem -34.452rem !important; scale: 0.5 !important; }
+      body { height: 272.5433rem !important; }
       .projects { translate: 0rem -0.7526rem !important; }
-      #music-h { translate: 0rem 3.114rem !important; --riso-magenta-y: 2px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; --riso-magenta-a: 0.3 !important; }
-      p.music-intro.glass { translate: 0rem 2.4912rem !important; font-size: 1.1073rem !important; width: 44.1869rem !important; max-width: none !important; }
-      article.release.glass { translate: 1.3495rem 2.4912rem !important; }
-      ul.tiles { translate: 0.9688rem 2.4912rem !important; }
-      p.earlier.glass { translate: 1.4532rem 2.4912rem !important; font-size: 1.1073rem !important; }
-      a.pill.glass { translate: 1.5224rem 2.4912rem !important; font-size: 0.9689rem !important; }
-      #between-h { text-decoration-line: none !important; translate: 0rem -0.5536rem !important; color: #6f662b !important; }
-      div.strip-outer { translate: 0rem -0.5536rem !important; }
-      h1.glass { --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; --riso-yellow-y: -1px !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2.5px !important; --riso-yellow-x: -3px !important; font-size: 5.8131rem !important; }
-      p.lede.glass { --riso-yellow-y: -1px !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; translate: 0.3114rem -0.5882rem !important; font-size: 2.7682rem !important; }
-      ul.arrows { font-size: 1.0727rem !important; translate: 0rem -1.2456rem !important; }
-      main { translate: 0rem -1.2456rem !important; }
-      div.portrait.glass { translate: 0rem -0.346rem !important; }
-      div.portrait.glass > img { translate: -4.7405rem 2.9758rem !important; }
-      h3 > a { opacity: 1 !important; }
-      p.small { font-size: 1.1073rem !important; translate: 0rem -1.038rem !important; }
+      #music-h { --riso-magenta-y: 2px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; --riso-magenta-a: 0.3 !important; }
+      #between-h { text-decoration-line: none !important; translate: 0rem 0.692rem !important; color: #6f662b !important; }
       img.art.glass { width: 22.8547rem !important; max-width: none !important; height: 16.2929rem !important; translate: -4.3945rem 5.3288rem !important; }
-      #riso-photo-defs { translate: 0rem -0.692rem !important; }
-      p.big { translate: 0rem -1.038rem !important; font-size: 1.1073rem !important; }
+      #riso-photo-defs { translate: 0rem -1.7992rem !important; }
       ul.links { translate: 0rem -1.038rem !important; }
-      p.aka.glass { translate: 0rem -1.038rem !important; }
-      div.cta { translate: 0rem 1.9376rem !important; }
       #ux-portfolio { translate: 0rem 1.9376rem !important; }
-      #quick-answers { translate: 0rem 1.9376rem !important; }
-      [data-ed="label-gdo6"] { translate: 0.6574rem 2.4912rem !important; font-size: 0.9689rem !important; }
-      [data-ed="label-ppqu"] { translate: 1.3148rem 2.4912rem !important; font-size: 0.9689rem !important; }
-      [data-ed="aside-hb3n"] { translate: -1.4532rem -0.2768rem !important; font-size: 1.1073rem !important; }
+      #quick-answers { translate: 0rem 2.2144rem !important; }
+      #personal-projects { translate: 0rem 0.493rem !important; }
+      #projects-h { translate: 0rem -2.3528rem !important; }
+      #qa-h { translate: 0rem -1.384rem !important; }
+      .ed-image-yu7y { translate: 33.4948rem -22.8373rem !important; width: 18.4706rem !important; height: 17.2964rem !important; }
+      .ed-deco-afkx { translate: 24.8788rem -19.0658rem !important; width: 9.6886rem !important; }
       [data-ed="glass-78zx"] { translate: 0rem -0.2768rem !important; font-size: 1.1073rem !important; }
       [data-ed="glass-b61h"] { font-size: 1.1073rem !important; }
       [data-ed="glass-o4vf"] { font-size: 1.1073rem !important; }
-      [data-ed="aside-4o20"] { font-size: 1.1073rem !important; translate: -1.5224rem 0rem !important; }
-      [data-ed="aside-9am6"] { font-size: 1.1073rem !important; translate: -1.5224rem 0rem !important; }
-      [data-ed="glass-0r68"] { font-size: 1.1073rem !important; }
-      [data-ed="glass-m26p"] { font-size: 1.1073rem !important; }
+      [data-ed="glass-0r68"] { font-size: 1.1073rem !important; translate: 0rem 2.9758rem !important; }
+      [data-ed="glass-m26p"] { font-size: 1.1073rem !important; translate: 0rem 2.9758rem !important; }
+      [data-ed="small-8d0s"] { font-size: 1.1073rem !important; translate: 0rem -1.038rem !important; }
+      [data-ed="big-3n26"] { translate: 0rem -1.038rem !important; font-size: 1.1073rem !important; }
+      [data-ed="music-intro-eezg"] { font-size: 1.1073rem !important; width: 44.1869rem !important; max-width: none !important; }
+      [data-ed="aka-t7lm"] { translate: 0rem 1.9378rem !important; }
+      [data-ed="wrap-78ab"] { translate: 0rem 0.8572rem !important; }
+      [data-ed="lede-akwa"] { --riso-yellow-y: -1px !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; translate: 0rem -0.5882rem !important; font-size: 2.7682rem !important; }
+      [data-ed="glass-vldz"] { --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; --riso-yellow-y: -1px !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2.5px !important; --riso-yellow-x: -3px !important; font-size: 5.8131rem !important; }
+      [data-ed="arrows-yr76"] { font-size: 1.0727rem !important; translate: 0rem -1.2456rem !important; }
+      [data-ed="main-x2hk"] { translate: 0rem -1.2456rem !important; }
+      [data-ed="portrait-v50x"] { translate: 0rem -0.346rem !important; }
+      [data-ed="strip-outer-5wiy"] { translate: 0rem 0.692rem !important; }
+      [data-ed="earlier-grid-p1nk"] { width: 50.263rem !important; max-width: none !important; height: 16.7289rem !important; }
+      [data-ed="ux-gqo9"] { translate: 0rem 2.0068rem !important; }
+      [data-ed="projects-intro-45b4"] { translate: 0rem -1.6608rem !important; }
+      [data-ed="embeds-oygu"] { translate: 0rem -1.6608rem !important; }
+      [data-ed="qa-1zjk"] { translate: 0rem -1.384rem !important; width: 34.0484rem !important; }
+      [data-ed="img-axb1"] { translate: -4.7405rem 2.9758rem !important; }
     }
     @media (min-width: 1100px) {
-      p.lede.glass { translate: 0.204rem 5.5157rem !important; font-weight: 300 !important; padding-top: 0rem !important; --riso-yellow-x: -2px !important; --riso-yellow-y: -0.5px !important; --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2px !important; --riso-magenta-x: 2px !important; font-size: 2.449rem !important; }
-      h1.glass { translate: 0.051rem 6.1787rem !important; --riso-yellow-x: -3px !important; --riso-yellow-y: -2px !important; --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; box-shadow: none !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 4px !important; }
-      #ux-portfolio { --blur: 2px !important; translate: 0rem -2.959rem !important; }
-      h3 > a { --blur: 2px !important; border-style: solid !important; border-top-width: 0px !important; border-right-width: 0px !important; border-bottom-width: 0px !important; border-left-width: 0px !important; border-color: #127998 !important; text-shadow: none !important; }
-      article.release.glass { --blur: 2px !important; translate: 0rem 1.1277rem !important; border-color: #8bcae0 !important; border-top-width: 2px !important; border-right-width: 2px !important; border-bottom-width: 2px !important; border-left-width: 2px !important; }
-      #ux-h { translate: -0.125rem -0.8253rem !important; --riso-yellow-x: -2px !important; --riso-yellow-y: -1px !important; --riso-magenta-a: 0.4 !important; --riso-magenta-x: 2px !important; --riso-magenta-y: 2.5px !important; --riso-yellow-a: 1 !important; }
-      a.pill.glass { --blur: 2px !important; translate: 0.5rem 1.4402rem !important; font-family: "Merriweather", serif !important; border-color: #90cbe1 !important; border-top-width: 2px !important; border-right-width: 2px !important; border-bottom-width: 2px !important; border-left-width: 2px !important; }
-      #between-h { translate: 0.0345rem 3.2122rem !important; --riso-yellow-x: -3px !important; --riso-yellow-y: -3px !important; --riso-magenta-a: 0.6 !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2px !important; --riso-ink: #3738b2 !important; }
-      #motion-toggle { translate: -5.6485rem 1.8rem !important; font-family: "Merriweather", serif !important; }
-      div.portrait.glass { translate: -10.9198rem 6.1787rem !important; }
-      ul.arrows { translate: 0rem 6.1787rem !important; font-family: "Merriweather", serif !important; font-weight: 400 !important; font-size: 1.2245rem !important; }
-      main { translate: 0rem 9.4438rem !important; }
-      footer.wrap { translate: 0rem 15.6447rem !important; }
-      body { height: 294.32rem !important; }
+      #ux-portfolio { --blur: 2px !important; translate: 0rem -5.6631rem !important; }
+      #ux-h { translate: 0rem -0.8253rem !important; --riso-yellow-x: -2px !important; --riso-yellow-y: -1px !important; --riso-magenta-a: 0.4 !important; --riso-magenta-x: 2px !important; --riso-magenta-y: 2.5px !important; --riso-yellow-a: 1 !important; }
+      #between-h { translate: 0.0345rem 3.5693rem !important; --riso-yellow-x: -3px !important; --riso-yellow-y: -3px !important; --riso-magenta-a: 0.6 !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2px !important; --riso-ink: #3738b2 !important; }
+      .toggles { translate: -5.6145rem 1.3213rem !important; }
+      .toggles > button { font-family: "Merriweather", serif !important; }
+      body { height: 102.0408rem !important; }
       .projects { translate: 0rem 1.1584rem !important; }
-      p.hello.glass { translate: -1.6856rem 1.6802rem !important; font-family: "Merriweather", serif !important; font-size: 1.0204rem !important; }
-      div.ux { translate: 0rem -0.8253rem !important; }
-      #music-projects { translate: 0rem -0.2217rem !important; }
-      #in-between { translate: 0rem 0.906rem !important; }
-      #music-h { translate: -0.3125rem 0.1277rem !important; --riso-yellow-x: -2px !important; --riso-yellow-y: -1px !important; --riso-magenta-a: 0.4 !important; --riso-magenta-y: 2.5px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; }
-      p.music-intro.glass { translate: 0rem 0.1277rem !important; font-family: "Merriweather", serif !important; font-weight: 300 !important; }
-      ul.tiles { translate: 0rem 1.1277rem !important; }
-      p.earlier.glass { translate: 0rem 0.2097rem !important; font-family: "Merriweather", serif !important; width: 43.693rem !important; max-width: none !important; }
+      #in-between { translate: 0rem -3.6348rem !important; }
+      #music-h { --riso-yellow-x: -2px !important; --riso-yellow-y: -1px !important; --riso-magenta-a: 0.4 !important; --riso-magenta-y: 2.5px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; width: 58.5605rem !important; max-width: none !important; translate: 0rem 0.5103rem !important; }
       img.art.glass { width: 24.7976rem !important; max-width: none !important; height: 17.7109rem !important; translate: -6.2049rem -3.6936rem !important; mix-blend-mode: normal !important; opacity: 1 !important; rotate: 0deg !important; --riso-photo: url(#riso-photo) !important; object-fit: contain !important; }
-      p.big { font-family: "Merriweather", serif !important; font-weight: 300 !important; }
-      p.small { font-family: "Merriweather", serif !important; font-weight: 300 !important; font-size: 1.25rem !important; }
-      p.meta { font-family: "Merriweather", serif !important; font-weight: 400 !important; font-size: 0.6122rem !important; }
-      p.latest { font-family: "Merriweather", serif !important; }
-      a.pill.glass > svg { width: 0.9184rem !important; height: 0.9184rem !important; }
-      nav { font-family: "Merriweather", serif !important; }
-      p.year.glass { font-family: "Merriweather", serif !important; }
-      div.portrait.glass > img { translate: -2.5503rem -7.7449rem !important; }
-      .ed-deco-tj9q { translate: 5.9226rem 13.3838rem !important; opacity: 0.4 !important; mix-blend-mode: hard-light !important; filter: brightness(0.4) !important; scale: 0.55 !important; }
-      .ed-deco-1it7 { translate: -19.5765rem -23.2889rem !important; filter: none !important; opacity: 0.4 !important; scale: 0.51 !important; }
-      .ed-deco-d6un { translate: -20.0341rem 82.6676rem !important; filter: none !important; opacity: 0.4 !important; scale: 0.45 !important; }
+      .ed-deco-tj9q { translate: 4.6913rem 10.9225rem !important; opacity: 0.4 !important; mix-blend-mode: hard-light !important; filter: brightness(0.4) !important; scale: 0.55 !important; }
+      .ed-deco-1it7 { translate: -20.534rem -23.6398rem !important; filter: none !important; opacity: 0.4 !important; scale: 0.51 !important; }
+      .ed-deco-d6un { translate: -20.8207rem 80.8985rem !important; filter: none !important; opacity: 0.4 !important; scale: 0.45 !important; }
       span.sw { background-color: #fe6b4a !important; }
       p { font-family: "Merriweather", serif !important; font-weight: 400 !important; color: #4a4422 !important; }
       a { font-family: "Merriweather", serif !important; font-weight: 600 !important; color: #565028 !important; }
       .label { color: #554f27 !important; }
-      p.intro.glass { translate: 0rem -2.959rem !important; }
-      #quick-answers { translate: 0rem -2.959rem !important; }
-      #riso-photo-defs { translate: 0rem -2.959rem !important; }
-      p.projects-intro.glass { width: 56.2109rem !important; max-width: none !important; translate: 0.1028rem -0.0349rem !important; }
+      #quick-answers { translate: 0rem -7.1427rem !important; height: 35.544rem !important; }
+      #riso-photo-defs { translate: 0rem -5.1532rem !important; }
+      .ed-image-t7li { object-position: 50% 95% !important; }
+      #personal-projects { translate: 0rem 1.5155rem !important; }
+      .ed-image-yu7y { translate: 43.5408rem -22.8138rem !important; width: 19.4558rem !important; height: 18.5289rem !important; }
+      .ed-deco-afkx { translate: 32.0252rem -9.2008rem !important; width: 9.1837rem !important; height: 9.1837rem !important; }
       [data-ed="glass-m26p"] { font-family: "Merriweather", serif !important; font-weight: 600 !important; }
       [data-ed="glass-0r68"] { font-family: "Merriweather", serif !important; font-weight: 600 !important; }
-      [data-ed="label-gdo6"] { translate: 0rem 1.1277rem !important; }
-      [data-ed="label-ppqu"] { translate: 0.375rem 1.0652rem !important; font-family: "Merriweather", serif !important; }
       [data-ed="img-o1jv"] { --riso-photo: url(#riso-photo) !important; }
       [data-ed="img-j8or"] { --riso-photo: url(#riso-photo) !important; }
       [data-ed="img-3ueb"] { --riso-photo: url(#riso-photo) !important; }
       [data-ed="img-orbt"] { --riso-photo: url(#riso-photo) !important; }
-      [data-ed="aside-hb3n"] { translate: -1.581rem 0.051rem !important; }
-      [data-ed="aside-9am6"] { translate: -1.581rem 0.051rem !important; }
-      [data-ed="aside-4o20"] { translate: -1.581rem 0.051rem !important; }
+      [data-ed="aka-t7lm"] { translate: 0rem 1.8572rem !important; }
+      [data-ed="qa-1zjk"] { width: 43.591rem !important; max-width: none !important; height: 25.2976rem !important; }
+      [data-ed="nav-fm5l"] { font-family: "Merriweather", serif !important; translate: 0rem -7.4997rem !important; }
+      [data-ed="year-m767"] { font-family: "Merriweather", serif !important; translate: 0rem -7.4997rem !important; }
+      [data-ed="name-qr0a"] { translate: 0rem -7.4997rem !important; }
+      [data-ed="wrap-78ab"] { translate: 0rem 13.4505rem !important; }
+      [data-ed="lede-akwa"] { translate: 0rem 5.4644rem !important; font-weight: 300 !important; padding-top: 0rem !important; --riso-yellow-x: -2px !important; --riso-yellow-y: -0.5px !important; --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2px !important; --riso-magenta-x: 2px !important; }
+      [data-ed="glass-vldz"] { translate: 0rem 5.7193rem !important; --riso-yellow-x: -3px !important; --riso-yellow-y: -2px !important; --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; box-shadow: none !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 4px !important; }
+      [data-ed="portrait-v50x"] { translate: -10.9198rem 6.1274rem !important; }
+      [data-ed="arrows-yr76"] { translate: 0rem 6.1274rem !important; font-family: "Merriweather", serif !important; font-weight: 400 !important; font-size: 1.2245rem !important; }
+      [data-ed="strip-outer-5wiy"] { translate: 0rem 0.3571rem !important; }
+      [data-ed="dt-949w"] { translate: 0rem 0.9694rem !important; }
+      [data-ed="dd-b65v"] { translate: 0rem 0.9694rem !important; }
+      [data-ed="dt-qkt2"] { translate: 0rem 1.5817rem !important; }
+      [data-ed="dd-xglt"] { translate: 0rem 1.5817rem !important; }
+      [data-ed="dt-uhld"] { translate: 0rem 2.0408rem !important; }
+      [data-ed="dd-151f"] { translate: 0rem 2.0408rem !important; }
+      [data-ed="banner-qwxb"] { translate: 0rem -0.255rem !important; }
+      [data-ed="earlier-grid-p1nk"] { translate: 0rem -0.255rem !important; width: 57.4422rem !important; max-width: none !important; height: 18.6573rem !important; }
+      [data-ed="ux-gqo9"] { translate: 0rem -0.8253rem !important; }
+      [data-ed="hello-suv8"] { translate: 0rem 1.6802rem !important; font-family: "Merriweather", serif !important; font-size: 1.0204rem !important; }
+      [data-ed="img-axb1"] { translate: -2.5503rem -7.7449rem !important; }
     }
     @media (prefers-contrast: no-preference) {
       :root { --ink-c: #e6fbff !important; --ink-m: #fbf6fa !important; --riso-ink: #3535a5 !important; }
@@ -955,9 +1062,6 @@
       :root[data-theme="dark"] #between-h { color: oklab(from #6f662b calc(l * clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1) + (var(--dk-a, 1.315) - var(--dk-b, 1.197) * l) * (1 - clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1))) a b) !important; }
     }
     @media screen and (forced-colors: none) and (min-width: 1100px) {
-      :root[data-theme="dark"] h3 > a { border-color: oklab(from #127998 calc(l * clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1) + (var(--dk-a, 1.315) - var(--dk-b, 1.197) * l) * (1 - clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1))) a b) !important; }
-      :root[data-theme="dark"] article.release.glass { border-color: oklab(from #8bcae0 calc(l * clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1) + (var(--dk-a, 1.315) - var(--dk-b, 1.197) * l) * (1 - clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1))) a b) !important; }
-      :root[data-theme="dark"] a.pill.glass { border-color: oklab(from #90cbe1 calc(l * clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1) + (var(--dk-a, 1.315) - var(--dk-b, 1.197) * l) * (1 - clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1))) a b) !important; }
       :root[data-theme="dark"] span.sw { background-color: oklab(from #fe6b4a calc(l * clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1) + (var(--dk-a, 1.315) - var(--dk-b, 1.197) * l) * (1 - clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1))) a b) !important; }
       :root[data-theme="dark"] p { color: oklab(from #4a4422 calc(l * clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1) + (var(--dk-a, 1.315) - var(--dk-b, 1.197) * l) * (1 - clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1))) a b) !important; }
       :root[data-theme="dark"] a { color: oklab(from #565028 calc(l * clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1) + (var(--dk-a, 1.315) - var(--dk-b, 1.197) * l) * (1 - clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1))) a b) !important; }
@@ -972,92 +1076,95 @@
 </head>
 <body>
 
-<button type="button" id="motion-toggle" class="glass motion-toggle" aria-pressed="false">
-  <span class="sw" aria-hidden="true"></span>Reduce Motion
-</button>
+<div class="toggles">
+  <button type="button" id="motion-toggle" class="glass motion-toggle" aria-pressed="false">
+    <span class="sw" aria-hidden="true"></span>Reduce Motion
+  </button>
+  <button type="button" id="theme-toggle" class="glass motion-toggle" aria-pressed="false">
+    <span class="sw" aria-hidden="true"></span>Dark Mode
+  </button>
+</div>
 
 <header class="wrap hero">
-  <p class="hello glass">Hello there, <span class="wave" aria-hidden="true">👋</span></p>
-  <h1 class="glass">Chris Tan</h1>
-  <p class="lede glass">is currently doing some </p>
+  <p class="hello glass" data-ed="hello-suv8">Hello there, I'm&nbsp;<span class="wave" aria-hidden="true">👋</span></p>
+  <h1 class="glass" data-ed="glass-vldz">Chris Tan</h1>
+  <p class="lede glass" data-ed="lede-akwa">Someone who does:</p>
 
-  <ul class="arrows">
-    <li><a class="glass arrow-link" href="#ux-portfolio" data-ed="glass-o4vf">Design</a><span class="aside glass" data-ed="aside-4o20">by day,</span></li>
-    <li><a class="glass arrow-link" href="#music-projects" data-ed="glass-b61h">Music</a><span class="aside glass" data-ed="aside-9am6">by night,</span></li>
-    <li><a class="glass arrow-link" href="#in-between" data-ed="glass-78zx">and Everything</a><span class="aside glass" data-ed="aside-hb3n">in Between.</span></li>
+  <ul class="arrows" data-ed="arrows-yr76">
+    <li><a class="glass arrow-link" href="#ux-portfolio" data-ed="glass-o4vf">Design<span class="aside"> by day,</span></a></li>
+    <li><a class="glass arrow-link" href="#music-projects" data-ed="glass-b61h">Music<span class="aside"> by night,</span></a></li>
+    <li><a class="glass arrow-link" href="#in-between" data-ed="glass-78zx">and Everything<span class="aside"> in Between.</span></a></li>
   </ul>
 
-  <div class="portrait glass">
+  <div class="portrait glass" data-ed="portrait-v50x">
     <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-7588466e-5b89-4e79-8390-ba535d88e1e3.webp?w=877&e=webp"
-         alt="Portrait of Chris Tan among cherry blossoms" width="334" height="250" fetchpriority="high">
+         alt="Portrait of Chris Tan among cherry blossoms" width="334" height="250" fetchpriority="high" data-ed="img-axb1">
   </div>
 </header>
 
 
-<main>
+<main data-ed="main-x2hk">
   <div class="wrap intro-wrap">
-    <p class="intro glass">I'm Chris Tan, a singer-songwriter and UX designer in Singapore.</p>
+    <p class="intro glass" data-ed="intro-qpjm">I'm Chris Tan, a singer-songwriter and UX designer in Singapore.</p>
   </div>
 
   <section id="music-projects" class="block wrap reveal" aria-labelledby="music-h">
-    <h2 id="music-h" class="glass">Slow Food, the new album</h2>
+    <h2 id="music-h" class="glass">By night: singer-songwriter music in Singapore</h2>
 
-    <p class="music-intro glass">Slow Food is my 17-track album of chill singer-songwriter pop, released on 7 March 2026 on Chrispy Records. Tracks include Midnight Calling, Talk About You, Fakecation and Dessert Tummy.</p>
+    <p class="music-intro glass" data-ed="music-intro-eezg">By night, I write and release chill singer-songwriter pop based in Singapore.</p>
 
-    <div class="cta">
-      <a class="glass arrow-link" href="https://open.spotify.com/album/5vc92LFzFq0QPKQCdLHURy">Listen on Spotify</a>
-      <!-- TODO: add Apple Music, YouTube Music and other platform links here. When ct907.com/slow-food exists, point the next link at it. -->
-      <a class="glass arrow-link" href="https://hello.ct907.com/slow-food-album/">See all 17 tracks</a>
-    </div>
-
-    <p class="label glass" data-ed="label-gdo6">Releases</p>
-    <article class="release glass">
-      <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-429b9fc6-4a84-4e59-a96f-bab12e0c140d.webp?w=491&e=webp&cX=0&cY=8.655695661466098&cW=3000&cH=2982.688608677068"
-           alt="Slow Food album cover by Chris Tan: a person in a green apron behind a bowl of shaved-ice dessert, with a vintage-style &quot;slow food&quot; label" width="187" height="186" loading="lazy">
-      <div class="body">
-        <div>
-          <h3><a href="https://hello.ct907.com/slow-food-album/">Slow Food</a></h3>
-          <p class="meta">2026 • Album</p>
+    <!-- The Slow Food banner: a call to action for the album site. The video is decorative (the text beside it says everything), starts only when it
+         scrolls into view, and stays still for reduced motion / data saver. Poster and video: assets/images/slow-food-banner-poster.webp, assets/video/slow-food-banner.mp4. -->
+    <article class="banner" aria-labelledby="banner-h" data-ed="banner-qwxb">
+      <div class="banner-media">
+        <video class="banner-video" muted loop playsinline preload="none" poster="assets/images/slow-food-banner-poster.webp" aria-hidden="true" tabindex="-1">
+          <source src="assets/video/slow-food-banner.mp4" type="video/mp4">
+        </video>
+        <button type="button" class="banner-pause" aria-label="Pause the video"></button>
+      </div>
+      <div class="banner-body">
+        <p class="banner-kicker">New album · 2026</p>
+        <h3 id="banner-h">Slow Food, the new album</h3>
+        <p class="banner-copy">Slow Food is my 17-track album of chill singer-songwriter pop, released on 7 March 2026 on Chrispy Records. Tracks include Midnight Calling, Talk About You, Fakecation and Dessert Tummy.</p>
+        <div class="banner-cta">
+          <a class="glass arrow-link" href="https://hello.ct907.com/slow-food-album/">See all 17 tracks</a>
+          <!-- TODO: add Apple Music, YouTube Music and other platform links here. When ct907.com/slow-food exists, point the first link at it. -->
+          <a class="glass arrow-link" href="https://open.spotify.com/album/5vc92LFzFq0QPKQCdLHURy">Listen on Spotify</a>
         </div>
-        <p class="latest">Latest release</p>
-        <span class="play" aria-hidden="true"></span>
       </div>
     </article>
 
-    <!-- TODO: confirm each title below matches the right Spotify link and cover. -->
+    <!-- TODO: confirm each cover links to the right Spotify album. -->
+    <div class="earlier-grid glass" data-ed="earlier-grid-p1nk">
     <ul class="tiles">
-      <li><a class="glass" href="https://open.spotify.com/album/40mTSMRbQ554zVkkR2ZemC?si=8L2VKAW2QMeWpD94gkjgAA" aria-label="Listen to Midnight Calling (With You) on Spotify">
-        <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-15a1968c-40d3-441f-8e3c-d27717c31ca5.png?w=452&e=webp&nll=true" alt="Midnight Calling (With You) cover by Chris Tan: an illustration of a blue-haired woman in a headset at her computer, with a neon-lit city at night outside the window" width="172" height="172" loading="lazy" data-ed="img-o1jv"></a></li>
-      <li><a class="glass" href="https://open.spotify.com/album/6DDhpnjuEbivihNY3JJk0W?si=gfdtxCfySgO70rCTg78KZA" aria-label="Listen to Chrispy FM on Spotify">
+      <li><a href="https://open.spotify.com/album/40mTSMRbQ554zVkkR2ZemC?si=8L2VKAW2QMeWpD94gkjgAA" aria-label="Listen to Midnight Calling on Spotify">
+        <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-15a1968c-40d3-441f-8e3c-d27717c31ca5.png?w=452&e=webp&nll=true" alt="Midnight Calling cover by Chris Tan: an illustration of a blue-haired woman in a headset at her computer, with a neon-lit city at night outside the window" width="172" height="172" loading="lazy" data-ed="img-o1jv"></a></li>
+      <li><a href="https://open.spotify.com/album/6DDhpnjuEbivihNY3JJk0W?si=gfdtxCfySgO70rCTg78KZA" aria-label="Listen to Chrispy FM on Spotify">
         <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-59a8e599-0782-4061-931e-8750f250dca8.jpg?w=457&e=webp" alt="Chrispy FM cover by Chris Tan: four blue and pink illustrated scenes, including a person at a kitchen window and a pink sunset over the water" width="172" height="172" loading="lazy" data-ed="img-j8or"></a></li>
-      <li><a class="glass" href="https://open.spotify.com/album/75hRglgp51MfsgSzodvz59?si=loLEOeY3QlOtIYOJd7A1aA" aria-label="Listen to Solid State on Spotify">
+      <li><a href="https://open.spotify.com/album/75hRglgp51MfsgSzodvz59?si=loLEOeY3QlOtIYOJd7A1aA" aria-label="Listen to Solid State on Spotify">
         <img src="https://v-p.rmcdn1.net/63b5401ad11b3f0729779879/63b54039295b5500199e0757/6871da624511d4f464c77b7e/sj1korlzHJLzDJAIRkfic/poster.jpg" alt="Solid State cover by Chris Tan" width="172" height="172" loading="lazy" data-ed="img-3ueb"></a></li>
-      <li><a class="glass" href="https://open.spotify.com/album/2h6r1jTk9FyczIZ4N9BWyU?si=giPYSb_4QTS18gu-y8l_7g" aria-label="Listen to Karen on Spotify">
+      <li><a href="https://open.spotify.com/album/2h6r1jTk9FyczIZ4N9BWyU?si=giPYSb_4QTS18gu-y8l_7g" aria-label="Listen to Karen on Spotify">
         <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-6f90d524-e4cd-4739-9d45-5d394a5516b0.png?w=452&e=webp&nll=true" alt="Karen For Each Other cover by Chris Tan: a woman in a white collared shirt in an orange frame under the large yellow title Karen" width="172" height="172" loading="lazy" data-ed="img-orbt"></a></li>
     </ul>
-    <p class="earlier glass">Earlier releases: Midnight Calling (With You), Chrispy FM, Solid State and Karen For Each Other.</p>
+      <p class="earlier-cap">Earlier releases: Midnight Calling, Chrispy FM, Solid State and Karen For Each Other.</p>
+    </div>
 
-    <p class="label glass" data-ed="label-ppqu">Links</p>
-    <a class="pill glass" href="https://linktr.ee/ct907">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M19 8v6M16 11h6"/></svg>
-      Artist Pages
-    </a>
   </section>
 
 
   <section id="ux-portfolio" class="block wrap reveal" aria-labelledby="ux-h">
     <h2 id="ux-h" class="glass">By day: UX design for Singapore government services</h2>
-    <div class="ux">
+    <div class="ux" data-ed="ux-gqo9">
       <div>
         <div class="copy glass">
-          <p class="big">I'm a UX designer on Singapore government digital services. Most of it is confidential, so I can't say much, but I can tell you what I care about: making digital services accessible and usable for everyone.</p>
-          <p class="small">If you're hiring or collaborating, my professional portfolio has the details.</p>
+          <p class="big" data-ed="big-3n26">I'm a UX designer on Singapore government digital services. Most of it is confidential, so I can't say much, but I can tell you what I care about: making digital services accessible and usable for everyone.</p>
+          <p class="small" data-ed="small-8d0s">If you're hiring or collaborating, my professional portfolio has the details.</p>
         </div>
         <ul class="links">
           <li><a class="glass arrow-link" href="/portfolio/" data-ed="glass-m26p">View my UX portfolio</a></li>
           <li><a class="glass arrow-link" href="mailto:gax907@gmail.com" data-ed="glass-0r68">Send me an Email</a></li>
         </ul>
-        <p class="aka glass">My professional work is listed under Tan Guan Yi (Chris).</p>
+        <p class="aka glass" data-ed="aka-t7lm">My professional work is listed under Tan Guan Yi (Chris).</p>
       </div>
       <img class="art glass" src="assets/images/screenshot-2026-11-29-at-20-17-06-1-09c815ed.webp"
            alt="" width="243" height="242" loading="lazy">
@@ -1068,7 +1175,7 @@
   <section id="in-between" class="block between wrap reveal" aria-labelledby="between-h">
     <br>
     <h2 id="between-h" class="glass">And Everything In Between.</h2>
-    <div class="strip-outer">
+    <div class="strip-outer" data-ed="strip-outer-5wiy">
       <!-- TODO: add the place name to each alt text (e.g. "... at [place], photographed by Chris Tan"): real place names give search engines and AI tools something to quote. Add the rest of your photos. -->
     </div>
 
@@ -1081,8 +1188,8 @@
          an embed changes the module's height, so change body { height } in the editor block by the same amount. -->
     <div class="projects" id="personal-projects" role="group" aria-labelledby="projects-h">
       <h3 class="label glass" id="projects-h">Personal Projects</h3>
-      <p class="projects-intro glass">Outside of design and music I build small things and take photographs: <strong>Songwriter's Notebook</strong>, a web app for lyrics, chords and progressions, and <strong>Taskpoint</strong>, my fork of the open-source CrossPoint firmware for the Xteink X4 e-reader. The code is on <a href="https://github.com/ct907" rel="me">GitHub</a>; the photographs, from Taipei to Pulau Ubin, are on <a href="https://www.instagram.com/ct907/" rel="me">Instagram</a>.</p>
-      <div class="embeds">
+      <p class="projects-intro glass" data-ed="projects-intro-45b4">Outside of design and music I build small things and take photographs: <strong>Songwriter's Notebook</strong>, a web app for lyrics, chords and progressions, and <strong>Taskpoint</strong>, my fork of the open-source CrossPoint firmware for the Xteink X4 e-reader. The code is on <a href="https://github.com/ct907" rel="me">GitHub</a>; the photographs, from Taipei to Pulau Ubin, are on <a href="https://www.instagram.com/ct907/" rel="me">Instagram</a>.</p>
+      <div class="embeds" data-ed="embeds-oygu">
 
         <figure class="embed" data-embed="instagram" style="--ratio:1.25; --tilt:-1.5deg">
           <div class="embed-view">
@@ -1093,7 +1200,7 @@
               <span class="embed-meta"></span>
             </a>
           </div>
-          <figcaption class="embed-cap">Taipei 101</figcaption>
+          <figcaption class="embed-cap">From Above</figcaption>
         </figure>
 
         <figure class="embed" data-embed="instagram" style="--ratio:.68; --tilt:1.2deg; --drop:6rem">
@@ -1105,14 +1212,15 @@
               <span class="embed-meta"></span>
             </a>
           </div>
-          <figcaption class="embed-cap">Pulau Ubin</figcaption>
+          <figcaption class="embed-cap">Pulau Ubin Walks</figcaption>
         </figure>
 
-        <figure class="embed" data-embed="github" style="--tilt:1.5deg">
+        <figure class="embed" data-embed="github" style="--tilt:1.5deg" data-photo="full">
           <div class="embed-view">
+            <img class="embed-photo ed-image-t7li" src="assets/images/felt-app-554c9112.webp" alt="Screenshot of Felt, the songwriter notebook webapp" loading="lazy" width="950" height="1600">
             <a class="embed-card" href="https://github.com/ct907/vibe-vessel-pro">
               <span class="embed-src"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</span>
-              <span class="embed-name"><span class="own">ct907 /</span> vibe-vessel-pro</span>
+              <span class="embed-name">WIP - Felt SongWriter Notebook</span>
               <span class="embed-desc" data-gh="desc">A warm, paper-feel notebook for writing lyrics, auditioning chords and arranging chord progressions.</span>
               <span class="embed-meta">
                 <span data-gh="lang" hidden><i class="dot"></i><span class="n"></span></span>
@@ -1122,7 +1230,7 @@
               </span>
             </a>
           </div>
-          <figcaption class="embed-cap">Songwriter's notebook</figcaption>
+          <figcaption class="embed-cap">Music Tools</figcaption>
         </figure>
 
         <figure class="embed" data-embed="github" style="--tilt:-1.2deg; --drop:1.6rem">
@@ -1139,7 +1247,7 @@
               </span>
             </a>
           </div>
-          <figcaption class="embed-cap">X4 reader fork</figcaption>
+          <figcaption class="embed-cap">E-Reader FIrmware</figcaption>
         </figure>
 
       </div>
@@ -1149,23 +1257,24 @@
 
   <section id="quick-answers" class="block wrap reveal" aria-labelledby="qa-h">
     <h2 id="qa-h" class="glass">Quick answers</h2>
-    <dl class="qa glass">
-      <dt>Who is Chris Tan?</dt>
-      <dd>Chris Tan is a Singapore-based singer-songwriter and UX designer. Chris releases chill singer-songwriter pop and designs government digital services by day.</dd>
-      <dt>What is Slow Food?</dt>
-      <dd>Slow Food is Chris Tan's 2026 album: 17 tracks of chill singer-songwriter pop, released on 7 March 2026 on Chrispy Records.</dd>
-      <dt>Where can I listen to Slow Food?</dt>
-      <dd>On <a href="https://open.spotify.com/album/5vc92LFzFq0QPKQCdLHURy">Spotify</a>. <!-- TODO: add the other platforms once you have the links. --></dd>
-      <dt>Where is Chris Tan's UX work?</dt>
-      <dd>The professional UX portfolio is at <a href="/portfolio/">ct907.com/portfolio</a>.</dd>
+    <dl class="qa glass" data-ed="qa-1zjk">
+      <dt data-ed="dt-k4i7">Who is Chris Tan?</dt>
+      <dd data-ed="dd-c470">Chris Tan is a Singapore-based singer-songwriter and UX designer. Chris releases chill singer-songwriter pop and designs government digital services by day.</dd>
+      <dt data-ed="dt-949w">What is Slow Food?</dt>
+      <dd data-ed="dd-b65v">Slow Food is Chris Tan's 2026 album: 17 tracks of chill singer-songwriter pop, released on 7 March 2026 on Chrispy Records.</dd>
+      <dt data-ed="dt-qkt2">Where can I listen to Slow Food?</dt>
+      <dd data-ed="dd-xglt">On <a href="https://open.spotify.com/album/5vc92LFzFq0QPKQCdLHURy">Spotify</a>. <!-- TODO: add the other platforms once you have the links. --></dd>
+      <dt data-ed="dt-uhld">Where is Chris Tan's UX work?</dt>
+      <dd data-ed="dd-151f">The professional UX portfolio is at <a href="/portfolio/">ct907.com/portfolio</a>.</dd>
     </dl>
+    <img class="ed-image-yu7y" src="assets/images/risograph-removebg-preview-a2ad3f6f.webp" alt="" loading="lazy" width="512" height="487">
   </section>
 </main>
 
-<footer class="wrap">
-  <p class="name glass">Chris Tan</p>
-  <p class="year glass">2026</p>
-  <nav aria-label="Elsewhere">
+<footer class="wrap" data-ed="wrap-78ab">
+  <p class="name glass" data-ed="name-qr0a">Chris Tan</p>
+  <p class="year glass" data-ed="year-m767">Website created sometime in 2026</p>
+  <nav aria-label="Elsewhere" data-ed="nav-fm5l">
     <a class="glass" href="https://www.instagram.com/ct907/">Instagram</a>
     <a class="glass" href="https://linktr.ee/ct907">Linktree</a>
     <a class="glass" href="/portfolio/">Portfolio</a>
@@ -1247,14 +1356,23 @@
     function put(node, key, val) { var c = node._c || (node._c = {}); if (c[key] === val) return; c[key] = val; node.setAttribute(key, val); }
 
     /* ----- liquid cursor ----- */
-    var ORANGE = { r: 255, g: 129, b: 3, a: 0.2 };    // #FF8103 @ 20%  hover, clickable
+    var HOVER = { r: 255, g: 255, b: 255, a: 0.9 }, hoverTheme = null;   // off-white hover, clickable; read from --btn-hover-rgb / -a so the dark theme gets its own
+    function hoverCol() {
+      var k = root.getAttribute('data-theme') || 'light';
+      if (k !== hoverTheme) {
+        hoverTheme = k;
+        var cs = getComputedStyle(root), p = cs.getPropertyValue('--btn-hover-rgb').trim().split(/\s+/).map(Number), a = parseFloat(cs.getPropertyValue('--btn-hover-a'));
+        if (p.length === 3 && p.every(isFinite)) HOVER = { r: p[0], g: p[1], b: p[2], a: isFinite(a) ? a : 0.9 };
+      }
+      return HOVER;
+    }
     var BLUE   = { r: 0, g: 180, b: 255, a: 0.2 };    // #00B4FF @ 20%  press, clickable
     var layer, lens, svg, region, blurNode, flood, rect, dot;
     var active = false, raf = 0, lastT = 0, pickAt = 0, bound = false;
     var px = 0, py = 0, seen = false, pressed = false, needPick = false, el = null, R = 20, PAD = 36;
     var cx = spring(0), cy = spring(0);                                   // the cursor puck
     var bx = spring(0), by = spring(0), bw = spring(0), bh = spring(0), br = spring(0), ba = spring(0);   // the tint shape
-    var col = { r: 255, g: 129, b: 3, a: 0 }, colT = { r: 255, g: 129, b: 3, a: 0 };
+    var col = { r: 255, g: 255, b: 255, a: 0 }, colT = { r: 255, g: 255, b: 255, a: 0 };
 
     function build() {
       layer = document.createElement('div');
@@ -1267,7 +1385,7 @@
             '<feGaussianBlur id="fx-blur" in="SourceGraphic" stdDeviation="8" result="b"/>' +
             // alpha threshold: this is what makes nearby shapes fuse into one liquid blob
             '<feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -14.5" result="m"/>' +
-            '<feFlood id="fx-flood" flood-color="#ff8103" flood-opacity="0" result="f"/>' +
+            '<feFlood id="fx-flood" flood-color="#ffffff" flood-opacity="0" result="f"/>' +
             '<feComposite in="f" in2="m" operator="in"/>' +
           '</filter></defs>' +
           '<g filter="url(#fx-filter)"><rect id="fx-rect" fill="#000"/><circle id="fx-dot" fill="#000"/></g>' +
@@ -1296,7 +1414,7 @@
       col.a = 0;
     }
 
-    function isClickable(g) { return g.matches('a, button, .release'); }
+    function isClickable(g) { return g.matches('a, button'); }
 
     function pick() {   // is the pointer on a clickable plate?
       needPick = false; el = null;
@@ -1304,7 +1422,7 @@
       var t = document.elementFromPoint(px, py);
       var g = t && t.closest ? t.closest('.glass') : null;
       if (g && getComputedStyle(g).opacity === '0') g = null;    // not revealed yet
-      if (g && isClickable(g)) el = g;                           // clickable: the orange/blue liquid
+      if (g && isClickable(g) && !g.closest('.arrows')) el = g;   // clickable: the orange/blue liquid (not the hero links: they tint themselves)
     }
 
     function measure(g) {   // the plate's shape in viewport px, including any rotation/scale
@@ -1317,7 +1435,7 @@
         } catch (e) { a = 0; }
       }
       return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: w, h: h, a: a,
-               r: parseFloat(cs.borderTopLeftRadius) || 0, click: g.matches('a, button, .release') };
+               r: parseFloat(cs.borderTopLeftRadius) || 0, click: g.matches('a, button') };
     }
 
     function draw() {
@@ -1351,7 +1469,7 @@
         var sq = pressed ? 0.965 : 1;                       // a little squish when pressed
         bx.t = t.x; by.t = t.y; bw.t = t.w * sq; bh.t = t.h * sq;
         br.t = Math.min(t.r, bw.t / 2, bh.t / 2); ba.t = t.a;
-        colT = pressed ? BLUE : ORANGE;
+        colT = pressed ? BLUE : hoverCol();
       } else {   // nothing hovered: it pulls back into the cursor and fades out
         bx.t = cx.x; by.t = cy.x; bw.t = bh.t = R * 2; br.t = R; ba.t = 0;
         colT = { r: col.r, g: col.g, b: col.b, a: 0 };
@@ -1436,6 +1554,18 @@
     listen(fine, sync);
     listen(calm, sync);
     sync();
+  })();
+
+  /* ---------- colour theme toggle (Dark Mode, next to Reduce Motion) ----------
+     Flips <html data-theme> through ct907SetTheme (defined in <head>), which remembers the choice (key ct907-theme). aria-pressed means "dark".
+     Until the visitor has chosen, the theme follows the OS; the button also follows any other change of data-theme (the OS, the page editor's preview). */
+  (function () {
+    var root = document.documentElement, btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    function sync() { btn.setAttribute('aria-pressed', root.getAttribute('data-theme') === 'dark' ? 'true' : 'false'); }
+    sync();
+    btn.addEventListener('click', function () { if (window.ct907SetTheme) window.ct907SetTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); sync(); });
+    if (window.MutationObserver) new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   })();
 
   /* ---------- soft glass edges ----------
@@ -1668,6 +1798,30 @@
     window.ct907Embeds = all; window.ct907EmbedClean = clean;
     all(document);
   })();
+
+  /* ---------- Slow Food banner video ----------
+     Decorative, so it never needs to play: it starts when the banner is on screen and stops when it leaves, stays on its poster for reduced motion
+     and data saver, and the round button pauses or plays it (the visitor's choice wins over the automatic rules). Nothing downloads until it is
+     about to be seen (preload="none"). Without script it is just the poster. */
+  (function () {
+    var box = document.querySelector('.banner'); if (!box) return;
+    var v = box.querySelector('video'), btn = box.querySelector('.banner-pause'); if (!v || !btn) return;
+    var root = document.documentElement, seen = false, choice = '';   // choice: '' (automatic), 'on' or 'off' (the visitor's)
+    function calm() { return root.getAttribute('data-motion') === 'reduced' || (navigator.connection && navigator.connection.saveData) || document.hidden; }
+    function sync() {
+      var play = choice === 'off' ? false : seen && (choice === 'on' || !calm());
+      if (play && v.paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      else if (!play && !v.paused) v.pause();
+      box.toggleAttribute('data-paused', !play);   // an attribute, not a class: the editor keys its tweaks on classes and this state comes and goes. The button offers pause while it plays, play otherwise
+      btn.setAttribute('aria-label', play ? 'Pause the video' : 'Play the video');
+    }
+    btn.addEventListener('click', function () { choice = v.paused ? 'on' : 'off'; seen = true; sync(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; sync(); }, { threshold: 0.25 }).observe(box);
+    else { seen = true; sync(); }
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+    document.addEventListener('visibilitychange', sync);
+    sync();
+  })();
 </script>
 
 <script>
@@ -1691,6 +1845,7 @@
 <img class="ed-deco ed-deco-tj9q" src="assets/images/riso-shapes-deco-copy-3-311b1aff.webp" alt="" aria-hidden="true" width="581" height="111">
 <img class="ed-deco ed-deco-1it7" src="assets/images/riso-shapes-deco-copy-2-da6dac41.webp" alt="" aria-hidden="true" width="562" height="111">
 <img class="ed-deco ed-deco-d6un" src="assets/images/riso-shapes-deco-copy-4-3a9ac58e.webp" alt="" aria-hidden="true" width="495" height="111">
+<img class="ed-deco ed-deco-afkx" src="assets/images/slow-food-album-cover-bba95e18.webp" alt="" aria-hidden="true" width="1200" height="1200">
 <!-- ===== editor decor: end ===== -->
 </body>
 </html>
