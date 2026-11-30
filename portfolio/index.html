@@ -434,7 +434,7 @@
     @media (max-width: 40rem) { .skills { grid-template-columns: 1fr; gap: .15rem; } .skills dd { margin-bottom: .8rem; } }
     /* Roles: every heading carries the title, employer and dates, so it is longer than a normal H2 and set smaller. */
     .role-h { font-size: clamp(1.5rem, 4.4vw, 2.1rem); line-height: 1.25; max-width: 46rem; margin: 3rem 0 1rem; }
-    .roles .label + .role .role-h { margin-top: .9rem; }
+    .roles > h2 + .role .role-h { margin-top: .9rem; }
     .role .note { margin-bottom: .2rem; }
     .more { --gx: 1.2rem; --gy: .75rem; --gr: 1rem; max-width: 44rem; margin-top: 1.2rem; }
     .more summary { cursor: pointer; font-weight: 600; }
@@ -526,7 +526,6 @@
         <li>Product and UX designer for Singapore government digital services since January 2022.</li>
         <li>Define requirements, wireframe, and review vendor builds for accessibility, SEO and usability.</li>
         <li>At NHB: lead design and business analysis for a reusable gamification platform, and NHB's agency representative for GovTech's WISE suite.</li>
-        <li>Earlier: UX researcher at Nanyang Technological University (2018–2021), studying AI interaction in driverless vehicles.</li>
       </ul>
     </div>
   </div>
@@ -538,48 +537,9 @@
 
 
 <main>
-  <section id="about" class="block wrap reveal" aria-labelledby="about-h">
-    <h2 id="about-h" class="glass">In more detail</h2>
-    <div class="panel glass">
-      <p>I'm a product and UX designer working on Singapore government digital services. Since January 2022 I have defined requirements and designed websites and web apps for government and public-sector clients, and since 2023 I have governed design systems and reviewed builds for usability, accessibility and search performance. At the National Heritage Board (NHB) I lead design and business analysis for a reusable gamification platform, and I am NHB's agency representative for GovTech's WISE suite. Before UX design I was a UX researcher at Nanyang Technological University (2018–2021), studying how passengers interact with AI in driverless vehicles.</p>
-    </div>
-  </section>
-
-
-  <section id="how-i-work" class="block wrap reveal" aria-labelledby="how-h">
-    <h2 id="how-h" class="glass">How I work</h2>
-    <div class="panel glass">
-      <ul class="plain">
-        <li>Define and clarify requirements with business users, and validate them against what the platform can do.</li>
-        <li>Wireframe key screens in Figma so vendors have a clear visual reference.</li>
-        <li>Hand off to vendors, then review drafts with the business user and the vendor before anything is built.</li>
-        <li>Review every build for accessibility, SEO and usability, using analytics to report on how it performs.</li>
-        <li>Audit each build against GovTech's System Security Plan (SSP) Digital Services checklist, which includes the Digital Service Standards and WCAG accessibility controls.</li>
-      </ul>
-    </div>
-  </section>
-
-
-  <section id="skills" class="block wrap reveal" aria-labelledby="skills-h">
-    <h2 id="skills-h" class="glass">Skills and platforms</h2>
-    <dl class="skills panel glass">
-      <dt>Government platforms</dt>
-      <dd>Isomer, WebSG, WebSG Custom, GovTech WISE (formerly WOGAA), VICA, WebAssist, CrowdTask, Directus</dd>
-      <dt>Standards</dt>
-      <dd>Digital Service Standards, WCAG, System Security Plan</dd>
-      <dt>Design</dt>
-      <dd>Figma, design systems, information architecture, wireframing, prototyping, usability testing, content strategy</dd>
-      <dt>Analytics and audits</dt>
-      <dd>Google Analytics and Google Tag Manager (AI-assisted tag setup), accessibility audit, SEO, GEO audit</dd>
-      <dt>Tools</dt>
-      <dd>Figma, Adobe CC, Jira, Confluence, Lovable, Claude Code</dd>
-    </dl>
-  </section>
-
-
-  <section id="experience" class="block wrap reveal roles" aria-label="Experience, newest first">
+  <section id="experience" class="block wrap reveal roles" aria-labelledby="exp-h">
     <img class="deco" src="/assets/images/riso-shapes-deco-copy-4-3a9ac58e.webp" alt="" aria-hidden="true" width="495" height="111" loading="lazy">
-    <p class="label glass">Experience, newest first</p>
+    <h2 id="exp-h" class="glass">Experience</h2>
 
     <article class="role">
       <h2 id="role-nhb" class="role-h glass">Product &amp; UX Designer (Consultant), National Heritage Board (ITD), March 2023 to present</h2>
@@ -637,6 +597,45 @@
         </ul>
       </details>
     </article>
+  </section>
+
+
+  <section id="about" class="block wrap reveal" aria-labelledby="about-h">
+    <h2 id="about-h" class="glass">In more detail</h2>
+    <div class="panel glass">
+      <p>I'm a product and UX designer working on Singapore government digital services. Since January 2022 I have defined requirements and designed websites and web apps for government and public-sector clients, and since 2023 I have governed design systems and reviewed builds for usability, accessibility and search performance. At the National Heritage Board (NHB) I lead design and business analysis for a reusable gamification platform, and I am NHB's agency representative for GovTech's WISE suite. Before UX design I was a UX researcher at Nanyang Technological University (2018–2021), studying how passengers interact with AI in driverless vehicles.</p>
+    </div>
+  </section>
+
+
+  <section id="how-i-work" class="block wrap reveal" aria-labelledby="how-h">
+    <h2 id="how-h" class="glass">How I work</h2>
+    <div class="panel glass">
+      <ul class="plain">
+        <li>Define and clarify requirements with business users, and validate them against what the platform can do.</li>
+        <li>Wireframe key screens in Figma so vendors have a clear visual reference.</li>
+        <li>Hand off to vendors, then review drafts with the business user and the vendor before anything is built.</li>
+        <li>Review every build for accessibility, SEO and usability, using analytics to report on how it performs.</li>
+        <li>Audit each build against GovTech's System Security Plan (SSP) Digital Services checklist, which includes the Digital Service Standards and WCAG accessibility controls.</li>
+      </ul>
+    </div>
+  </section>
+
+
+  <section id="skills" class="block wrap reveal" aria-labelledby="skills-h">
+    <h2 id="skills-h" class="glass">Skills and platforms</h2>
+    <dl class="skills panel glass">
+      <dt>Government platforms</dt>
+      <dd>Isomer, WebSG, WebSG Custom, GovTech WISE (formerly WOGAA), VICA, WebAssist, CrowdTask, Directus</dd>
+      <dt>Standards</dt>
+      <dd>Digital Service Standards, WCAG, System Security Plan</dd>
+      <dt>Design</dt>
+      <dd>Figma, design systems, information architecture, wireframing, prototyping, usability testing, content strategy</dd>
+      <dt>Analytics and audits</dt>
+      <dd>Google Analytics and Google Tag Manager (AI-assisted tag setup), accessibility audit, SEO, GEO audit</dd>
+      <dt>Tools</dt>
+      <dd>Figma, Adobe CC, Jira, Confluence, Lovable, Claude Code</dd>
+    </dl>
   </section>
 
 

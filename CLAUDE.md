@@ -391,8 +391,7 @@ editor for it (see `editor/README.md`).
     `.label` #554f27, 2px blur on link plates). **When the homepage's editor tweaks change, re-sync both the tokens and that
     block** (compare computed values on both pages: the tokens should match exactly; only `--accent-text`, now unused (it was for the
     orange "welcome" line, removed with the casual greeting), and the phone body font below should differ).
-  - Riso plates apply to `h1`, `h2` and `.lede` only. Labels (`p.label`, the small uppercase plates like the homepage's `.label`, and the
-    "At a glance" kicker) deliberately get no riso plates; labels never do.
+  - Riso plates apply to `h1`, `h2` and `.lede` only. Labels (the "At a glance" kicker, and `.label` plates like the homepage's, which no element on this page uses now) deliberately get no riso plates; labels never do.
   - Fonts follow the standing rule through the same `--display` / `--text` tokens, but here **Merriweather is the `--text`
     token itself from 1100px up** (`@media (min-width: 1100px) { :root { --text: "Merriweather", … } }`), with its own
     `<link media="(min-width: 1100px)">`. So there are no per-element Merriweather rules to maintain. **The homepage currently
@@ -408,7 +407,7 @@ editor for it (see `editor/README.md`).
     homepage's `riso-shapes-deco-copy-4` / `-copy-2` images, shown above the two headings at **every width** (the homepage dropped
     its grey `.badge` squares): faded to 40% at desktop, full strength and about 4.8rem / 6rem wide on tablets and phones. The hero
     sub-headline has no caret any more, as on the homepage.
-  - The page content (hero, In more detail, How I work, Skills and platforms, Experience, Publications, Education, Contact) is the portfolio part of
+  - The page content (hero, Experience, In more detail, How I work, Skills and platforms, Publications, Education, Contact) is the portfolio part of
     the SEO copy deck; see **SEO copy** below. The old "Design Work" list was folded into the three roles under Experience (same eight links).
   - The footer adds a "Home" link (the Readymag page had no way back); Instagram, Linktree and Email are the homepage's.
   - The eight project links are root-relative (`/nhb-games/` …), so they go through the redirect stubs today and start
@@ -424,14 +423,17 @@ editor for it (see `editor/README.md`).
 - **Not built yet** (parked in the deck): the three case-study pages, the `/slow-food` page, `/portfolio/resume`, `llms.txt`. Until `/slow-food` exists, the album links point at the
   live `hello.ct907.com/slow-food-album/` page (the redirect stub's target); switch them, and the MusicAlbum `url` in the JSON-LD, when it ships.
 - **Homepage structure.** Order is now: hero, one intro line (`.intro`), **music** (H2 "Slow Food, the new album" + buttons `.cta`), **design** (H2 "By day: UX design for
-  Singapore government services" + the "Tan Guan Yi (Chris)" line `.aka`), photos ("And Everything In Between."), then **Quick answers** (`dl.qa`, written to be quoted by AI tools).
-  Alt text on the covers and photographs says what the picture shows (no place names yet; add them, see the TODO in the strip). JSON-LD is one `@graph`: WebSite, Person
+  Singapore government services" + the "Tan Guan Yi (Chris)" line `.aka`), "And Everything In Between." with the Personal Projects blurb and embeds (the photo strip was removed), then **Quick answers** (`dl.qa`, written to be quoted by AI tools).
+  Alt text on the album covers says what the picture shows. JSON-LD is one `@graph`: WebSite, Person
   (`#chris`), MusicAlbum (`#album`, all 17 tracks, run-together titles also carry `alternateName`). Keep it in step with the visible copy.
-- **The homepage layout is position-keyed.** The editor block nudges elements with `translate` (which doesn't move the flow), pins the three decor shapes (`.ed-deco-*`) at fixed
-  offsets and fixes `body { height }` per breakpoint. After the order change and the new blocks, these were re-derived by measuring against the original (each decor shape keeps its offset
-  from its own heading; the gaps between sections are flow margins in the base CSS next to `.qa`; `footer.wrap` and `body` heights were retuned; `p.label.glass:nth-child(3|7)` became
-  `(4|8)` because the button row sits before them; `p.aka.glass` follows `ul.links`' nudge). **If you add, remove or reorder content on the homepage, re-measure**: heading positions vs the
-  decor shapes, the footer gap and `body { height }` at 1280, 900 and 390px, and don't reuse `ul.links`, `.pill`, `.label`, `div.copy` or `p.small` for new elements (the nudges match them).
-- **Portfolio structure.** Hero (H1, `.lede` sub-headline set smaller than the homepage's, "Also known as Chris Tan", At a glance), then sections for each deck heading. Each role is an `<article>`
-  whose **H2 carries title, employer and dates**; the summary is always visible, the bullets sit in a native `<details>` so the full text stays in the page source. The email is a button
+- **The homepage layout is position-keyed, and the editor owns its numbers.** The editor block nudges elements with `translate` (which doesn't move the flow), pins the three decor shapes
+  (`.ed-deco-*`) at fixed offsets and fixes `body { height }` per breakpoint, and the owner re-tunes these in the editor, so don't hand-retune them for unrelated content (an earlier hand-retune for
+  the old photo strip was dropped when the editor re-placed everything). What the SEO work added to the base CSS: section gaps as flow margins (`#ux-portfolio`, `#in-between`, `#quick-answers`,
+  `.intro-wrap`, next to `.qa`), `p.label.glass:nth-child(4|8)` (the button row sits before the labels), `p.aka.glass` following `ul.links`' nudge. **Quick answers is the last section, after the Personal
+  Projects module**, so after any change to what is above it, check at 1280, 900 and 390px that (1) `body { height }` still covers Quick answers and the footer (past it, the page is plain beige without
+  the grid and grain; the original design has the body end 176px below the footer's top on desktop, 73px below on tablet and 53px *above* it on phones) and (2) the footer offset leaves it clear of
+  Quick answers (it overlapped on phones once). Don't reuse `ul.links`, `.pill`, `.label`, `div.copy` or `p.small` for new elements (the nudges match them).
+- **Portfolio structure.** Hero (H1, `.lede` sub-headline set smaller than the homepage's, "Also known as Chris Tan", At a glance with three bullets), then **Experience straight after the hero**
+  (H2 "Experience", newest role first), then the other sections in the deck's order. Each role is an `<article>`
+  whose **H2 carries title, employer and dates** (siblings of the Experience H2, not children: demoting them to H3 would drop their riso plates, which only h1, h2 and `.lede` get); the summary is always visible, the bullets sit in a native `<details>` so the full text stays in the page source. The email is a button
   ("Email me"), never printed as text.
