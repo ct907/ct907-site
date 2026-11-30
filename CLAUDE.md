@@ -195,10 +195,12 @@ editor for it (see `editor/README.md`).
 
 ## Frosted glass and the title animation
 
-- **Link pills (`.arrow-link`) have no arrow any more.** The orange arrow (an `::before` mask) was removed on the homepage and the portfolio, so each label starts
-  where the arrow was, and the pill has a `1px solid var(--btn-border)` frame (`#8bcae0`, the grid-line blue, also used by the album card). The class keeps its
-  old name because the editor's saved tweaks are keyed on `a.glass.arrow-link`. A plate with a border keeps a crisp edge (the soft-edge script skips it), which is
-  what makes the frame show. `--accent` is now only used for shapes on the portfolio; the `--arrow` token is gone.
+- **Link pills (`.arrow-link`) have no arrow any more, and are framed like the grid is printed.** The orange arrow (an `::before` mask) was removed on the homepage and
+  the portfolio, so each label starts where the arrow was. The frame is two 1px rings: the border is the cyan plate (`--btn-ink-c`), and `::after` is the magenta plate
+  (`--btn-ink-m`) registered 1px above it with `mix-blend-mode: multiply`, so the top and bottom split into a magenta line over a cyan one and the sides overlap into
+  blue, exactly as the grid does. The multiply stays inside the plate (`.glass` forms its own stacking context). The inks sit between the grid's shipped pale inks and the
+  full-strength reference. Increased contrast, forced colours and print get one solid `--rule` ring instead. The class keeps its old name because the editor's saved tweaks
+  are keyed on `a.glass.arrow-link`. A plate with a border keeps a crisp edge (the soft-edge script skips it), which is what makes the frame show.
 - **Blur has two tokens.** `--blur` (4px) is for *clickable* plates (links, buttons, the album card) and `--blur-static` (24px) for
   every other frosted plate (headings, paragraphs, labels, the footer name…). One rule does it:
   `.glass:not(a, button, .release) { --blur: var(--blur-static) }`, set on the plate itself so it also beats a `--blur`
