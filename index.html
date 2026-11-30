@@ -814,7 +814,7 @@
       border: 1px solid rgba(255,255,255,.6); border-radius: 50%; background: rgba(14,10,8,.55); color: #fff; cursor: pointer;
     }
     .banner-pause::before { content: ""; width: .8rem; height: .9rem; border-left: .26rem solid currentColor; border-right: .26rem solid currentColor; }   /* pause */
-    .banner.is-paused .banner-pause::before { width: 0; height: 0; margin-left: .2rem; border: .5rem solid transparent; border-left: .8rem solid currentColor; border-right: 0; }   /* play */
+    .banner[data-paused] .banner-pause::before { width: 0; height: 0; margin-left: .2rem; border: .5rem solid transparent; border-left: .8rem solid currentColor; border-right: 0; }   /* play */
     .banner-pause:hover, .banner-pause:focus-visible { background: rgba(255,253,248,.95); color: #3c341e; }
     .banner-pause:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     :root:not(.js) .banner-pause { display: none; }
@@ -960,7 +960,6 @@
       .ed-image-t7li { object-position: 50% 95% !important; }
       #personal-projects { translate: 0rem 1.5155rem !important; }
       .ed-image-yu7y { translate: 43.5408rem -22.8138rem !important; width: 19.4558rem !important; height: 18.5289rem !important; }
-      article.banner.is-paused { translate: 0rem -16.3342rem !important; }
       [data-ed="glass-m26p"] { font-family: "Merriweather", serif !important; font-weight: 600 !important; }
       [data-ed="glass-0r68"] { font-family: "Merriweather", serif !important; font-weight: 600 !important; }
       [data-ed="img-o1jv"] { --riso-photo: url(#riso-photo) !important; }
@@ -980,7 +979,6 @@
       [data-ed="nav-fm5l"] { font-family: "Merriweather", serif !important; translate: 0rem -7.4997rem !important; }
       [data-ed="year-m767"] { font-family: "Merriweather", serif !important; translate: 0rem -7.4997rem !important; }
       [data-ed="name-qr0a"] { translate: 0rem -7.4997rem !important; }
-      [data-ed="earlier-grid-p1nk"] { translate: 0rem 22.5204rem !important; }
       [data-ed="wrap-78ab"] { translate: 0rem 15.1341rem !important; }
       [data-ed="lede-akwa"] { translate: 0rem 5.0563rem !important; font-weight: 300 !important; padding-top: 0rem !important; --riso-yellow-x: -2px !important; --riso-yellow-y: -0.5px !important; --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2px !important; --riso-magenta-x: 2px !important; }
       [data-ed="glass-vldz"] { translate: 0rem 5.7193rem !important; --riso-yellow-x: -3px !important; --riso-yellow-y: -2px !important; --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; box-shadow: none !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 4px !important; }
@@ -1047,22 +1045,7 @@
   <section id="music-projects" class="block wrap reveal" aria-labelledby="music-h">
     <h2 id="music-h" class="glass">By night: singer-songwriter music in Singapore</h2>
 
-    <p class="music-intro glass" data-ed="music-intro-eezg">By night, I write and release chill singer-songwriter pop based in Singapore. Here are my earlier releases, and below them my newest album, Slow Food.</p>
-
-    <!-- TODO: confirm each cover links to the right Spotify album. -->
-    <div class="earlier-grid glass" data-ed="earlier-grid-p1nk">
-    <ul class="tiles">
-      <li><a href="https://open.spotify.com/album/40mTSMRbQ554zVkkR2ZemC?si=8L2VKAW2QMeWpD94gkjgAA" aria-label="Listen to Midnight Calling on Spotify">
-        <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-15a1968c-40d3-441f-8e3c-d27717c31ca5.png?w=452&e=webp&nll=true" alt="Midnight Calling cover by Chris Tan: an illustration of a blue-haired woman in a headset at her computer, with a neon-lit city at night outside the window" width="172" height="172" loading="lazy" data-ed="img-o1jv"></a></li>
-      <li><a href="https://open.spotify.com/album/6DDhpnjuEbivihNY3JJk0W?si=gfdtxCfySgO70rCTg78KZA" aria-label="Listen to Chrispy FM on Spotify">
-        <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-59a8e599-0782-4061-931e-8750f250dca8.jpg?w=457&e=webp" alt="Chrispy FM cover by Chris Tan: four blue and pink illustrated scenes, including a person at a kitchen window and a pink sunset over the water" width="172" height="172" loading="lazy" data-ed="img-j8or"></a></li>
-      <li><a href="https://open.spotify.com/album/75hRglgp51MfsgSzodvz59?si=loLEOeY3QlOtIYOJd7A1aA" aria-label="Listen to Solid State on Spotify">
-        <img src="https://v-p.rmcdn1.net/63b5401ad11b3f0729779879/63b54039295b5500199e0757/6871da624511d4f464c77b7e/sj1korlzHJLzDJAIRkfic/poster.jpg" alt="Solid State cover by Chris Tan" width="172" height="172" loading="lazy" data-ed="img-3ueb"></a></li>
-      <li><a href="https://open.spotify.com/album/2h6r1jTk9FyczIZ4N9BWyU?si=giPYSb_4QTS18gu-y8l_7g" aria-label="Listen to Karen on Spotify">
-        <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-6f90d524-e4cd-4739-9d45-5d394a5516b0.png?w=452&e=webp&nll=true" alt="Karen For Each Other cover by Chris Tan: a woman in a white collared shirt in an orange frame under the large yellow title Karen" width="172" height="172" loading="lazy" data-ed="img-orbt"></a></li>
-    </ul>
-      <p class="earlier-cap">Earlier releases: Midnight Calling, Chrispy FM, Solid State and Karen For Each Other.</p>
-    </div>
+    <p class="music-intro glass" data-ed="music-intro-eezg">By night, I write and release chill singer-songwriter pop based in Singapore. My newest album, Slow Food, comes first, and my earlier releases are below it.</p>
 
     <!-- The Slow Food banner: a call to action for the album site. The video is decorative (the text beside it says everything), starts only when it
          scrolls into view, and stays still for reduced motion / data saver. Poster and video: assets/images/slow-food-banner-poster.webp, assets/video/slow-food-banner.mp4. -->
@@ -1084,6 +1067,21 @@
         </div>
       </div>
     </article>
+
+    <!-- TODO: confirm each cover links to the right Spotify album. -->
+    <div class="earlier-grid glass" data-ed="earlier-grid-p1nk">
+    <ul class="tiles">
+      <li><a href="https://open.spotify.com/album/40mTSMRbQ554zVkkR2ZemC?si=8L2VKAW2QMeWpD94gkjgAA" aria-label="Listen to Midnight Calling on Spotify">
+        <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-15a1968c-40d3-441f-8e3c-d27717c31ca5.png?w=452&e=webp&nll=true" alt="Midnight Calling cover by Chris Tan: an illustration of a blue-haired woman in a headset at her computer, with a neon-lit city at night outside the window" width="172" height="172" loading="lazy" data-ed="img-o1jv"></a></li>
+      <li><a href="https://open.spotify.com/album/6DDhpnjuEbivihNY3JJk0W?si=gfdtxCfySgO70rCTg78KZA" aria-label="Listen to Chrispy FM on Spotify">
+        <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-59a8e599-0782-4061-931e-8750f250dca8.jpg?w=457&e=webp" alt="Chrispy FM cover by Chris Tan: four blue and pink illustrated scenes, including a person at a kitchen window and a pink sunset over the water" width="172" height="172" loading="lazy" data-ed="img-j8or"></a></li>
+      <li><a href="https://open.spotify.com/album/75hRglgp51MfsgSzodvz59?si=loLEOeY3QlOtIYOJd7A1aA" aria-label="Listen to Solid State on Spotify">
+        <img src="https://v-p.rmcdn1.net/63b5401ad11b3f0729779879/63b54039295b5500199e0757/6871da624511d4f464c77b7e/sj1korlzHJLzDJAIRkfic/poster.jpg" alt="Solid State cover by Chris Tan" width="172" height="172" loading="lazy" data-ed="img-3ueb"></a></li>
+      <li><a href="https://open.spotify.com/album/2h6r1jTk9FyczIZ4N9BWyU?si=giPYSb_4QTS18gu-y8l_7g" aria-label="Listen to Karen on Spotify">
+        <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-6f90d524-e4cd-4739-9d45-5d394a5516b0.png?w=452&e=webp&nll=true" alt="Karen For Each Other cover by Chris Tan: a woman in a white collared shirt in an orange frame under the large yellow title Karen" width="172" height="172" loading="lazy" data-ed="img-orbt"></a></li>
+    </ul>
+      <p class="earlier-cap">Earlier releases: Midnight Calling, Chrispy FM, Solid State and Karen For Each Other.</p>
+    </div>
 
   </section>
 
@@ -1736,7 +1734,7 @@
       var play = choice === 'off' ? false : seen && (choice === 'on' || !calm());
       if (play && v.paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
       else if (!play && !v.paused) v.pause();
-      box.classList.toggle('is-paused', !play);   // the button offers pause while it plays, play otherwise
+      box.toggleAttribute('data-paused', !play);   // an attribute, not a class: the editor keys its tweaks on classes and this state comes and goes. The button offers pause while it plays, play otherwise
       btn.setAttribute('aria-label', play ? 'Pause the video' : 'Play the video');
     }
     btn.addEventListener('click', function () { choice = v.paused ? 'on' : 'off'; seen = true; sync(); });
