@@ -326,15 +326,18 @@ editor for it (see `editor/README.md`).
   or the OS) draws one still frame (no sway, mask frozen); the editor's preview is always in that state, so judge motion on the real page.
 - **The editor** (`shadowControls`, `showShadeHandles` in `editor/index.html`): sliders for every token, a contrast note, and **Place leaves on the page**, which injects numbered circles
   into the preview (`#__ed_shade`, on `<html>` so body paths are untouched; the editor's own pointer and key handlers skip it via `inShade`). Dragging writes the leaf's x and y tokens
-  (rounded to .1%), rAF-coalesced. `#shades` is skipped in the editor's child lists like `#fx`.
+  (rounded to .1%, for the previewed width range), rAF-coalesced. `#shades` is skipped in the editor's child lists like `#fx`.
 - **Image rules.** A PNG/WebP with real transparency is used as it is (its alpha is the shadow); an opaque picture is keyed against its border colour, so a leaf on plain white or
   black also works (a textured background does not). The image must be same-origin (`getImageData`, and WebGL, refuse a tainted one). Every group uses `--shade-image` unless it sets its own.
 - **Cell mask notes.** Values are blended with soft-minimum weights over a **5x5** cell search (a 3x3 search cut straight edges along cell boundaries when seeds were fading). Higher
   `--shade-soft` blends more and lowers the contrast of the pattern: raise `--shade-hole` or `--shade-mask` to compensate.
 - **Not measured:** a real GPU or phone (the headless run is software rendering, so its frame rate means nothing), Firefox, Safari (no canvas blur before 18-ish: a cruder shrink-and-enlarge
   blur is the fallback). The shader costs 75 hash evaluations per pixel at half resolution; if a mid-range phone struggles, lower `--shade-fps` first, then the render scale (`RENDER`).
-- **Phones.** A leaf at 100% is `max(.9 x min(width, height), 380px)` wide, so on a phone leaves are about screen-width. Tokens can be set per width range in the editor if a phone needs fewer
-  or smaller leaves.
+- **Phones.** A leaf at 100% is `max(.9 x min(width, height), 380px)` wide, so on a phone leaves are about screen-width. The editor writes each leaf's x, y, rotation and size and each group's size **for the previewed width range** by default
+  (`SHADE_PER_SIZE`, `shadeScope`, `setShade` in `editor/index.html`: they use the same cascade as element tweaks, `''` all sizes < `DOWN` < Phone | Tablet | Desktop, honouring "Edits apply to"),
+  so a phone can have fewer or smaller leaves than a desktop (size 0 drops a leaf). Everything else defaults to all sizes. The page needs nothing for this: it re-reads the computed tokens on
+  every resize, and media-scoped values are just CSS. Rows show where their value comes from through `rangeField`'s optional `kind`. (An earlier version of this note said per-width worked; it
+  did not until this was added.)
 
 ## Frosted glass and the title animation
 

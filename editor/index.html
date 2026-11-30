@@ -314,6 +314,24 @@ const shadeG = (g, k) => `--shade-g${g}-${k}`, shadeL = (g, l, k) => `--shade-g$
 const SHADE_TOKENS = ['--shade-on', '--shade-fps', '--shade-strength', '--shade-cell', '--shade-hole', '--shade-mask', '--shade-soft', '--shade-mask-speed', '--shade-image',
   ...Array.from({ length: SHADE_G }, (_, i) => i + 1).flatMap((g) => [...['size', 'blur', 'op', 'sway', 'speed', 'area', 'image'].map((k) => shadeG(g, k)),
     ...Array.from({ length: SHADE_L }, (_, j) => j + 1).flatMap((l) => ['x', 'y', 'rot', 'scale'].map((k) => shadeL(g, l, k)))])];
+// Where leaves sit and how big they are is what differs between a phone and a desktop: by default those are written for the width range being previewed (like position and
+// layout of an element); everything else applies at all sizes. The "Edits apply to" setting overrides both. The page re-reads the tokens at every width, so media-scoped
+// values just work.
+const SHADE_PER_SIZE = /^--shade-g\d-(l\d-(x|y|rot|scale)|size)$/;
+function shadeScope(n) {
+  let want = applyTo === 'auto' ? (SHADE_PER_SIZE.test(n) ? 'this' : 'all') : applyTo;
+  if (want === 'down' && frameW >= 1100) want = 'this';
+  return want === 'all' ? '' : want === 'down' ? DOWN : scopeKey();
+}
+function setShade(n, v) {
+  const sc = shadeScope(n), order = appScopes(), at = order.indexOf(sc), b = tokBase[n];
+  const same = sc === '' && b != null && b !== '' && +b === +v;       // all sizes, and the value the page ships: sliding back records nothing
+  if (!same) setTweak(state.css, sc, ':root', n, String(v));
+  else if (baseline[sc]?.[':root']?.[n] != null) setTweak(state.css, sc, ':root', n, baseline[sc][':root'][n]);
+  else delTweak(state.css, sc, ':root', n);
+  if (at >= 0) for (const o of order.slice(at + 1)) delTweak(state.css, o, ':root', n);   // what you just set is what you now see
+  renderLive();
+}
 const PHOTO_TOKENS = ['--riso-photos', '--riso-photo-shift', '--riso-photo-strength', ...PHOTO_PLATES.map(([k]) => '--riso-photo-' + k)];
 // How hard the frosted plates blur what is behind them: the page's two tokens (see --blur and --blur-static).
 const BLURS = [
@@ -1682,6 +1700,7 @@ function rangeField(spec) {
     if (document.activeElement !== range) range.value = v;
     if (document.activeElement !== num) num.value = fmt(v);
     row.classList.toggle('on', !!spec.on());
+    if (spec.kind) markRow(row, reset, spec.kind());
   } };
   range.addEventListener('input', () => { const v = +range.value; num.value = fmt(v); spec.write(v); syncOthers(f); });
   num.addEventListener('input', () => { const v = parseFloat(num.value); if (Number.isFinite(v)) { range.value = clamp(v); spec.write(clamp(v)); syncOthers(f); } });
@@ -2233,7 +2252,7 @@ function showShadeHandles(on) {
     b.setAttribute('aria-label', `Group ${g}, leaf ${l}: drag to move it, or use the arrow keys`);
     b.style.cssText = `position:absolute;translate:-50% -50%;width:34px;height:34px;padding:0;border-radius:50%;border:2px solid ${SHADE_COLORS[g - 1]};color:${SHADE_COLORS[g - 1]};background:rgba(255,253,248,.88);font:600 11px/1 system-ui,sans-serif;cursor:grab;pointer-events:auto;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.25)`;
     let drag = false, want = null, queued = false;
-    const apply = () => { queued = false; if (!want) return; setTok(shadeL(g, l, 'x'), String(want[0])); setTok(shadeL(g, l, 'y'), String(want[1])); placeShadeHandles(); want = null; };
+    const apply = () => { queued = false; if (!want) return; setShade(shadeL(g, l, 'x'), String(want[0])); setShade(shadeL(g, l, 'y'), String(want[1])); placeShadeHandles(); want = null; };
     const move = (x, y) => { want = [clampPct(x), clampPct(y)]; if (!queued) { queued = true; win.requestAnimationFrame(apply); } };
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); drag = true; b.setPointerCapture(e.pointerId); }, true);
     b.addEventListener('pointermove', (e) => { if (drag) move(e.clientX / win.innerWidth * 100, e.clientY / win.innerHeight * 100); });
@@ -2248,13 +2267,16 @@ function showShadeHandles(on) {
     box.append(b);
   }
   doc.documentElement.append(box); shadeHandles = box; placeShadeHandles();
+  win.addEventListener('resize', placeShadeHandles);   // a different preview width can put the leaves somewhere else
 }
 function shadowControls() {
   const tokOn = (n) => state.css[tokScope(n)]?.[':root']?.[n] != null;
   const clearTok = (n) => { delTweak(state.css, tokScope(n), ':root', n); renderLive(); };
   // a slider on one token; `scale` shows a 0..1 token as a percentage
   const rng = (label, n, min, max, step, unit, d, title, scale = 1) => rangeField({ label, aria: `${label} (${unit || 'number'})`, title: title || '', min, max, step, unit,
-    read: () => r3(tnum(n, d) * scale), write: (v) => setTok(n, String(r3(v / scale))), on: () => tokOn(n), reset: () => clearTok(n) });
+    read: () => r3(tnum(n, d) * scale), write: (v) => setShade(n, String(r3(v / scale))),
+    on: () => !!findTweak(':root', n), kind: () => { const f = findTweak(':root', n); return f ? scopeKind(f.scope) : ''; },
+    reset: () => { peelTweak(':root', n); renderLive(); } });
   const pathField = (label, n, placeholder, title) => {
     const inp = h('input', { type: 'text', spellcheck: 'false', placeholder, 'aria-label': `${label} (${n})` });
     const reset = h('button', { class: 'x', type: 'button', text: '×', 'aria-label': 'Reset', title: 'Reset this tweak' });
@@ -2311,6 +2333,7 @@ function shadowControls() {
   return [
     h('div', { class: 'sub', text: 'Leaf shadows' }),
     h('p', { class: 'muted', style: 'margin:0 0 2px', text: 'Soft shadows of leaves on the grid, in three groups (the nearest is sharpest). The shadows stay on the screen when the page scrolls. They are hidden in dark mode, for increased contrast, forced colours and print, and show one still frame when motion is reduced (this preview always does).' }),
+    h('p', { class: 'muted', style: 'margin:0 0 2px', text: `Each leaf’s place, rotation and size, and each group’s Leaf size, are written for the width you are previewing (${rangeFor(frameW).label}): use the width buttons to arrange the leaves differently on a phone, a tablet and a desktop. A field’s border colour shows where its value comes from. Everything else applies at every width. The “Edits apply to” setting changes this.` }),
     h('div', { class: 'btnrow' }, h('span', { class: 'muted', style: 'align-self:center', text: 'Shadows' }), h('div', { class: 'seg' }, sw.off, sw.on)),
     h('div', { class: 'btnrow' }, place),
     rng('Frame rate', '--shade-fps', 2, 30, 1, 'fps', 10, 'Redraws per second. Low looks hand-animated under the grain and is lighter on weak devices.'),
