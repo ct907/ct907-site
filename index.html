@@ -365,57 +365,33 @@
       .arrow-link::after { display: none; }
     }
 
-    /* The words after a link drift in (from slightly lower-right and tilted) on hover/focus
-       and drift out again on leave. On touch screens they are simply always shown. */
-    .aside {
-      --gx: .8em; --gy: .3em; --gr: 999px;
-      display: inline-block; color: var(--ink);
-      opacity: 0; transform: translate(.9rem, .6rem) rotate(-8deg); transform-origin: left center;
-      transition: opacity .25s ease-in, transform .25s ease-in;
-      pointer-events: none;
+    /* The hero links are ONE pill that grows into a phrase. At rest the pill is orange (the button token --glass-hover). On hover or keyboard focus it extends to
+       take in the words that follow ("Design" becomes "Design by day,"), in normal word spacing, and the new part fades from the pill's orange to off-white, so it
+       reads as a word forming into a phrase, not as two boxes. Pressed, the whole pill turns blue (--glass-press). Tablet and phone (no hover) start in the hovered
+       state. The words are a span INSIDE the link, so the pill, its riso ring, the click target and the press colour are one element; the span is collapsed
+       (max-width 0) at rest and stretches to the pill's edge when open (negative margin + padding cover the pill's own padding). The span is not a .glass plate and
+       the liquid cursor layer ignores these links (see pick() in the script): it would pour a second orange tint over the gradient. */
+    .arrows .arrow-link { --fill: var(--glass-hover); }
+    .arrows .aside {
+      display: inline-block; white-space: nowrap; overflow: hidden;
+      --open: 6.5em;   /* the open width: just over each row's own text (set per row below), so the growth is spread over the whole transition */
+      max-width: 0; opacity: 0; padding: var(--gy) 0; margin: calc(-1 * var(--gy)) 0;
+      border-radius: 0 999px 999px 0;
+      background: linear-gradient(to right, transparent 0, rgb(255 253 248 / .94) 88%);
+      transition: max-width .6s cubic-bezier(.3, .1, .2, 1), padding .6s cubic-bezier(.3, .1, .2, 1), margin .6s cubic-bezier(.3, .1, .2, 1), opacity .35s ease;
     }
-    .arrows li:hover .aside, .arrows li:focus-within .aside {
-      opacity: 1; transform: none; transition: opacity .22s ease-out, transform .22s ease-out;
+    .arrows .arrow-link:is(:hover, :focus-visible) .aside, :root[data-editing] .arrows .aside {   /* data-editing: the page editor's preview shows the open state */
+      max-width: var(--open); opacity: 1; padding-left: .3em; padding-right: var(--gx); margin-right: calc(-1 * var(--gx));
     }
-    @media (hover: none) { .aside { opacity: 1; transform: none; } }
-    :root[data-motion="reduced"] .aside { transform: none; transition: opacity .15s; }
-    @media (prefers-reduced-motion: reduce) {
-      :root:not(.js) .aside { transform: none; transition: opacity .15s; }
-    }
-
-    /* The pill and its aside are joined like a metaball. The aside keeps an off-white fill (it never turns orange), gets the same two-plate riso ring as the pills
-       (its border is the cyan plate, ::after the magenta plate), and ::before is the neck: a gradient from the pill's orange to the aside's off-white, carved
-       concave at the top and bottom (two elliptical mask holes, intersected) so the two plates read as one liquid shape. The neck is a child of the aside, so it drifts
-       in with it, and it stretches out from the aside (scaleX) as it forms. It sits at z-index -1 so it paints over the aside's own border and the ring (which gives
-       the joint a clean opening) but under the text; the ring is at -2. The plate has a border, so the soft-edge script leaves it crisp and nothing clips the neck. */
-    .arrows { --neck-peach: #ffe4c7; --neck-white: #fffcf6; }
-    @supports (color: color-mix(in srgb, red, blue)) { .arrows { --neck-peach: color-mix(in srgb, #ff8103 20%, var(--paper)); } }   /* = the pill's hover tint */
-    .arrows .aside { position: relative; --fill: rgb(255 253 248 / .94); border: 1px solid var(--btn-ink-c); }
-    .arrows .aside::after {
-      content: ""; position: absolute; z-index: -2; inset: -1px; border: 1px solid var(--btn-ink-m); border-radius: inherit;
-      translate: 0 -1px; mix-blend-mode: multiply; pointer-events: none;
-    }
-    .arrows .aside::before {
-      content: ""; position: absolute; z-index: -1; pointer-events: none;
-      top: -1px; bottom: -1px; left: calc(-1.15em - .15rem); width: calc(1.75em + .15rem);   /* reaches into the pill, and ends before the aside's text */
-      background: linear-gradient(to right, var(--neck-peach) 0 38%, var(--neck-white) 92%);
-      -webkit-mask-image: radial-gradient(ellipse 50% 30% at 50% 0, #0000 96%, #000 100%), radial-gradient(ellipse 50% 30% at 50% 100%, #0000 96%, #000 100%);
-              mask-image: radial-gradient(ellipse 50% 30% at 50% 0, #0000 96%, #000 100%), radial-gradient(ellipse 50% 30% at 50% 100%, #0000 96%, #000 100%);
-      -webkit-mask-composite: source-in; mask-composite: intersect;
-      transform: scaleX(.15); transform-origin: right center; transition: transform .3s ease-out;
-    }
-    .arrows li:hover .aside::before, .arrows li:focus-within .aside::before { transform: none; }
-    :root[data-motion="reduced"] .arrows .aside::before { transition: none; }
-    /* Tablet and phone (no hover): each row starts as the hovered state: the pill tinted orange, the aside shown, the neck formed. A tap still turns the pill blue. */
     @media (hover: none) {
-      .arrows .aside::before { transform: none; }
-      .arrows .arrow-link { --fill: var(--glass-hover); }
+      .arrows .aside { max-width: var(--open); opacity: 1; padding-left: .3em; padding-right: var(--gx); margin-right: calc(-1 * var(--gx)); }
     }
-    @media (prefers-contrast: more), print, (forced-colors: active) {
-      .arrows .aside { border-color: var(--rule); }
-      .arrows .aside::after { display: none; }
-    }
-    @media (forced-colors: active) { .arrows .aside::before { display: none; } }
+    .arrows li:nth-child(1) .aside { --open: 4.4em; }
+    .arrows li:nth-child(2) .aside { --open: 5.05em; }
+    .arrows li:nth-child(3) .aside { --open: 6.35em; }
+    :root .arrows a.arrow-link:active { --fill: var(--glass-press); }   /* beats the plain tint rules, and works with the liquid cursor too */
+    :root .arrows a.arrow-link:active .aside { background: none; }
+    :root[data-motion="reduced"] .arrows .aside { transition: opacity .15s; }
 
     .portrait {
       --gx: .5rem; --gy: .5rem; --gr: 1.5rem;
@@ -676,8 +652,6 @@
       figure.rot.glass > img { translate: -1.1786rem 1.9286rem !important; }
       ul.arrows { font-size: 1.0714rem !important; }
       li:nth-child(3) > a.glass.arrow-link { translate: 0rem -0.5712rem !important; }
-      li:nth-child(3) > span.aside.glass { translate: 0rem -0.5712rem !important; }
-      li:nth-child(2) > span.aside.glass { translate: 0rem -0.2856rem !important; }
       ul.arrows > li:nth-child(2) > a.glass.arrow-link { translate: 0rem -0.2856rem !important; }
       main { translate: 0rem 1.2141rem !important; }
       p.label.glass:nth-child(3) { translate: 0rem 1.3571rem !important; }
@@ -783,9 +757,9 @@
   <p class="lede glass">is currently doing some </p>
 
   <ul class="arrows">
-    <li><a class="glass arrow-link" href="#ux-portfolio">Design</a><span class="aside glass">by day,</span></li>
-    <li><a class="glass arrow-link" href="#music-projects">Music</a><span class="aside glass">by night,</span></li>
-    <li><a class="glass arrow-link" href="#in-between">and Everything</a><span class="aside glass">in Between.</span></li>
+    <li><a class="glass arrow-link" href="#ux-portfolio">Design<span class="aside"> by day,</span></a></li>
+    <li><a class="glass arrow-link" href="#music-projects">Music<span class="aside"> by night,</span></a></li>
+    <li><a class="glass arrow-link" href="#in-between">and Everything<span class="aside"> in Between.</span></a></li>
   </ul>
 
   <div class="portrait glass">
@@ -1015,7 +989,7 @@
       var t = document.elementFromPoint(px, py);
       var g = t && t.closest ? t.closest('.glass') : null;
       if (g && getComputedStyle(g).opacity === '0') g = null;    // not revealed yet
-      if (g && isClickable(g)) el = g;                           // clickable: the orange/blue liquid
+      if (g && isClickable(g) && !g.closest('.arrows')) el = g;   // clickable: the orange/blue liquid (not the hero links: they tint themselves)
     }
 
     function measure(g) {   // the plate's shape in viewport px, including any rotation/scale
