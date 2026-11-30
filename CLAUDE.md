@@ -286,6 +286,20 @@ editor for it (see `editor/README.md`).
   could not be retyped. A double-click on a link or a bold word inside a paragraph edits the paragraph. Anything that holds another element
   (an icon, an image) is still not text-editable: `sanitize` would flatten it.
 
+## Grid length (homepage): body follows its content
+
+- The grid (`body::before`) and the grain (`body::after`) are `inset: 0` on `body`, so the grid ends where `body` ends. The editor used to fix `body { height }` per
+  breakpoint; those numbers went stale whenever a section was added (the embeds and Quick answers), and by 2026-11 the grid stopped 3,000-5,000px short of the footer on
+  desktop and 130-720px short on tablet and phone. **The three fixed `body { height }` rules were removed** and `body` now follows its content.
+- **The footer's `translate` is the one thing the flow doesn't see.** It moves the footer visually (desktop 13.45rem down, tablet about .86rem down, phone about .4rem up)
+  without moving the layout, so `body` carries `padding-bottom` for that overhang plus 2rem of grid below the footer: 15.5rem from 1100px, 3rem for 721-1099px, 2rem on phones
+  (in the base CSS right after the `body` rule). **If the footer's translate changes in the editor block, change that padding by the same amount.** Checked: the grid ends 31-57px
+  below the footer at 390, 600, 720, 721, 820, 1099, 1100, 1280, 1440, 1920 and 2400px, and `portfolio/index.html` already reached its footer at every width.
+- This supersedes the notes below about tuning `body { height }` (the embeds' "Coupling to the editor block", "Page length", and the Quick answers check): adding, removing or
+  resizing a section no longer needs a height change. The editor's "Page length" control would write a fixed height again; don't use it unless you also want the grid cut off there.
+- To check: at several widths, compare `document.body.getBoundingClientRect().height` with the footer's bottom (`footer.getBoundingClientRect().bottom + scrollY`); body should be
+  a little taller, never shorter.
+
 ## Frosted glass and the title animation
 
 - **Two toggles in one flex row (homepage and portfolio).** `.toggles` (absolute, top right) holds **Reduce Motion** then **Dark Mode**, both `.motion-toggle` plates (the class is kept; it

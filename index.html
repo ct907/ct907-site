@@ -340,6 +340,13 @@
       font: 400 1rem/1.6 var(--text);
       overflow-x: clip;
     }
+    /* The grid and the grain are drawn on body, so body has to reach the bottom of the page. It follows its content (the editor's fixed `body { height }` was
+       removed: it went stale each time a section was added and the grid stopped part-way down). The footer is nudged with `translate`, which moves it without
+       moving the layout, so body gets padding for that overhang (desktop 13.45rem, tablet under 1rem, none on phones) plus a little grid below the footer.
+       If the footer's translate changes in the editor block, change the padding by the same amount. */
+    body { padding-bottom: 2rem; }
+    @media (min-width: 721px) and (max-width: 1099px) { body { padding-bottom: 3rem; } }
+    @media (min-width: 1100px) { body { padding-bottom: 15.5rem; } }
     /* The printed grid: four layers (magenta and cyan, each vertical + horizontal) multiplied
        onto the paper. The magenta plate is registered one line-width ABOVE the cyan one, so
        each horizontal line splits into a magenta line sitting on a cyan line, while the
@@ -921,7 +928,6 @@
       #in-between { translate: 0rem 1.1438rem !important; }
       .ed-deco-tj9q { translate: -1.9287rem 44.1795rem !important; scale: 0.5 !important; }
       .ed-deco-1it7 { translate: -10.3571rem -17.8208rem !important; scale: 0.5 !important; }
-      body { height: 379.5693rem !important; }
       .projects { translate: 0rem -2.9141rem !important; }
       #music-h { --riso-yellow-a: 1 !important; --riso-magenta-y: 2.5px !important; --riso-magenta-x: 2px !important; --riso-magenta-a: 0.3 !important; }
       #ux-portfolio { translate: 0rem 4.3567rem !important; }
@@ -963,7 +969,6 @@
       #in-between { translate: 0rem 3.46rem !important; }
       .ed-deco-tj9q { translate: 2.4221rem -1.1868rem !important; scale: 0.55 !important; }
       .ed-deco-1it7 { translate: -18.6505rem -34.452rem !important; scale: 0.5 !important; }
-      body { height: 272.5433rem !important; }
       .projects { translate: 0rem -0.7526rem !important; }
       #music-h { --riso-magenta-y: 2px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; --riso-magenta-a: 0.3 !important; }
       #between-h { text-decoration-line: none !important; translate: 0rem 0.692rem !important; color: #6f662b !important; }
@@ -1006,7 +1011,6 @@
       #between-h { translate: 0.0345rem 3.5693rem !important; --riso-yellow-x: -3px !important; --riso-yellow-y: -3px !important; --riso-magenta-a: 0.6 !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2px !important; --riso-ink: #3738b2 !important; }
       .toggles { translate: -5.6145rem 1.3213rem !important; }
       .toggles > button { font-family: "Merriweather", serif !important; }
-      body { height: 102.0408rem !important; }
       .projects { translate: 0rem 1.1584rem !important; }
       #in-between { translate: 0rem -3.6348rem !important; }
       #music-h { --riso-yellow-x: -2px !important; --riso-yellow-y: -1px !important; --riso-magenta-a: 0.4 !important; --riso-magenta-y: 2.5px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; width: 58.5605rem !important; max-width: none !important; translate: 0rem 0.5103rem !important; }
