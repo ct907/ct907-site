@@ -894,7 +894,7 @@ function syncDeleted() {
 }
 const rootPx = () => parseFloat(win.getComputedStyle(root).fontSize) || 16;
 function renderLive() {
-  if (!doc) return;
+  if (!doc || !doc.defaultView) return;   // no live document: the preview is mid-reload (the old page is gone, the new one is not loaded). onFrameLoad renders everything again from the recorded state
   let st = doc.getElementById('__ed_live');
   if (!st) { st = doc.createElement('style'); st.id = '__ed_live'; doc.head.append(st); }
   st.textContent = cssText(state.css);
@@ -3019,6 +3019,7 @@ function crumbs() {
 const TOKEN_NAMES = { bg: 'Page background', ink: 'Text ink', paper: 'Paper colour', 'ink-c': 'Cyan ink', 'ink-m': 'Magenta ink', grain: 'Paper grain opacity', 'grain-size': 'Paper grain tile size',
   'riso-yellow': 'Riso yellow', 'riso-magenta': 'Riso magenta', 'riso-yellow-shift': 'Riso yellow shift', 'riso-magenta-shift': 'Riso magenta shift', 'riso-text': 'Riso plate opacity', 'riso-ink': 'Riso text ink', 'riso-z': 'Riso plate layer', 'riso-blend': 'Riso blend mode', 'riso-mask': 'Riso grain mask', 'riso-grain-size': 'Riso plate grain size',
   cell: 'Grid cell size', lv: 'Grid line width (vertical and magenta)', lc: 'Grid line width (cyan)', blur: 'Blur of clickable plates', 'blur-static': 'Blur of unclickable plates', edge: 'Soft edge width',
+  'dk-a': 'Dark mode: lightness offset', 'dk-b': 'Dark mode: lightness slope', 'dk-paper-lift': 'Dark mode: paper lift', 'dk-grid-l': 'Dark mode: grid line lightness', 'dk-grid-c': 'Dark mode: grid line colour strength', 'dk-ink-floor': 'Dark mode: lightest-needed heading ink',
   glass: 'Glass fill', 'glass-hover': 'Glass hover colour', 'glass-press': 'Glass pressed colour', pad: 'Page side padding', display: 'Heading font', text: 'Body font', arrow: 'Arrow image' };
 const tokenLabel = (n) => { const k = n.replace(/^--/, ''); return TOKEN_NAMES[k] || (k.replace(/[-_]+/g, ' ').replace(/^./, (c) => c.toUpperCase())); };
 function tokensSection() {
@@ -3033,9 +3034,13 @@ function tokensSection() {
   };
   for (const s of doc.styleSheets) { try { walk(s.cssRules); } catch {} }
   const cs = win.getComputedStyle(root); const colors = [], other = [];
-  for (const n of names) { const v = cs.getPropertyValue(n).trim(); if (!v || /url\(/.test(v)) continue; (/^(#[0-9a-f]{3,8}|rgba?\(|hsla?\()/i.test(v) ? colors : other).push([n, v]); }
+  for (const n of names) { if (/^--(c|d|dark)-/.test(n)) continue; const v = cs.getPropertyValue(n).trim(); if (!v || /url\(/.test(v)) continue;   // the page's effective (--c-*) and dark (--d-*) tokens are worked out; the Dark mode row below a colour edits --dark-*
+    (/^(#[0-9a-f]{3,8}|rgba?\(|hsla?\()/i.test(v) ? colors : other).push([n, v]); }
   body.append(h('p', { class: 'muted', style: 'margin:0 0 4px', text: 'Site-wide values from the stylesheet. Changes apply at every width.' }));
-  for (const [n, v] of colors) body.append(colorField(tokenLabel(n), null, { token: { name: n, get value() { return win.getComputedStyle(root).getPropertyValue(n).trim() || v; } } }));
+  for (const [n, v] of colors) {
+    body.append(colorField(tokenLabel(n), null, { token: { name: n, get value() { return win.getComputedStyle(root).getPropertyValue(n).trim() || v; } } }));
+    if (names.has('--d-' + n.slice(2))) body.append(darkOverrideRow(n.slice(2)));
+  }
   if (other.length) body.append(h('div', { class: 'sub', text: 'Other' }));
   for (const [n, v] of other) {
     const inp = h('input', { type: 'text', spellcheck: 'false', value: v, 'aria-label': `${tokenLabel(n)} (${n})` });
@@ -3051,6 +3056,52 @@ function tokensSection() {
     fields.push(f); body.append(row);
   }
   return d;
+}
+/* ---------- dark mode: set one dark colour by hand ----------
+   The page computes every dark colour from its light one. A "Dark mode" row under a light colour lets one dark colour be set by hand instead:
+   Auto = the computed colour; Custom = --dark-<name> in the managed block (the page's twin falls back to its formula when it is unset). */
+const paintedColor = (css) => {   // a CSS colour that may use var() and relative colours, as the preview paints it
+  const el = doc.createElement('i'); el.style.cssText = 'position:absolute;visibility:hidden;color:' + css; doc.body.append(el);
+  const c = win.getComputedStyle(el).color; el.remove(); return parseColor(c);
+};
+function hexToHsl(hex) {
+  const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  let hh = 0, s = 0; if (d) { s = d / (1 - Math.abs(2 * l - 1)); hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh *= 60; if (hh < 0) hh += 360; }
+  return { h: hh, s, l };
+}
+function hslToHex(h, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2; let r = 0, g = 0, b = 0;
+  if (h < 60) [r, g, b] = [c, x, 0]; else if (h < 120) [r, g, b] = [x, c, 0]; else if (h < 180) [r, g, b] = [0, c, x]; else if (h < 240) [r, g, b] = [0, x, c]; else if (h < 300) [r, g, b] = [x, 0, c]; else [r, g, b] = [c, 0, x];
+  return '#' + [r, g, b].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
+}
+function darkOverrideRow(k) {
+  const tok = '--dark-' + k, scope = tokScope(tok), isSet = () => state.css[scope]?.[':root']?.[tok] != null;
+  const sw = h('select', { 'aria-label': `Dark mode colour for ${tokenLabel('--' + k)}`, title: 'Auto keeps the computed dark colour. Custom lets you pick it.' }, h('option', { value: 'auto', text: 'Auto (computed from the light colour)' }), h('option', { value: 'custom', text: 'Custom' }));
+  const host = h('div', {});
+  const slider = h('input', { type: 'range', min: 0, max: 100, step: 1, 'aria-label': 'Brightness of the dark colour' });
+  const sliderRow = h('div', { class: 'fc', style: 'grid-template-columns:104px minmax(0,1fr) 38px' }, h('span', { class: 'lab', text: 'Dark brightness' }), slider, h('span', { class: 'muted', text: '' }));
+  const pctEl = sliderRow.lastChild;
+  const colorRow = colorField('Dark colour', null, { token: { name: tok, get value() { const v = win.getComputedStyle(root).getPropertyValue(tok).trim(); return v || ''; } } });
+  const row = h('div', { class: 'darkrow', style: 'margin:0 0 8px 12px;padding-left:8px;border-left:2px solid var(--line, #ccc)' },
+    h('div', { class: 'fc', style: 'grid-template-columns:104px minmax(0,1fr)' }, h('span', { class: 'lab', text: 'Dark mode', title: `${tok}: set this dark colour by hand; Auto computes it from the light colour` }), sw), host);
+  const show = () => { host.replaceChildren(...(isSet() ? [colorRow, sliderRow] : [])); sw.value = isSet() ? 'custom' : 'auto'; };
+  const cur = () => parseColor(win.getComputedStyle(root).getPropertyValue(tok).trim());
+  const f = { sync() { if (document.activeElement !== sw) sw.value = isSet() ? 'custom' : 'auto'; if ((host.childNodes.length > 0) !== isSet()) show(); if (isSet() && document.activeElement !== slider) { const c = cur(); const l = Math.round(hexToHsl(c.hex).l * 100); slider.value = l; pctEl.textContent = l + '%'; } } };
+  sw.addEventListener('change', () => {
+    if (sw.value === 'custom') {
+      const c = paintedColor(`rgb(from var(--d-${k}) r g b / alpha)`);   // start from the computed dark colour, so nothing jumps
+      setTweak(state.css, scope, ':root', tok, colorSpec(c.hex, c.a)); renderLive(); commit();
+      if (previewTheme === 'light') { previewTheme = 'dark'; q('#theme').value = 'dark'; lsSet(LS.theme, 'dark'); applyTheme(); toast('Showing the dark preview, so you can see the colour you set.', 3200); }
+    } else { delTweak(state.css, scope, ':root', tok); renderLive(); commit(); }
+    show(); syncFields();
+  });
+  slider.addEventListener('input', () => {
+    const c = cur(), hs = hexToHsl(c.hex), hex = hslToHex(hs.h, hs.s, +slider.value / 100); pctEl.textContent = slider.value + '%';
+    setTweak(state.css, scope, ':root', tok, colorSpec(hex, c.a)); renderLive(); syncFields();
+  });
+  slider.addEventListener('change', () => commit());
+  fields.push(f); show();
+  return row;
 }
 function tokenSyncAll() { for (const f of fields) f.sync(); }
 
