@@ -314,6 +314,7 @@
       background-size: var(--cell) var(--cell);
       background-position: 0 calc(var(--lv) * -1), 0 0, 0 0, 0 0;
       background-blend-mode: multiply;
+      bottom: calc(var(--grid-extra, 0px) * -1);   /* the script at the end of <body> lengthens the grid when the content (a nudged footer) runs past the fixed body height */
     }
     /* Paper texture over everything, so the text and photos are printed on the same sheet. It is a seamless greyscale
        tile (assets/images/paper-texture.webp, 563px, ~110KB) laid over the whole page at --grain opacity, shown at
@@ -1669,6 +1670,23 @@
   })();
 </script>
 
+<script>
+  /* The grid is body::before, and the editor pins body's height per width (tuned by hand), so content that is nudged lower (the footer) can run past the
+     end of the grid. Measure how far and lengthen the grid by that much (--grid-extra), so it always covers the whole page. */
+  (function () {
+    var root = document.documentElement, raf = 0;
+    function fit() {
+      raf = 0; root.style.setProperty('--grid-extra', '0px');
+      var extra = Math.ceil(Math.max(0, root.scrollHeight - document.body.getBoundingClientRect().bottom - window.scrollY));
+      root.style.setProperty('--grid-extra', extra + 'px');
+    }
+    function later() { if (!raf) raf = requestAnimationFrame(fit); }
+    window.addEventListener('load', later); window.addEventListener('resize', later);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+    if (window.ResizeObserver) new ResizeObserver(later).observe(document.body);
+    later();
+  })();
+</script>
 <!-- ===== editor decor: start (managed by /editor/; safe to hand-edit) ===== -->
 <img class="ed-deco ed-deco-tj9q" src="assets/images/riso-shapes-deco-copy-3-311b1aff.webp" alt="" aria-hidden="true" width="581" height="111">
 <img class="ed-deco ed-deco-1it7" src="assets/images/riso-shapes-deco-copy-2-da6dac41.webp" alt="" aria-hidden="true" width="562" height="111">
