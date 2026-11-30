@@ -310,6 +310,11 @@ editor for it (see `editor/README.md`).
   uploads it as a texture, and one fixed WebGL2 canvas, drawn at half resolution at `--shade-fps` (default **10**), moves each group a little (sway) and hides parts with the cell mask
   computed per pixel. Black at low alpha over the grid is a shadow (no blend mode). It sits at `z-index: -1` after `body::before` (the grid) and before `#fx` (the liquid layer), so it is
   above the grid and below everything else; the grain stays on top. It is never redrawn for scrolling (so it cannot lag behind the page), and takes no clicks.
+- **Scrolling costs it nothing (added after a phone report).** (1) The canvas is `100lvh` tall (the *large* viewport), and the script measures the canvas (`viewW()` / `viewH()`), not the window: on a phone the address bar
+  sliding away changes `innerHeight` and fires `resize` during every scroll, which used to re-bake all three blurred groups; now the canvas size does not change, so the script's size check sees nothing to do.
+  (2) Nothing is drawn while the page scrolls (a `scroll` listener pauses the loop; it resumes 200ms after the last scroll event, from where it was, with no jump), because the browser already keeps
+  the finished fixed canvas in place. (3) Between frames a timer sleeps, so at 10 fps the page is woken about 10 times a second, not 60. Checked in headless Chromium at 390px: 3 bakes at load and none after
+  five extra `resize` events, 0 draws during 1.5s of scrolling, 10 draws a second afterwards. **Still not measured on a real phone**; if it is still heavy, lower `--shade-fps`, then `RENDER`.
 - **Every number is a token** on `:root` (`--shade-on`, `-fps`, `-strength`, `-cell`, `-hole`, `-mask`, `-soft`, `-mask-speed`, `-image`; per group `--shade-gN-size|blur|op|sway|speed|area|image`;
   per leaf slot `--shade-gN-lM-x|y|rot|scale`, with N = 1..3 groups and M = 1..4 slots; scale 0 = no leaf). x and y are % of the screen. The script re-reads them with
   `window.ct907Shadows.refresh()` (on load, resize, a theme or motion change, and whenever the editor calls it from `renderLive`), and re-bakes only the groups whose size, blur,
