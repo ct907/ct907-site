@@ -134,6 +134,11 @@
       --glass: rgb(242 238 234 / .05);
       --glass-hover: rgb(255 129 3 / .2);
       --glass-press: rgb(0 180 255 / .2);
+      /* Buttons and link plates REST orange and turn OFF-WHITE on hover / focus (blue while pressed); same as the homepage. */
+      --btn-rest: rgb(255 129 3 / .2);
+      --btn-hover-rgb: 255 255 255;
+      --btn-hover-a: .9;
+      --btn-hover: rgb(var(--btn-hover-rgb) / var(--btn-hover-a));
 
       /* Link pills are framed like the grid is printed: a cyan ring and a magenta ring, the magenta registered 1px above the cyan, multiplied (overlaps come out
          blue). Between the grid's shipped pale inks and the full-strength reference print, so a 1px line still reads. */
@@ -205,6 +210,7 @@
           --c-bg: var(--d-bg); --c-paper: var(--d-paper); --c-ink: var(--d-ink); --c-muted: var(--d-muted); --c-green: var(--d-green); --c-rule: var(--d-rule);
           --c-ink-c: var(--d-ink-c); --c-ink-m: var(--d-ink-m); --c-glass: var(--d-glass);
           --c-ink-p: var(--d-ink-p); --c-ink-a: var(--d-ink-a); --c-ink-label: var(--d-ink-label); --c-rule-soft: var(--d-rule-soft);
+          --btn-hover-rgb: 255 253 248; --btn-hover-a: .16;   /* off-white on dark paper is a soft light glow */
         }
         :root[data-theme="dark"] body::before { background-blend-mode: screen; }
         /* The riso text ink is worked out on the heading itself, not on the root, because a single heading can set its own --riso-ink. */
@@ -305,7 +311,7 @@
       transition: background-color .18s ease;
     }
     .glass:focus-visible { -webkit-mask-image: none; mask-image: none; }
-    .glass:not(a, button, .release) { --blur: var(--blur-static); }
+    .glass:not(a, button) { --blur: var(--blur-static); }
 
     /* ---------- hero ---------- */
     /* Two columns: the text stack on the left, the portrait bottom-right beside the sub-headline and copy (single column on phones). */
@@ -436,8 +442,10 @@
     .panel { --gx: 1.3rem; --gy: 1.1rem; --gr: 1.2rem; max-width: 44rem; }
     .panel p { margin: 0 0 1rem; line-height: 1.65; }
     .panel > :last-child { margin-bottom: 0; }
-    .plain { margin: 0; padding-left: 1.15rem; }
-    .plain li { margin: 0 0 .65rem; line-height: 1.55; }
+    /* The bullet sits on the column's left edge and the text hangs from it (a real marker would float in the gutter, off the line). */
+    .plain { margin: 0; padding: 0; list-style: none; }
+    .plain li { position: relative; margin: 0 0 .65rem; padding-left: 1.1rem; line-height: 1.55; }
+    .plain li::before { content: "\2022"; position: absolute; left: 0; }
     .plain li:last-child { margin-bottom: 0; }
     .glance li { font-size: 1.05rem; }
     .skills { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .8rem 1.6rem; margin: 0; }
@@ -451,7 +459,6 @@
     .more { --gx: 1.2rem; --gy: .75rem; --gr: 1rem; max-width: 44rem; margin-top: 1.2rem; }
     .more summary { cursor: pointer; font-weight: 600; }
     .more[open] summary { margin-bottom: .9rem; }
-    .more .plain { padding-left: 1.1rem; }
     .refs li { margin-bottom: .9rem; }
     .strip-line { border: 0; height: 2px; background: var(--c-rule); margin: 0 auto; max-width: 56rem; }
 
@@ -481,12 +488,26 @@
     }
 
     /* ---------- hover / press / keyboard focus ----------
-       Clickable plates tint orange on hover and blue on press (only where a real hover exists). */
+       Clickable plates rest orange, turn off-white on hover / focus and blue on press (hover only where a real hover exists). */
+    :is(a, button).glass { --fill: var(--btn-rest); }
     @media (hover: hover) {
-      :is(a, button).glass:hover { --fill: var(--glass-hover); }
+      :is(a, button).glass:hover { --fill: var(--btn-hover); }
     }
-    :is(a, button).glass:focus-visible { --fill: var(--glass-hover); }
+    :is(a, button).glass:focus-visible { --fill: var(--btn-hover); }
     :is(a, button).glass:active { --fill: var(--glass-press); }
+
+    /* ---------- one left edge (as on the homepage) ----------
+       A plate pads its text inwards, so it hangs out into the margin by its own padding (--gx) and the text starts exactly on the column's left edge;
+       pills draw their own edge and start there themselves. */
+    :is(.hero, section.block) .glass:not(.arrow-link, .portrait, .aside) { margin-left: calc(var(--gx, .5em) * -1); }
+
+    /* ---------- phone buttons (as on the homepage): 16px text, and one gap between stacked buttons ---------- */
+    @media (max-width: 720px) {
+      :root { --btn-gap: .8rem; }
+      :is(.arrow-link, footer nav a, .motion-toggle) { font-size: 16px; }
+      .links li { margin-block: var(--btn-gap); }
+      footer nav { gap: var(--btn-gap); }
+    }
 
     /* ---------- reveal on scroll (content stays visible without JS) ---------- */
     :root.js:not([data-motion="reduced"]) .reveal:not(.in) .glass { opacity: 0; }
@@ -500,7 +521,7 @@
 
     /* ---------- accessibility fallbacks (as on the homepage) ---------- */
     @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
-      :root { --glass: rgb(242 238 234 / .92); --glass-hover: #f5d8bc; --glass-press: #c2e2ee; }
+      :root { --glass: rgb(242 238 234 / .92); --glass-hover: #f5d8bc; --glass-press: #c2e2ee; --btn-rest: #f5d8bc; --btn-hover-a: 1; }
       .glass { -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; }
     }
     @media (prefers-contrast: more) {
