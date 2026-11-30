@@ -3,27 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f2eeea">
+  <meta name="theme-color" content="#f2eeea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13100e" media="(prefers-color-scheme: dark)">   <!-- the dark twin of --bg, written out because a meta tag cannot compute it -->
 
-  <title>Chris Tan's UX Portfolio</title>
-  <meta name="description" content="UX portfolio of Chris Tan: AI interaction design research and website revamps for government agencies.">
+  <title>Tan Guan Yi (Chris Tan) – UX Designer, Singapore Government</title>
+  <meta name="description" content="UX designer for Singapore government services since 2022. Requirements, design systems, accessibility and SEO reviews, and NHB's gamification platform.">
   <link rel="canonical" href="https://ct907.com/portfolio/">
   <meta name="robots" content="index, follow, max-image-preview:large">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Chris Tan">
-  <meta property="og:title" content="Chris Tan's UX Portfolio">
-  <meta property="og:description" content="Design by day, music by night.">
+  <meta property="og:title" content="Tan Guan Yi (Chris Tan) – UX Designer, Singapore Government">
+  <meta property="og:description" content="UX designer for Singapore government services since 2022. Requirements, design systems, accessibility and SEO reviews, and NHB's gamification platform.">
   <meta property="og:url" content="https://ct907.com/portfolio/">
   <meta property="og:image" content="https://ct907.com/assets/images/chris-tan-profile.webp">
   <meta property="og:image:width" content="696">
   <meta property="og:image:height" content="600">
   <meta name="twitter:card" content="summary_large_image">
 
+  <!-- Structured data: this page is the professional identity, "Tan Guan Yi (Chris)". The homepage describes the singer-songwriter "Chris Tan" as a
+       separate entity, by design (two names, two voices); sameAs links the two. worksFor is left out on purpose: NHB is a client (consultant), not an employer. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": "https://ct907.com/portfolio#person",
+    "name": "Tan Guan Yi",
+    "alternateName": "Chris Tan",
+    "jobTitle": "Product & UX Designer (Consultant)",
+    "description": "UX designer for Singapore government digital services since 2022.",
+    "url": "https://ct907.com/portfolio/",
+    "image": "https://ct907.com/assets/images/chris-tan-profile.webp",
+    "address": { "@type": "PostalAddress", "addressCountry": "SG" },
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Nanyang Technological University" },
+    "knowsAbout": ["UX design", "accessibility", "WCAG", "SEO", "design systems", "gamification", "Digital Service Standards"],
+    "sameAs": ["https://ct907.com/"]
+  }
+  </script>
+  <!-- TODO: add your LinkedIn URL to "sameAs" above once you have it. -->
+
   <!-- ==========================================================
        The look of this page is the homepage's (index.html): same palette, riso graph paper and grain, frosted plates,
-       off-register heading plates, arrow links, badges, footer and motion setting. The CSS below is copied from there
-       (tokens, .glass, riso headings, arrow-link, label, badge, footer) with the homepage's live values, so when one of
+       off-register heading plates, arrow links, decor shapes, footer and motion setting. The CSS below is copied from there
+       (tokens, .glass, riso headings, arrow-link, label, decor shapes, footer) with the homepage's live values, so when one of
        those changes in index.html, change it here too (see CLAUDE.md). What is NOT copied: the liquid cursor effect
        (hover/press tints use the plain CSS fallback the homepage uses on touch) and the page editor's per-element nudges.
        ========================================================== -->
@@ -48,6 +70,8 @@
         m = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
       }
       d.setAttribute('data-motion', m);
+      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)'), set = function () { d.setAttribute('data-theme', q && q.matches ? 'dark' : 'light'); };
+      set(); if (q && q.addEventListener) q.addEventListener('change', set);   // the colour theme follows the OS setting, also while the page is open
     })();
   </script>
 
@@ -55,45 +79,66 @@
     :root {
       /* palette (as index.html) */
       --bg: #f2eeea;
-      --ink: #0b0b0b;
+      --ink: #3c341e;              /* warm brown (as the homepage's live value) */
       --muted: #55524f;
       --accent: #ff6546;           /* arrows and shapes */
       --accent-text: #c2370f;      /* the same orange darkened to 4.7:1 on --bg, for text (#ff6546 is only 2.5:1) */
       --rule: #117b9a;
+      --rule-soft: #94cce1;        /* the thin line above the strip */
+      --ink-p: #4a4422;            /* warm text colours at desktop width (the homepage sets the same per kind of text): body, links, labels */
+      --ink-a: #565028;
+      --ink-label: #554f27;
 
-      /* Risograph paper + inks (live values from index.html: grain 8%, pale cyan and magenta grid) */
+      /* Risograph paper + inks (the homepage's live values: grain 20% at 800px, a fine pale grid) */
       --paper: #fffdf8;
-      --ink-c: #cdf6ff;
-      --ink-m: #f6ecf5;
-      --grain: .08;
-      --grain-size: 1126px;        /* the 563px grain tile shown at 2x on purpose: coarse and soft like a riso print */
+      --ink-c: #e6fbff;
+      --ink-m: #fbf6fa;
+      --grain: .2;
+      --grain-size: 800px;         /* one tile of the 563px paper-grain file, enlarged on purpose: coarse and soft like a riso print */
 
       /* Riso misregistration on headings: yellow plate up-left, magenta plate down-right (per-heading overrides below) */
       --riso-yellow: #ffe600;
-      --riso-magenta: #ff3d9a;
+      --riso-magenta: #be2d74;
       --riso-yellow-shift: 2px;
-      --riso-magenta-shift: 4px;
-      --riso-text: .2;
-      /* Overprint (see index.html and the homepage editor's Header riso > Style). These are the CLASSIC values, so nothing changes until one is set:
-         plates behind the text (-1), normal blending, the text keeps its own colour. Overprint = plates over the text (1), multiply, text in a third ink. */
-      --riso-z: -1;
-      --riso-blend: normal;
-      --riso-ink: currentColor;
+      --riso-magenta-shift: 1px;
+      --riso-text: .5;
+      /* Overprint, as the homepage ships it: the heading text is a third ink (blue), and the yellow and magenta plates print OVER it with multiply.
+         (Classic = plates behind the text (-1), normal blending, --riso-ink: currentColor. Reset for increased contrast below.) */
+      --riso-z: 1;
+      --riso-blend: multiply;
+      --riso-ink: #3535a5;
       --riso-mask: url("/assets/images/paper-texture.webp");
-      --riso-grain-size: var(--grain-size);
+      --riso-grain-size: 680px;
+      /* Ink bleed: a small blur on the yellow and magenta plates only (the text stays sharp). Leave unset for none. */
+      --riso-yellow-blur: .5px;
+      --riso-magenta-blur: .8px;
 
-      /* Graph-paper grid: one cell is 2.25rem, so it scales with the text */
-      --cell: 2.25rem;
+      /* Riso print on pictures (the portrait): a live SVG filter, #riso-photo, after the footer. Same tokens and values as index.html. */
+      --riso-photos: url(#riso-photo);
+      --riso-photo-cyan: blue;
+      --riso-photo-magenta: fluorescent_pink;
+      --riso-photo-yellow: yellow;
+      --riso-photo-black: black;
+      --riso-photo-shift: 1px;
+      --riso-photo-strength: .3;
+
+      /* Graph-paper grid: one cell is 2rem, so it scales with the text */
+      --cell: 2rem;
       --lv: 1px;
       --lc: 2px;
 
-      /* Frosted plates: clickable ones blur a little, everything else a lot */
-      --blur: 4px;
-      --blur-static: 24px;
+      /* Frosted plates (the homepage's live values): clickable ones 8px, everything else a light 2px */
+      --blur: 8px;
+      --blur-static: 2px;
       --edge: 4px;                            /* the blur fades out over this width at the plate's border */
       --glass: rgb(242 238 234 / .05);
       --glass-hover: rgb(255 129 3 / .2);
       --glass-press: rgb(0 180 255 / .2);
+      /* Buttons and link plates REST orange and turn OFF-WHITE on hover / focus (blue while pressed); same as the homepage. */
+      --btn-rest: rgb(255 129 3 / .2);
+      --btn-hover-rgb: 255 255 255;
+      --btn-hover-a: .9;
+      --btn-hover: rgb(var(--btn-hover-rgb) / var(--btn-hover-a));
 
       /* Link pills are framed like the grid is printed: a cyan ring and a magenta ring, the magenta registered 1px above the cyan, multiplied (overlaps come out
          blue). Between the grid's shipped pale inks and the full-strength reference print, so a 1px line still reads. */
@@ -107,15 +152,72 @@
     }
     @supports (width: round(1px, 1px)) {
       :root {
-        --cell: round(2.25rem, 1px);
-        --lv: round(max(1px, calc(var(--cell) * .036)), 1px);
-        --lc: round(max(1px, calc(var(--cell) * .044)), 1px);
+        --cell: round(2rem, 1px);
+        --lv: round(max(2px, calc(var(--cell) * .036)), 1px);
+        --lc: round(max(2px, calc(var(--cell) * .044)), 1px);
       }
     }
     @media (min-width: 1100px) {
       :root { --pad: 5.25rem; }
       /* Merriweather is the body font from 1100px up, so it is the token here (index.html applies it with editor rules instead). */
       :root { --text: "Merriweather", Georgia, "Times New Roman", serif; }
+    }
+    /* ===== Dark mode =====
+       LIGHT MODE IS THE DESIGN; DARK MODE IS COMPUTED FROM IT. The colour tokens above (--bg, --paper, --ink, --muted, --green, --rule,
+       --ink-c, --ink-m, --glass and the four warm text colours --ink-p / --ink-a / --ink-label / --rule-soft) are the light colours and the only ones to edit (the editor edits these). Each has a dark twin
+       --d-* that is a formula over it, and the page reads the effective --c-* token, which is the light colour or its twin. So changing a light
+       colour changes its dark twin with it: the hue and saturation carry over, and the lightness is flipped by one straight line,
+       dark L = --dk-a - --dk-b x light L (OKLCH lightness), which turns the warm cream page (L .94) into a warm charcoal (.19) and the dark
+       brown ink (L .33) into cream (.92), and keeps every colour in between in the same order. Tune the whole mode with --dk-a / --dk-b. To set one dark colour by hand, set its --dark-* token (--dark-bg, --dark-ink, …: the editor's
+       "Dark mode" row under each colour); unset, the twin is the formula.
+       Not mapped on purpose: --accent, the hover / press tints (--glass-hover / -press) and the riso yellow and magenta plates, which read well on
+       both papers. The grid inks print with SCREEN instead of multiply in the dark (light ink on dark paper), the riso text ink is kept light
+       (--dk-ink-floor), and the grain stays as it is. The mode is <html data-theme="dark|light">, set before first paint by the script in <head>
+       from the OS setting. It is wrapped in @supports because it needs relative colours (the heading riso plates need them too), and it is
+       left out of print and forced colours. Colours the editor writes for single elements get a dark twin written by the editor
+       ("dark twins" at the end of its managed block). */
+    :root {
+      color-scheme: light;
+      --dk-a: 1.315;               /* dark L = a - b x light L: the one line that flips the lightness (the page: .94 -> .19, .33 -> .92) */
+      --dk-b: 1.197;
+      --dk-paper-lift: .055;       /* the paper sits a little lighter than the page in light mode; in dark it is lifted by this much to sit level with it */
+      --dk-grid-l: .17;            /* dark grid lines: lightness of the two inks (they are screened onto the paper) */
+      --dk-grid-c: 1.7;            /* ... and how much their light-mode chroma is multiplied */
+      --dk-ink-floor: .85;         /* the riso text ink is never darker than this on the dark paper */
+      --c-bg: var(--bg); --c-paper: var(--paper); --c-ink: var(--ink); --c-muted: var(--muted); --c-green: var(--green); --c-rule: var(--rule);
+      --c-ink-c: var(--ink-c); --c-ink-m: var(--ink-m); --c-glass: var(--glass);
+      --c-ink-p: var(--ink-p); --c-ink-a: var(--ink-a); --c-ink-label: var(--ink-label); --c-rule-soft: var(--rule-soft);
+    }
+    @supports (color: oklab(from red l a b)) {
+      :root {
+        --d-bg: var(--dark-bg, oklab(from var(--bg) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-paper: var(--dark-paper, oklab(from var(--paper) calc(var(--dk-a) - var(--dk-b) * l + var(--dk-paper-lift)) a b));
+        --d-ink: var(--dark-ink, oklab(from var(--ink) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-muted: var(--dark-muted, oklab(from var(--muted) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-green: var(--dark-green, oklab(from var(--green) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-rule: var(--dark-rule, oklab(from var(--rule) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-glass: var(--dark-glass, oklab(from var(--glass) calc(var(--dk-a) - var(--dk-b) * l) a b));   /* keeps its own transparency */
+        --d-ink-p: var(--dark-ink-p, oklab(from var(--ink-p) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-ink-a: var(--dark-ink-a, oklab(from var(--ink-a) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-ink-label: var(--dark-ink-label, oklab(from var(--ink-label) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-rule-soft: var(--dark-rule-soft, oklab(from var(--rule-soft) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-ink-c: var(--dark-ink-c, oklab(from var(--ink-c) var(--dk-grid-l) calc(a * var(--dk-grid-c)) calc(b * var(--dk-grid-c))));
+        --d-ink-m: var(--dark-ink-m, oklab(from var(--ink-m) var(--dk-grid-l) calc(a * var(--dk-grid-c)) calc(b * var(--dk-grid-c))));
+      }
+      @media screen and (forced-colors: none) {
+        :root[data-theme="dark"] {
+          color-scheme: dark;
+          --c-bg: var(--d-bg); --c-paper: var(--d-paper); --c-ink: var(--d-ink); --c-muted: var(--d-muted); --c-green: var(--d-green); --c-rule: var(--d-rule);
+          --c-ink-c: var(--d-ink-c); --c-ink-m: var(--d-ink-m); --c-glass: var(--d-glass);
+          --c-ink-p: var(--d-ink-p); --c-ink-a: var(--d-ink-a); --c-ink-label: var(--d-ink-label); --c-rule-soft: var(--d-rule-soft);
+          --btn-hover-rgb: 255 253 248; --btn-hover-a: .16;   /* off-white on dark paper is a soft light glow */
+        }
+        :root[data-theme="dark"] body::before { background-blend-mode: screen; }
+        /* The riso text ink is worked out on the heading itself, not on the root, because a single heading can set its own --riso-ink. */
+        :root[data-theme="dark"] [data-riso] { color: oklab(from var(--riso-ink) max(l, var(--dk-ink-floor)) a b); }
+        /* Overprinted plates mix by multiplying on light paper; on dark paper the same inks add light, so they screen. */
+        :root[data-theme="dark"] [data-riso]::before, :root[data-theme="dark"] [data-riso]::after { mix-blend-mode: screen; }
+      }
     }
     * { box-sizing: border-box; }
     html {
@@ -131,20 +233,20 @@
       position: relative;
       min-height: 100vh; min-height: 100svh;
       margin: 0;
-      background-color: var(--bg);
-      color: var(--ink);
+      background-color: var(--c-bg);
+      color: var(--c-ink);
       font: 400 1rem/1.6 var(--text);
       overflow-x: clip;
     }
     /* The printed grid: cyan and magenta plates multiplied onto the paper, behind all content. */
     body::before {
       content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      background-color: var(--paper);
+      background-color: var(--c-paper);
       background-image:
-        linear-gradient(to bottom, var(--ink-m) var(--lv), transparent 0),
-        linear-gradient(to right,  var(--ink-m) var(--lv), transparent 0),
-        linear-gradient(to bottom, var(--ink-c) var(--lc), transparent 0),
-        linear-gradient(to right,  var(--ink-c) var(--lv), transparent 0);
+        linear-gradient(to bottom, var(--c-ink-m) var(--lv), transparent 0),
+        linear-gradient(to right,  var(--c-ink-m) var(--lv), transparent 0),
+        linear-gradient(to bottom, var(--c-ink-c) var(--lc), transparent 0),
+        linear-gradient(to right,  var(--c-ink-c) var(--lv), transparent 0);
       background-size: var(--cell) var(--cell);
       background-position: 0 calc(var(--lv) * -1), 0 0, 0 0, 0 0;
       background-blend-mode: multiply;
@@ -187,7 +289,7 @@
     }
     a { color: inherit; -webkit-tap-highlight-color: transparent; }
     /* Solid ink ring: the orange accent is only ~2.5:1 on this background. */
-    a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 3px; }
     img { display: block; max-width: 100%; height: auto; }
     .wrap { max-width: 68rem; margin: 0 auto; padding: 0 var(--pad); }
     section { scroll-margin-top: 1rem; }
@@ -200,7 +302,7 @@
       width: fit-content; max-width: 100%;
       padding: var(--gy, .25em) var(--gx, .5em);
       border-radius: var(--gr, 1em);
-      background-color: var(--fill, var(--glass));
+      background-color: var(--fill, var(--c-glass));
       -webkit-backdrop-filter: blur(var(--blur));
       backdrop-filter: blur(var(--blur));
       -webkit-mask-image: var(--edge-mask, none); mask-image: var(--edge-mask, none);   /* soft edge, drawn by the script */
@@ -209,15 +311,11 @@
       transition: background-color .18s ease;
     }
     .glass:focus-visible { -webkit-mask-image: none; mask-image: none; }
-    .glass:not(a, button, .release) { --blur: var(--blur-static); }
+    .glass:not(a, button) { --blur: var(--blur-static); }
 
     /* ---------- hero ---------- */
     /* Two columns: the text stack on the left, the portrait bottom-right beside the sub-headline and copy (single column on phones). */
-    .hero { position: relative; padding-block: .6rem 4.5rem; display: grid; grid-template-columns: minmax(0, 1fr) min(34vw, 20rem); column-gap: 3rem; align-items: end; }
-    .greet { display: grid; justify-items: start; gap: .35rem; }
-    .hello, .welcome { --gx: .5em; --gy: .15em; --gr: .7em; font: 300 1.25rem/1.4 var(--display); margin: 0; }
-    .hello .wave { display: inline-block; transform: rotate(35deg); margin-left: .35rem; }
-    .welcome { color: var(--accent-text); }
+    .hero { position: relative; padding-block: 2.4rem 4.5rem; display: grid; grid-template-columns: minmax(0, 1fr) min(34vw, 20rem); column-gap: 3rem; align-items: end; }
     h1 {
       --gx: .2em; --gy: .06em; --gr: .22em;
       font: 300 clamp(3.4rem, 12vw, 5.25rem)/1.1 var(--display);
@@ -240,10 +338,6 @@
       letter-spacing: -.01em;
       margin: .7rem 0 0;
     }
-    .caret {
-      display: inline-block; width: 0; height: 0; margin-left: .5rem; vertical-align: .9em;
-      border-left: .42rem solid transparent; border-right: .42rem solid transparent; border-top: .7rem solid #444;
-    }
 
     .copy { --gx: 1.3rem; --gy: 1.1rem; --gr: 1.2rem; margin-top: 2.6rem; }
     .copy p { margin: 0 0 1.4rem; }
@@ -260,6 +354,14 @@
     .portrait img { width: 100%; height: 100%; object-fit: cover; border-radius: 1rem; }
     /* Pictures that aren't links have no frosted plate (as on the homepage). */
     .portrait.glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: transparent; }
+    /* Riso print on pictures (--riso-photo*, see :root; the filter itself is #riso-photo after the footer). Only on screens for people with no contrast
+       preference, so the washed-out look never reaches increased-contrast visitors or a printout. --riso-photos is handed to the portrait through its
+       frame; --riso-photo on one picture wins. With nothing set the pictures have no filter at all. */
+    #riso-photo-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+    @media screen and (prefers-contrast: no-preference) {
+      :where(img) { filter: var(--riso-photo,); }
+      .portrait { --riso-photo: var(--riso-photos,); }
+    }
     /* Stacked up to 960px (the homepage stacks at 720px): beside the portrait the title would wrap on a tablet. */
     @media (max-width: 960px) {
       .hero { grid-template-columns: 1fr; padding-bottom: 1rem; }
@@ -273,32 +375,30 @@
       --gx: .9em; --gy: .55em; --gr: 999px;
       position: absolute; top: .9rem; right: max(.9rem, calc(var(--pad) * .5)); z-index: 3;
       display: inline-flex; align-items: center; gap: .6em;
-      border: 0; margin: 0; font: 500 .8rem/1 var(--text); color: var(--ink); cursor: pointer;
+      border: 0; margin: 0; font: 500 .8rem/1 var(--text); color: var(--c-ink); cursor: pointer;
     }
     :root:not(.js) .motion-toggle { display: none; }
-    .motion-toggle .sw { position: relative; flex: none; width: 1.9em; height: 1.05em; border: 1.5px solid var(--ink); border-radius: 999px; }
+    .motion-toggle .sw { position: relative; flex: none; width: 1.9em; height: 1.05em; border: 1.5px solid var(--c-ink); border-radius: 999px; }
     .motion-toggle .sw::after {
       content: ""; position: absolute; top: 50%; left: .14em; width: .65em; height: .65em;
-      border-radius: 50%; background: var(--ink); transform: translateY(-50%);
+      border-radius: 50%; background: var(--c-ink); transform: translateY(-50%);
       transition: left .2s ease, background-color .2s ease;
     }
-    .motion-toggle[aria-pressed="true"] .sw { background: var(--ink); }
-    .motion-toggle[aria-pressed="true"] .sw::after { left: calc(100% - .79em); background: var(--bg); }
+    .motion-toggle[aria-pressed="true"] .sw { background: var(--c-ink); }
+    .motion-toggle[aria-pressed="true"] .sw::after { left: calc(100% - .79em); background: var(--c-bg); }
     :root[data-motion="reduced"] .motion-toggle .sw::after { transition: none; }
 
     /* ---------- sections ---------- */
     .block { padding-block: 2.6rem 3.4rem; }
-    .badge {
-      display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem;
-      background: #4a4846; color: #fff; font-size: .8rem; line-height: 1;
-    }
-    .badge.sq { border-radius: 3px; }
-    .badge.round { border-radius: 50%; }
-    /* From 1100px the homepage shows a small grey riso shape above each heading instead of the badge. */
-    .deco { display: none; }
+    /* A small riso shape above each heading, at every width (the homepage's decor shapes; its grey badge squares are gone). Pale at desktop,
+       full strength and a little smaller on tablets and phones, as there. */
+    .deco { display: block; height: auto; opacity: 1; pointer-events: none; user-select: none; }
+    #experience .deco { width: 4.8rem; }
+    #contact .deco { width: 6rem; }
     @media (min-width: 1100px) {
-      .badge { display: none; }
-      .deco { display: block; width: 6.6rem; height: auto; opacity: .25; mix-blend-mode: hard-light; filter: brightness(.35); pointer-events: none; user-select: none; }
+      .deco { opacity: .4; }
+      #experience .deco { width: 5.4rem; }
+      #contact .deco { width: 6.1rem; }
     }
     h2 {
       --gx: .4em; --gy: .1em; --gr: .3em;
@@ -333,37 +433,85 @@
       .arrow-link::after { display: none; }
     }
 
-    .strip-line { border: 0; height: 2px; background: var(--rule); margin: 0 auto; max-width: 56rem; }
+    /* ---------- the content sections (copy from the SEO copy deck) ---------- */
+    /* The sub-headline here is a whole phrase ("Product & UX Designer (Consultant) for Singapore government digital services"), so it is set smaller than the
+       homepage's one-liner. */
+    .hero .lede { font-size: clamp(1.45rem, 4.4vw, 1.95rem); line-height: 1.3; max-width: 34rem; }
+    .aka { --gx: 1rem; --gy: .5rem; --gr: .9rem; font-size: .9rem; color: var(--c-muted); margin: .9rem 0 0; }
+    .copy .kicker { font: 500 .78rem/1 var(--text); letter-spacing: .18em; text-transform: uppercase; margin: 0 0 .9rem; }
+    .panel { --gx: 1.3rem; --gy: 1.1rem; --gr: 1.2rem; max-width: 44rem; }
+    .panel p { margin: 0 0 1rem; line-height: 1.65; }
+    .panel > :last-child { margin-bottom: 0; }
+    /* The bullet sits on the column's left edge and the text hangs from it (a real marker would float in the gutter, off the line). */
+    .plain { margin: 0; padding: 0; list-style: none; }
+    .plain li { position: relative; margin: 0 0 .65rem; padding-left: 1.1rem; line-height: 1.55; }
+    .plain li::before { content: "\2022"; position: absolute; left: 0; }
+    .plain li:last-child { margin-bottom: 0; }
+    .glance li { font-size: 1.05rem; }
+    .skills { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .8rem 1.6rem; margin: 0; }
+    .skills dt { font: 500 .78rem/1.7 var(--text); letter-spacing: .14em; text-transform: uppercase; }
+    .skills dd { margin: 0; line-height: 1.55; }
+    @media (max-width: 40rem) { .skills { grid-template-columns: 1fr; gap: .15rem; } .skills dd { margin-bottom: .8rem; } }
+    /* Roles: every heading carries the title, employer and dates, so it is longer than a normal H2 and set smaller. */
+    .role-h { font-size: clamp(1.5rem, 4.4vw, 2.1rem); line-height: 1.25; max-width: 46rem; margin: 3rem 0 1rem; }
+    .roles > h2 + .role .role-h { margin-top: .9rem; }
+    .role .note { margin-bottom: .2rem; }
+    .more { --gx: 1.2rem; --gy: .75rem; --gr: 1rem; max-width: 44rem; margin-top: 1.2rem; }
+    .more summary { cursor: pointer; font-weight: 600; }
+    .more[open] summary { margin-bottom: .9rem; }
+    .refs li { margin-bottom: .9rem; }
+    .strip-line { border: 0; height: 2px; background: var(--c-rule); margin: 0 auto; max-width: 56rem; }
 
     footer { text-align: center; padding-block: 1.6rem 3rem; }
     footer .name { --gx: .9em; --gy: .2em; --gr: .6em; font: 400 1.1rem/1.3 var(--display); letter-spacing: .02em; margin: 0 auto; }
-    footer .year { --gx: .9em; --gy: .15em; --gr: .8em; font-size: .8rem; margin: .4rem auto 0; color: var(--muted); }
+    footer .year { --gx: .9em; --gy: .15em; --gr: .8em; font-size: .8rem; margin: .4rem auto 0; color: var(--c-muted); }
     footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-top: .9rem; font-size: .85rem; }
     footer nav a { --gx: 1em; --gy: .45em; --gr: 999px; text-underline-offset: .2em; }
 
     /* ---------- desktop values (the homepage's live ones, set there by the page editor) ---------- */
     @media (min-width: 1100px) {
       h1 { --riso-yellow-x: -3px; --riso-yellow-y: -2px; --riso-yellow-a: 1; --riso-magenta-x: 4px; --riso-magenta-y: 3px; --riso-magenta-a: .4; }
-      .lede { font-weight: 300; --riso-yellow-x: -2px; --riso-yellow-y: -.5px; --riso-yellow-a: 1; --riso-magenta-x: 2px; --riso-magenta-y: 2px; --riso-magenta-a: .4; }
+      /* The sub-headline is set in the body face, light, like the homepage's. */
+      .lede { font-family: var(--text); font-weight: 300; font-size: 2.449rem; --riso-yellow-x: -2px; --riso-yellow-y: -.5px; --riso-yellow-a: 1; --riso-magenta-x: 2px; --riso-magenta-y: 2px; --riso-magenta-a: .4; }
       h2 { --riso-yellow-x: -2px; --riso-yellow-y: -1px; --riso-yellow-a: 1; --riso-magenta-x: 2px; --riso-magenta-y: 2.5px; --riso-magenta-a: .4; }
-      .hello, .welcome { font-family: var(--text); font-size: 1.02rem; }
       .copy p { font-weight: 300; }
+      .copy .small { font-size: 1.25rem; }
       .arrow-link { font-weight: 600; }
       .block { --blur: 2px; }
-      .strip-line { background-color: #94cce1; }
+      .strip-line { background-color: var(--c-rule-soft); }
+      /* Warm text colours (the homepage sets these per kind of text): body, links, labels. The orange "welcome" line keeps its own colour. */
+      p, .lede[data-riso] { color: var(--c-ink-p); }   /* the sub-headline is a paragraph, so on the homepage it takes the body colour too (the plates keep the ink) */
+      a { color: var(--c-ink-a); }
+      .label { color: var(--c-ink-label); font-weight: 400; }
+      footer .name, footer .year { font-family: var(--text); }
+      footer nav a { font-weight: 600; }
     }
 
     /* ---------- hover / press / keyboard focus ----------
-       Clickable plates tint orange on hover and blue on press (only where a real hover exists). */
+       Clickable plates rest orange, turn off-white on hover / focus and blue on press (hover only where a real hover exists). */
+    :is(a, button).glass { --fill: var(--btn-rest); }
     @media (hover: hover) {
-      :is(a, button).glass:hover { --fill: var(--glass-hover); }
+      :is(a, button).glass:hover { --fill: var(--btn-hover); }
     }
-    :is(a, button).glass:focus-visible { --fill: var(--glass-hover); }
+    :is(a, button).glass:focus-visible { --fill: var(--btn-hover); }
     :is(a, button).glass:active { --fill: var(--glass-press); }
 
+    /* ---------- one left edge (as on the homepage) ----------
+       A plate pads its text inwards, so it hangs out into the margin by its own padding (--gx) and the text starts exactly on the column's left edge;
+       pills draw their own edge and start there themselves. */
+    :is(.hero, section.block) .glass:not(.arrow-link, .portrait, .aside) { margin-left: calc(var(--gx, .5em) * -1); }
+
+    /* ---------- phone buttons (as on the homepage): 16px text, and one gap between stacked buttons ---------- */
+    @media (max-width: 720px) {
+      :root { --btn-gap: .8rem; }
+      :is(.arrow-link, footer nav a, .motion-toggle) { font-size: 16px; }
+      .links li { margin-block: var(--btn-gap); }
+      footer nav { gap: var(--btn-gap); }
+    }
+
     /* ---------- reveal on scroll (content stays visible without JS) ---------- */
-    :root.js:not([data-motion="reduced"]) .reveal:not(.in) :is(.glass, .badge) { opacity: 0; }
-    :root.js:not([data-motion="reduced"]) .reveal.in :is(.glass, .badge) { animation: rise .7s ease backwards; }
+    :root.js:not([data-motion="reduced"]) .reveal:not(.in) .glass { opacity: 0; }
+    :root.js:not([data-motion="reduced"]) .reveal.in .glass { animation: rise .7s ease backwards; }
     :root.js:not([data-motion="reduced"]) .portrait { opacity: 0; animation: portrait-in .9s .2s ease forwards; }
     @keyframes rise { from { opacity: 0; translate: 0 16px; } }
     @keyframes portrait-in {
@@ -373,7 +521,7 @@
 
     /* ---------- accessibility fallbacks (as on the homepage) ---------- */
     @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
-      :root { --glass: rgb(242 238 234 / .92); --glass-hover: #f5d8bc; --glass-press: #c2e2ee; }
+      :root { --glass: rgb(242 238 234 / .92); --glass-hover: #f5d8bc; --glass-press: #c2e2ee; --btn-rest: #f5d8bc; --btn-hover-a: 1; }
       .glass { -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; }
     }
     @media (prefers-contrast: more) {
@@ -402,15 +550,16 @@
 
 <header class="wrap hero">
   <div class="hero-text">
-    <div class="greet">
-      <p class="hello glass">Hello there, <span class="wave" aria-hidden="true">👋</span></p>
-      <p class="welcome glass">welcome to my portfolio page.</p>
-    </div>
-    <h1 class="glass">Chris Tan</h1>
-    <p class="lede glass">is a UX Designer. <span class="caret" aria-hidden="true"></span></p>
+    <h1 class="glass">Tan Guan Yi (Chris)</h1>
+    <p class="lede glass">Product &amp; UX Designer (Consultant) for Singapore government digital services</p>
+    <p class="aka glass">Also known as Chris Tan</p>
     <div class="copy glass">
-      <p class="big">I have over 3 years of experience in UX, starting from UX Research on AI Interaction Design. I moved on to doing website revamps for gov agencies.</p>
-      <p class="small">A lot of what I do is confidential, please reach out to me to find out more about my experience :)</p>
+      <p class="kicker">At a glance</p>
+      <ul class="plain glance">
+        <li>Product and UX designer for Singapore government digital services since January 2022.</li>
+        <li>Define requirements, wireframe, and review vendor builds for accessibility, SEO and usability.</li>
+        <li>At NHB: lead design and business analysis for a reusable gamification platform, and NHB's agency representative for GovTech's WISE suite.</li>
+      </ul>
     </div>
   </div>
   <div class="portrait glass">
@@ -421,44 +570,132 @@
 
 
 <main>
-  <section id="design-work" class="block wrap reveal" aria-labelledby="work-h">
-    <span class="badge sq" aria-hidden="true">✎</span>
+  <section id="experience" class="block wrap reveal roles" aria-labelledby="exp-h">
     <img class="deco" src="/assets/images/riso-shapes-deco-copy-4-3a9ac58e.webp" alt="" aria-hidden="true" width="495" height="111" loading="lazy">
-    <h2 id="work-h" class="glass">Design Work</h2>
+    <h2 id="exp-h" class="glass">Experience</h2>
 
-    <h3 class="label glass">2023 - Now</h3>
-    <ul class="links">
-      <li><a class="glass arrow-link" href="/nhb-games/">NHB - Gamification Platform</a></li>
-    </ul>
+    <article class="role">
+      <h2 id="role-nhb" class="role-h glass">Product &amp; UX Designer (Consultant), National Heritage Board (ITD), March 2023 to present</h2>
+      <p class="note glass">Lead designer and business analyst for NHB's gamification platform, and NHB's agency representative for GovTech WISE.</p>
+      <ul class="links">
+        <li><a class="glass arrow-link" href="/nhb-games/">NHB - Gamification Platform</a></li>
+      </ul>
+      <details class="more glass">
+        <summary>Details</summary>
+        <ul class="plain">
+          <li>Lead designer for NHB's engagement platform, a reusable toolkit for gamified visitor experiences across events, campaigns and museums. It grew from a location-based game into a platform with AR, QR scanning, digital rewards and quizzes. <a href="/nhb-games/">NHB gamification case study</a></li>
+          <li>Govern the token-based design system behind every campaign, so internal teams launch new experiences faster with consistent branding and UX.</li>
+          <li>Designed and delivered the ACM Garden of Senses digital trail (March 2026) from ideation to launch in one week.</li>
+          <li>Act as business analyst: validate stakeholder requirements against platform capabilities and scope new game modes against user KPIs and organisational strategy.</li>
+          <li>Streamline CMS workflows and the admin UI for game content, and set up analytics tracking and performance reports, using AI-assisted tools for tag setup.</li>
+          <li>NHB's agency representative for GovTech's WISE suite (formerly WOGAA), driving website performance and accessibility.</li>
+          <li>Awards, as NHB's UX consultant: NHB won three WOGAA Digital Service Awards 2023 (Best Page Load Time, SEO, and Accessibility, Large Agency), and the ACM interactive Fashion Try-On won Gold (UX-AR) at the 2023 London Design Awards.</li>
+        </ul>
+      </details>
+    </article>
 
-    <h3 class="label glass">2022</h3>
-    <ul class="links">
-      <li><a class="glass arrow-link" href="/private-capital-management-website/">Mapletree PCM - Website POC</a></li>
-    </ul>
+    <article class="role">
+      <h2 id="role-wph" class="role-h glass">UX Designer, WPH Digital Pte Ltd, January 2022 to January 2023</h2>
+      <p class="note glass">Design lead, as a vendor, for website revamps across government agencies, statutory boards and real-estate clients, including the Mapletree Private Capital Management website and NLB Research Gateway.</p>
+      <ul class="links">
+        <li><a class="glass arrow-link" href="/private-capital-management-website/">Mapletree PCM - Website POC</a></li>
+        <li><a class="glass arrow-link" href="/research-gateway-design/">NLB - Research Gateway POC</a></li>
+      </ul>
+      <details class="more glass">
+        <summary>Details</summary>
+        <ul class="plain">
+          <li>Design lead, as a vendor, for end-to-end website revamps for government agencies, statutory boards and real-estate clients. Turned high-level requirements into problem statements, wireframes, prototypes and stakeholder presentations.</li>
+          <li>Ran stakeholder sessions, technical requirement gathering and user interviews across client teams.</li>
+          <li>Selected work: <a href="/private-capital-management-website/">Mapletree Private Capital Management website</a> and <a href="/research-gateway-design/">NLB Research Gateway</a>, both 2022.</li>
+        </ul>
+      </details>
+    </article>
 
-    <h3 class="label glass">2021</h3>
-    <ul class="links">
-      <li><a class="glass arrow-link" href="/research-gateway-design/">NLB - Research Gateway POC</a></li>
-    </ul>
+    <article class="role">
+      <h2 id="role-ntu" class="role-h glass">UX Researcher, Nanyang Technological University, August 2018 to March 2021</h2>
+      <p class="note glass">Researched and designed passenger experiences for driverless vehicles, including in-vehicle visuals and AI conversation design.</p>
+      <ul class="links">
+        <li><a class="glass arrow-link" href="/aria-driverless-car-app/">ARIA Autonomous Car - Rideshare App</a></li>
+        <li><a class="glass arrow-link" href="/ai-interaction-design/">AI Driver - Interaction Design</a></li>
+        <li><a class="glass arrow-link" href="/ai-driver-interaction-surface/">AI Driver - Interaction Surfaces</a></li>
+        <li><a class="glass arrow-link" href="/ai-driver-visual-language/">AI Driver - Visual Language</a></li>
+        <li><a class="glass arrow-link" href="/ai-visual-identity/">AI Visual Identity</a></li>
+      </ul>
+      <details class="more glass">
+        <summary>Details</summary>
+        <ul class="plain">
+          <li>Designed passenger experiences for driverless vehicles, and researched in-vehicle visuals and AI conversation design to reduce passenger anxiety.</li>
+          <li>Pilot tests with 20+ users returned positive feedback on a first-time rideshare experience.</li>
+          <li>Earlier UX research projects: <a href="/aria-driverless-car-app/">ARIA Autonomous Car rideshare app</a>, AI Driver (<a href="/ai-interaction-design/">interaction design</a>, <a href="/ai-driver-interaction-surface/">interaction surfaces</a>, <a href="/ai-driver-visual-language/">visual language</a>) and <a href="/ai-visual-identity/">AI Visual Identity</a>.</li>
+        </ul>
+      </details>
+    </article>
+  </section>
 
-    <h3 class="label glass">2018 - 2020: AI Driver Series</h3>
-    <ul class="links">
-      <li><a class="glass arrow-link" href="/aria-driverless-car-app/">ARIA Autonomous Car - Rideshare App</a></li>
-      <li><a class="glass arrow-link" href="/ai-interaction-design/">AI Driver - Interaction Design</a></li>
-      <li><a class="glass arrow-link" href="/ai-driver-interaction-surface/">AI Driver - Interaction Surfaces</a></li>
-      <li><a class="glass arrow-link" href="/ai-driver-visual-language/">AI Driver - Visual Language</a></li>
-      <li><a class="glass arrow-link" href="/ai-visual-identity/">AI Visual Identity</a></li>
-    </ul>
+
+  <section id="about" class="block wrap reveal" aria-labelledby="about-h">
+    <h2 id="about-h" class="glass">In more detail</h2>
+    <div class="panel glass">
+      <p>I'm a product and UX designer working on Singapore government digital services. Since January 2022 I have defined requirements and designed websites and web apps for government and public-sector clients, and since 2023 I have governed design systems and reviewed builds for usability, accessibility and search performance. At the National Heritage Board (NHB) I lead design and business analysis for a reusable gamification platform, and I am NHB's agency representative for GovTech's WISE suite. Before UX design I was a UX researcher at Nanyang Technological University (2018–2021), studying how passengers interact with AI in driverless vehicles.</p>
+    </div>
+  </section>
+
+
+  <section id="how-i-work" class="block wrap reveal" aria-labelledby="how-h">
+    <h2 id="how-h" class="glass">How I work</h2>
+    <div class="panel glass">
+      <ul class="plain">
+        <li>Define and clarify requirements with business users, and validate them against what the platform can do.</li>
+        <li>Wireframe key screens in Figma so vendors have a clear visual reference.</li>
+        <li>Hand off to vendors, then review drafts with the business user and the vendor before anything is built.</li>
+        <li>Review every build for accessibility, SEO and usability, using analytics to report on how it performs.</li>
+        <li>Audit each build against GovTech's System Security Plan (SSP) Digital Services checklist, which includes the Digital Service Standards and WCAG accessibility controls.</li>
+      </ul>
+    </div>
+  </section>
+
+
+  <section id="skills" class="block wrap reveal" aria-labelledby="skills-h">
+    <h2 id="skills-h" class="glass">Skills and platforms</h2>
+    <dl class="skills panel glass">
+      <dt>Government platforms</dt>
+      <dd>Isomer, WebSG, WebSG Custom, GovTech WISE (formerly WOGAA), VICA, WebAssist, CrowdTask, Directus</dd>
+      <dt>Standards</dt>
+      <dd>Digital Service Standards, WCAG, System Security Plan</dd>
+      <dt>Design</dt>
+      <dd>Figma, design systems, information architecture, wireframing, prototyping, usability testing, content strategy</dd>
+      <dt>Analytics and audits</dt>
+      <dd>Google Analytics and Google Tag Manager (AI-assisted tag setup), accessibility audit, SEO, GEO audit</dd>
+      <dt>Tools</dt>
+      <dd>Figma, Adobe CC, Jira, Confluence, Lovable, Claude Code</dd>
+    </dl>
+  </section>
+
+
+  <section id="publications" class="block wrap reveal" aria-labelledby="pub-h">
+    <h2 id="pub-h" class="glass">Publications from the research years</h2>
+    <div class="panel glass">
+      <ul class="plain refs">
+        <li>Sathikh, P. M., &amp; Tan, G. Y. (2021). It is not a Driverless Car!—A Framework for Interacting with the AI in Autonomous Vehicles. In Design for Tomorrow—Volume 1. Springer, Singapore. <a href="https://doi.org/10.1007/978-981-16-0041-8_16">DOI 10.1007/978-981-16-0041-8_16</a></li>
+        <li>Sathikh, P., Fang, Z. R. D., &amp; Tan, G. Y. (2021). Achieving Trust in Future Human Interactions with Omnipresent AI: Some Postulates. In Intelligent Systems and Applications (IntelliSys 2021), Lecture Notes in Networks and Systems, vol. 294, pp. 700–718. Springer, Cham. <a href="https://doi.org/10.1007/978-3-030-82193-7_47">DOI 10.1007/978-3-030-82193-7_47</a></li>
+      </ul>
+    </div>
+  </section>
+
+
+  <section id="education" class="block wrap reveal" aria-labelledby="edu-h">
+    <h2 id="edu-h" class="glass">Education</h2>
+    <p class="note glass">Bachelor of Fine Arts in Product Design, Nanyang Technological University, 2014–2018.</p>
   </section>
 
 
   <section id="contact" class="block wrap reveal" aria-labelledby="contact-h">
-    <span class="badge round" aria-hidden="true">✆</span>
     <img class="deco" src="/assets/images/riso-shapes-deco-copy-2-da6dac41.webp" alt="" aria-hidden="true" width="562" height="111" loading="lazy">
-    <h2 id="contact-h" class="glass">Contact Me</h2>
-    <p class="note glass">I'm Chris Tan, nice to meet you!</p>
+    <h2 id="contact-h" class="glass">Contact</h2>
+    <p class="note glass">I'm Tan Guan Yi, but please call me Chris.</p>
+    <!-- The address stays out of the visible text on purpose: it is a button, not printed. TODO: add a LinkedIn link here once you have the URL. -->
     <ul class="links">
-      <li><a class="glass arrow-link" href="mailto:gax907@gmail.com">gax907@gmail.com</a></li>
+      <li><a class="glass arrow-link" href="mailto:gax907@gmail.com">Email me</a></li>
     </ul>
   </section>
 
@@ -475,6 +712,40 @@
     <a class="glass" href="mailto:gax907@gmail.com">Email</a>
   </nav>
 </footer>
+
+<!-- Riso print for pictures (the #riso-photo filter). Nothing uses it until the editor's Photo riso switch (--riso-photos) or a picture's own --riso-photo
+     turns it on. It separates a picture into cyan, magenta, yellow and black plates the way instantrisograph.com does, prints each in an ink, shifts the
+     plates a few pixels and multiplies them onto white. The numbers below are the defaults; the script at the bottom keeps them in step with the
+     --riso-photo-* tokens. -->
+<svg id="riso-photo-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="riso-photo" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feColorMatrix in="SourceGraphic" type="matrix" values="-1 0 0 0 1 -1 0 0 0 1 -1 0 0 0 1 0 0 0 0 1" result="ir"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 -1 0 0 1 0 -1 0 0 1 0 -1 0 0 1 0 0 0 0 1" result="ig"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 -1 0 1 0 0 -1 0 1 0 0 -1 0 1 0 0 0 0 1" result="ib"/>
+      <feBlend in="ir" in2="ig" mode="darken" result="k1"/>
+      <feBlend in="k1" in2="ib" mode="darken" result="K"/>
+      <feBlend in="ir" in2="K" mode="difference" result="C"/>
+      <feBlend in="ig" in2="K" mode="difference" result="M"/>
+      <feBlend in="ib" in2="K" mode="difference" result="Y"/>
+      <feColorMatrix id="rp-mc" in="C" type="matrix" values="-1.089 0 0 0 1 -0.242 0 0 0 1 0 0 0 0 1 0 0 0 0 1" result="pcc"/>
+      <feOffset id="rp-oc" in="pcc" dx="2" dy="-2" result="pc"/>
+      <feColorMatrix id="rp-mm" in="M" type="matrix" values="0 0 0 0 1 -1.008 0 0 0 1 -0.434 0 0 0 1 0 0 0 0 1" result="pmc"/>
+      <feOffset id="rp-om" in="pmc" dx="-2" dy="-2" result="pm"/>
+      <feColorMatrix id="rp-my" in="Y" type="matrix" values="0 0 0 0 1 -0.099 0 0 0 1 -1.1 0 0 0 1 0 0 0 0 1" result="pyc"/>
+      <feOffset id="rp-oy" in="pyc" dx="2" dy="2" result="py"/>
+      <feColorMatrix id="rp-mk" in="K" type="matrix" values="-0.7 0 0 0 1 -0.7 0 0 0 1 -0.7 0 0 0 1 0 0 0 0 1" result="pkc"/>
+      <feOffset id="rp-ok" in="pkc" dx="-2" dy="2" result="pk"/>
+      <feFlood flood-color="#fff" result="paper"/>
+      <feBlend in="pc" in2="paper" mode="multiply" result="b1"/>
+      <feBlend in="pm" in2="b1" mode="multiply" result="b2"/>
+      <feBlend in="py" in2="b2" mode="multiply" result="b3"/>
+      <feBlend in="pk" in2="b3" mode="multiply" result="print"/>
+      <feComposite id="rp-mix" in="SourceGraphic" in2="print" operator="arithmetic" k1="0" k2="0" k3="1" k4="0" result="mix"/>
+      <feComposite in="mix" in2="SourceGraphic" operator="in"/>
+    </filter>
+  </defs>
+</svg>
 
 <script>
   /* ---------- reveal on scroll ---------- */
@@ -586,6 +857,49 @@
     function again() { for (var i = 0; i < els.length; i++) nudge(els[i]); }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
     window.addEventListener('load', again);
+  })();
+
+  /* ---------- riso print on pictures ----------
+     The #riso-photo filter (below the footer) is a live version of the instantrisograph.com look, so pictures stay exactly as they are and the effect
+     can be switched on and tweaked in the editor (Page & background > Photo riso). It costs nothing while nothing uses it. This keeps the filter's
+     numbers in step with the --riso-photo-* tokens: the ink of each plate (names from the table, densities are that site's own), how far the plates
+     are shifted, and how much of the print is mixed with the original picture. The editor calls window.ct907RisoPhoto() after changing a token. */
+  (function () {
+    var INKS = {
+      fluorescent_pink: ['Fluorescent Pink', '#FF48B0', 0, 72, 31],
+      coral: ['Coral', '#FF8E91', 0, 44, 43],
+      fluorescent_orange: ['Fluorescent Orange', '#FF7477', 0, 55, 53],
+      red: ['Red', '#FF665E', 0, 60, 63],
+      orange: ['Orange', '#FF6C2F', 0, 58, 82],
+      sunflower: ['Sunflower', '#FFB511', 0, 29, 93],
+      yellow: ['Yellow', '#FFE800', 0, 9, 100],
+      light_lime: ['Light Lime', '#E3ED55', 10, 0, 60],
+      kelly_green: ['Kelly Green', '#67B346', 52, 0, 86],
+      seafoam: ['Seafoam', '#62C2B1', 53, 0, 33],
+      aqua: ['Aqua', '#5EC8E5', 49, 0, 11],
+      cornflower: ['Cornflower', '#62A8E5', 54, 10, 0],
+      blue: ['Blue', '#0078BF', 99, 22, 0],
+      flat_gold: ['Flat Gold', '#BB8B41', 6, 26, 97],
+      metallic_gold: ['Metallic Gold', '#AC936E', 22, 33, 68],
+      white: ['White', '#FFFFFF', 0, 0, 0],
+      black: ['Black', '#000000', 100, 100, 100]
+    };
+    var GAIN = { cyan: 1.1, magenta: 1.4, yellow: 1.1, black: .7 }, DIR = { cyan: [1, -1], magenta: [-1, -1], yellow: [1, 1], black: [-1, 1] };
+    var ID = { cyan: 'c', magenta: 'm', yellow: 'y', black: 'k' }, root = document.documentElement;
+    function put(id, name, v) { var e = document.getElementById(id); if (e && e.getAttribute(name) !== String(v)) e.setAttribute(name, v); }
+    function num(v) { return Math.round(v * 1e4) / 1e4; }
+    function apply() {
+      var cs = getComputedStyle(root), shift = parseFloat(cs.getPropertyValue('--riso-photo-shift')), mix = parseFloat(cs.getPropertyValue('--riso-photo-strength'));
+      if (!(shift >= 0)) shift = 2; if (!(mix >= 0)) mix = 1; mix = Math.min(1, mix);
+      for (var p in ID) {
+        var d = (INKS[cs.getPropertyValue('--riso-photo-' + p).trim()] || INKS.black).slice(2);
+        put('rp-m' + ID[p], 'values', d.map(function (v) { return num(-v * GAIN[p] / 100) + ' 0 0 0 1'; }).join(' ') + ' 0 0 0 0 1');
+        put('rp-o' + ID[p], 'dx', num(DIR[p][0] * shift)); put('rp-o' + ID[p], 'dy', num(DIR[p][1] * shift));
+      }
+      put('rp-mix', 'k2', num(1 - mix)); put('rp-mix', 'k3', num(mix));
+    }
+    window.ct907RisoInks = INKS; window.ct907RisoPhoto = apply;
+    apply();
   })();
 </script>
 </body>

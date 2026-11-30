@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f2eeea">
+  <meta name="theme-color" content="#f2eeea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13100e" media="(prefers-color-scheme: dark)">   <!-- the dark twin of --bg, written out because a meta tag cannot compute it: update it if --bg changes -->
 
   <!-- ==========================================================
        Static home page for https://ct907.com/
@@ -14,8 +15,8 @@
        Search this file for TODO before publishing.
        ========================================================== -->
 
-  <title>Chris Tan – Singer-Songwriter &amp; UX Designer, Singapore</title>
-  <meta name="description" content="Chris Tan is a Singapore singer-songwriter and UX designer. Listen to the album Slow Food, explore design work in AI and public services.">
+  <title>Chris Tan – Singer-Songwriter &amp; UX Designer | Slow Food Album</title>
+  <meta name="description" content="Chris Tan is a Singapore singer-songwriter. Stream Slow Food (2026), a 17-track album of chill singer-songwriter pop. By day, a UX designer.">
   <link rel="canonical" href="https://ct907.com/">
   <meta name="robots" content="index, follow, max-image-preview:large">
 
@@ -27,7 +28,9 @@
   <meta property="og:image" content="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-7588466e-5b89-4e79-8390-ba535d88e1e3.webp?w=877&e=webp">
   <meta name="twitter:card" content="summary_large_image">
 
-  <!-- Structured data: who you are and which profiles are yours. -->
+  <!-- Structured data: tells search engines and AI tools who this Chris Tan is (the singer-songwriter) and what Slow Food is.
+       The UX designer is a separate entity on /portfolio (name Tan Guan Yi), by design: two names, two voices.
+       Keep the genre wording ("Chill singer-songwriter pop") identical to the visible copy, and keep the track titles in step with the album page. -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -46,35 +49,66 @@
         "alternateName": "ct907",
         "url": "https://ct907.com/",
         "image": "https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-7588466e-5b89-4e79-8390-ba535d88e1e3.webp?w=877&e=webp",
-        "jobTitle": "UX Designer and Singer-Songwriter",
-        "description": "Singapore-based singer-songwriter and UX designer working on AI interaction design and digital public services.",
+        "jobTitle": "Singer-Songwriter and UX Designer",
+        "description": "Singapore singer-songwriter and UX designer.",
         "address": { "@type": "PostalAddress", "addressCountry": "SG" },
         "sameAs": [
           "https://www.instagram.com/ct907/",
+          "https://github.com/ct907",
           "https://linktr.ee/ct907",
           "https://hello.ct907.com/"
         ]
       },
       {
         "@type": "MusicAlbum",
+        "@id": "https://ct907.com/slow-food#album",
         "name": "Slow Food",
-        "datePublished": "2026",
+        "url": "https://hello.ct907.com/slow-food-album/",
+        "image": "https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-429b9fc6-4a84-4e59-a96f-bab12e0c140d.webp?w=491&e=webp&cX=0&cY=8.655695661466098&cW=3000&cH=2982.688608677068",
         "byArtist": { "@id": "https://ct907.com/#chris" },
-        "url": "https://hello.ct907.com/slow-food-album/"
+        "datePublished": "2026-03-07",
+        "genre": "Chill singer-songwriter pop",
+        "numTracks": 17,
+        "publisher": { "@type": "Organization", "name": "Chrispy Records" },
+        "sameAs": ["https://open.spotify.com/album/5vc92LFzFq0QPKQCdLHURy"],
+        "track": {
+          "@type": "ItemList",
+          "numberOfItems": 17,
+          "itemListElement": [
+              { "@type": "ListItem", "position": 1, "item": { "@type": "MusicRecording", "name": "Part 1: Salty" } },
+              { "@type": "ListItem", "position": 2, "item": { "@type": "MusicRecording", "name": "Talk About You" } },
+              { "@type": "ListItem", "position": 3, "item": { "@type": "MusicRecording", "name": "Midnight Calling" } },
+              { "@type": "ListItem", "position": 4, "item": { "@type": "MusicRecording", "name": "Read Your Mind" } },
+              { "@type": "ListItem", "position": 5, "item": { "@type": "MusicRecording", "name": "Fakecation" } },
+              { "@type": "ListItem", "position": 6, "item": { "@type": "MusicRecording", "name": "doyouremememberwhen", "alternateName": "do you remember when" } },
+              { "@type": "ListItem", "position": 7, "item": { "@type": "MusicRecording", "name": "Nostalgic" } },
+              { "@type": "ListItem", "position": 8, "item": { "@type": "MusicRecording", "name": "keepmovingorthesaltwillkillyou", "alternateName": "keep moving or the salt will kill you" } },
+              { "@type": "ListItem", "position": 9, "item": { "@type": "MusicRecording", "name": "Sail Away, Nomad!" } },
+              { "@type": "ListItem", "position": 10, "item": { "@type": "MusicRecording", "name": "Part 2: Sweet" } },
+              { "@type": "ListItem", "position": 11, "item": { "@type": "MusicRecording", "name": "Keep Warm" } },
+              { "@type": "ListItem", "position": 12, "item": { "@type": "MusicRecording", "name": "Dessert Tummy" } },
+              { "@type": "ListItem", "position": 13, "item": { "@type": "MusicRecording", "name": "youneedahike", "alternateName": "you need a hike" } },
+              { "@type": "ListItem", "position": 14, "item": { "@type": "MusicRecording", "name": "Fade" } },
+              { "@type": "ListItem", "position": 15, "item": { "@type": "MusicRecording", "name": "The Lives of Dogs" } },
+              { "@type": "ListItem", "position": 16, "item": { "@type": "MusicRecording", "name": "Flower Girl" } },
+              { "@type": "ListItem", "position": 17, "item": { "@type": "MusicRecording", "name": "Obituary (Ordinary)" } }
+          ]
+        }
       }
     ]
   }
   </script>
-  <!-- TODO: once you have them, add your Spotify artist page, YouTube and
-       LinkedIn URLs to "sameAs" above. -->
+  <!-- TODO: add your Spotify artist page and YouTube URLs to the Person's "sameAs" above once you have them.
+       TODO: when the Slow Food page exists at ct907.com/slow-food, point the MusicAlbum "url" and the page's links at it. -->
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400..700&family=Signika:wght@300..700&display=swap" rel="stylesheet">
 
-  <!-- Runs before first paint: marks the page as JS-enabled and resolves the motion
+  <!-- Runs before first paint: marks the page as JS-enabled, resolves the motion
        setting (saved choice, else the OS "reduce motion" preference) into
-       <html data-motion="full|reduced">. All motion CSS/JS keys off that attribute. -->
+       <html data-motion="full|reduced"> (all motion CSS/JS keys off that attribute), and the colour
+       theme (the OS light / dark setting) into <html data-theme="light|dark">. -->
   <script>
     (function () {
       var d = document.documentElement, m = null;
@@ -84,6 +118,8 @@
         m = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
       }
       d.setAttribute('data-motion', m);
+      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)'), set = function () { d.setAttribute('data-theme', q && q.matches ? 'dark' : 'light'); };
+      set(); if (q && q.addEventListener) q.addEventListener('change', set);   // follows the OS setting, also while the page is open
     })();
   </script>
 
@@ -96,6 +132,7 @@
       --accent: #ff6546;
       --green: #1c6429;            /* was #2c8a3d; darkened so the label stays >= 4.5:1 on the tinted hover/press plates, even on the darkest grain speck */
       --rule: #117b9a;             /* section dividers */
+      --outline: #6a6764;          /* thin borders: cards, embeds, captions */
 
       /* Risograph paper + inks. The grid is printed as two ink plates, cyan and magenta,
          that multiply where they overlap (the verticals come out blue). The inks are the
@@ -138,7 +175,7 @@
 
       /* Riso print on pictures: a live SVG filter (#riso-photo, after the footer), so the pictures stay as they are and the effect can be tweaked in the
          editor (Page & background > Photo riso). OFF until the editor writes --riso-photos: url(#riso-photo) (the portrait, the Slow Food card
-         picture and the photo strip; not the album covers or icons) or --riso-photo on one picture. The plates print in these inks (keys from the table in the script), shifted by --riso-photo-shift,
+         picture and the embed photos; not the album covers or icons) or --riso-photo on one picture. The plates print in these inks (keys from the table in the script), shifted by --riso-photo-shift,
          and mixed back with the original by --riso-photo-strength (1 = all print). */
       --riso-photo-cyan: blue;
       --riso-photo-magenta: fluorescent_pink;
@@ -163,6 +200,11 @@
       --glass: rgb(242 238 234 / .05);       /* #F2EEEA @ 5%  */
       --glass-hover: rgb(255 129 3 / .2);    /* #FF8103 @ 20% */
       --glass-press: rgb(0 180 255 / .2);    /* #00B4FF @ 20% */
+      /* Buttons and link plates REST orange and turn OFF-WHITE on hover / focus (blue while pressed). --glass-hover stays the old orange for the embed cards. */
+      --btn-rest: rgb(255 129 3 / .2);       /* #FF8103 @ 20%: a clickable plate at rest */
+      --btn-hover-rgb: 255 255 255;          /* off-white on hover (the dark theme sets its own: a light glow, not a white slab) */
+      --btn-hover-a: .9;
+      --btn-hover: rgb(var(--btn-hover-rgb) / var(--btn-hover-a));
 
       /* Link pills are framed like the grid is printed: a cyan ring and a magenta ring, the magenta registered 1px above the cyan, multiplied (overlaps come out
          blue). Between the grid's shipped pale inks and the full-strength reference print, so a 1px line still reads. */
@@ -185,6 +227,58 @@
       }
     }
     @media (min-width: 1100px) { :root { --pad: 5.25rem; } }
+    /* ===== Dark mode =====
+       LIGHT MODE IS THE DESIGN; DARK MODE IS COMPUTED FROM IT. The colour tokens above (--bg, --paper, --ink, --muted, --green, --rule, --outline,
+       --ink-c, --ink-m, --glass) are the light colours and the only ones to edit (the editor edits these). Each has a dark twin
+       --d-* that is a formula over it, and the page reads the effective --c-* token, which is the light colour or its twin. So changing a light
+       colour changes its dark twin with it: the hue and saturation carry over, and the lightness is flipped by one straight line,
+       dark L = --dk-a - --dk-b x light L (OKLCH lightness), which turns the warm cream page (L .94) into a warm charcoal (.19) and the dark
+       brown ink (L .33) into cream (.92), and keeps every colour in between in the same order. Tune the whole mode with --dk-a / --dk-b. To set one dark colour by hand, set its --dark-* token (--dark-bg, --dark-ink, …: the editor's
+       "Dark mode" row under each colour); unset, the twin is the formula.
+       Not mapped on purpose: --accent, the hover / press tints (--glass-hover / -press) and the riso yellow and magenta plates, which read well on
+       both papers. The grid inks print with SCREEN instead of multiply in the dark (light ink on dark paper), the riso text ink is kept light
+       (--dk-ink-floor), and the grain stays as it is. The mode is <html data-theme="dark|light">, set before first paint by the script in <head>
+       from the OS setting. It is wrapped in @supports because it needs relative colours (the heading riso plates need them too), and it is
+       left out of print and forced colours. Edits made in the editor to single elements' colours get a dark twin written by the editor
+       (see "Dark twins" in the editor block). */
+    :root {
+      color-scheme: light;
+      --dk-a: 1.315;               /* dark L = a - b x light L: the one line that flips the lightness (the page: .94 -> .19, .33 -> .92) */
+      --dk-b: 1.197;
+      --dk-paper-lift: .055;       /* the paper sits a little lighter than the page in light mode; in dark it is lifted by this much to sit level with it */
+      --dk-grid-l: .17;            /* dark grid lines: lightness of the two inks (they are screened onto the paper) */
+      --dk-grid-c: 1.7;            /* ... and how much their light-mode chroma is multiplied */
+      --dk-ink-floor: .85;         /* the riso text ink is never darker than this on the dark paper */
+      --c-bg: var(--bg); --c-paper: var(--paper); --c-ink: var(--ink); --c-muted: var(--muted); --c-green: var(--green); --c-rule: var(--rule);
+      --c-outline: var(--outline); --c-ink-c: var(--ink-c); --c-ink-m: var(--ink-m); --c-glass: var(--glass);
+    }
+    @supports (color: oklab(from red l a b)) {
+      :root {
+        --d-bg: var(--dark-bg, oklab(from var(--bg) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-paper: var(--dark-paper, oklab(from var(--paper) calc(var(--dk-a) - var(--dk-b) * l + var(--dk-paper-lift)) a b));
+        --d-ink: var(--dark-ink, oklab(from var(--ink) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-muted: var(--dark-muted, oklab(from var(--muted) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-green: var(--dark-green, oklab(from var(--green) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-rule: var(--dark-rule, oklab(from var(--rule) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-outline: var(--dark-outline, oklab(from var(--outline) calc(var(--dk-a) - var(--dk-b) * l) a b));
+        --d-glass: var(--dark-glass, oklab(from var(--glass) calc(var(--dk-a) - var(--dk-b) * l) a b));   /* keeps its own transparency */
+        --d-ink-c: var(--dark-ink-c, oklab(from var(--ink-c) var(--dk-grid-l) calc(a * var(--dk-grid-c)) calc(b * var(--dk-grid-c))));
+        --d-ink-m: var(--dark-ink-m, oklab(from var(--ink-m) var(--dk-grid-l) calc(a * var(--dk-grid-c)) calc(b * var(--dk-grid-c))));
+      }
+      @media screen and (forced-colors: none) {
+        :root[data-theme="dark"] {
+          color-scheme: dark;
+          --c-bg: var(--d-bg); --c-paper: var(--d-paper); --c-ink: var(--d-ink); --c-muted: var(--d-muted); --c-green: var(--d-green); --c-rule: var(--d-rule);
+          --c-outline: var(--d-outline); --c-ink-c: var(--d-ink-c); --c-ink-m: var(--d-ink-m); --c-glass: var(--d-glass);
+          --btn-hover-rgb: 255 253 248; --btn-hover-a: .16;   /* off-white on dark paper is a soft light glow */
+        }
+        :root[data-theme="dark"] body::before { background-blend-mode: screen; }
+        /* The riso text ink is worked out on the heading itself, not on the root, because a single heading can set its own --riso-ink. */
+        :root[data-theme="dark"] [data-riso] { color: oklab(from var(--riso-ink) max(l, var(--dk-ink-floor)) a b); }
+        /* Overprinted plates mix by multiplying on light paper; on dark paper the same inks add light, so they screen. */
+        :root[data-theme="dark"] [data-riso]::before, :root[data-theme="dark"] [data-riso]::after { mix-blend-mode: screen; }
+      }
+    }
     * { box-sizing: border-box; }
     html {
       -webkit-text-size-adjust: 100%;
@@ -208,8 +302,8 @@
       position: relative;                        /* anchors the paper layers below */
       min-height: 100vh; min-height: 100svh;
       margin: 0;
-      background-color: var(--bg);               /* canvas colour (overscroll); the paper itself is ::before */
-      color: var(--ink);
+      background-color: var(--c-bg);               /* canvas colour (overscroll); the paper itself is ::before */
+      color: var(--c-ink);
       font: 400 1rem/1.6 var(--text);
       overflow-x: clip;
     }
@@ -220,12 +314,12 @@
        so the misregistration scales with the text. Sits behind all content. */
     body::before {
       content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      background-color: var(--paper);
+      background-color: var(--c-paper);
       background-image:
-        linear-gradient(to bottom, var(--ink-m) var(--lv), transparent 0),   /* magenta, horizontal */
-        linear-gradient(to right,  var(--ink-m) var(--lv), transparent 0),   /* magenta, vertical   */
-        linear-gradient(to bottom, var(--ink-c) var(--lc), transparent 0),   /* cyan, horizontal    */
-        linear-gradient(to right,  var(--ink-c) var(--lv), transparent 0);   /* cyan, vertical      */
+        linear-gradient(to bottom, var(--c-ink-m) var(--lv), transparent 0),   /* magenta, horizontal */
+        linear-gradient(to right,  var(--c-ink-m) var(--lv), transparent 0),   /* magenta, vertical   */
+        linear-gradient(to bottom, var(--c-ink-c) var(--lc), transparent 0),   /* cyan, horizontal    */
+        linear-gradient(to right,  var(--c-ink-c) var(--lv), transparent 0);   /* cyan, vertical      */
       background-size: var(--cell) var(--cell);
       background-position: 0 calc(var(--lv) * -1), 0 0, 0 0, 0 0;
       background-blend-mode: multiply;
@@ -281,7 +375,7 @@
     }
     a { color: inherit; -webkit-tap-highlight-color: transparent; }
     /* Solid ink ring: the orange accent is only ~2.5:1 on this background. */
-    a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 3px; }
     img { display: block; max-width: 100%; height: auto; }
     .wrap { max-width: 68rem; margin: 0 auto; padding: 0 var(--pad); }
     section { scroll-margin-top: 1rem; }
@@ -295,7 +389,7 @@
       width: fit-content; max-width: 100%;
       padding: var(--gy, .25em) var(--gx, .5em);
       border-radius: var(--gr, 1em);
-      background-color: var(--fill, var(--glass));
+      background-color: var(--fill, var(--c-glass));
       -webkit-backdrop-filter: blur(var(--blur));
       backdrop-filter: blur(var(--blur));
       /* Soft edge. The script draws each plate's own rounded outline, blurred over --edge, as --edge-mask
@@ -310,7 +404,7 @@
     .glass:focus-visible { -webkit-mask-image: none; mask-image: none; }
     /* Plates that aren't clickable (everything frosted except links, buttons and the album card) are blurred much harder than the
        clickable ones: --blur-static against --blur. Set on the plate itself, so it also beats a --blur inherited from a section. */
-    .glass:not(a, button, .release) { --blur: var(--blur-static); }
+    .glass:not(a, button) { --blur: var(--blur-static); }
 
     /* ---------- hero ---------- */
     .hero { position: relative; padding-block: .6rem 4.5rem; }
@@ -365,19 +459,18 @@
       .arrow-link::after { display: none; }
     }
 
-    /* The hero links are ONE pill that grows into a phrase. At rest the pill is orange (the button token --glass-hover). On hover or keyboard focus it extends to
+    /* The hero links are ONE pill that grows into a phrase. At rest the pill is orange (the button token --btn-rest). On hover or keyboard focus it extends to
        take in the words that follow ("Design" becomes "Design by day,"), in normal word spacing, and the new part fades from the pill's orange to off-white, so it
        reads as a word forming into a phrase, not as two boxes. Pressed, the whole pill turns blue (--glass-press). Tablet and phone (no hover) start in the hovered
        state. The words are a span INSIDE the link, so the pill, its riso ring, the click target and the press colour are one element; the span is collapsed
        (max-width 0) at rest and stretches to the pill's edge when open (negative margin + padding cover the pill's own padding). The span is not a .glass plate and
        the liquid cursor layer ignores these links (see pick() in the script): it would pour a second orange tint over the gradient. */
-    .arrows .arrow-link { --fill: var(--glass-hover); }
     .arrows .aside {
       display: inline-block; white-space: nowrap; overflow: hidden;
       --open: 6.5em;   /* the open width: just over each row's own text (set per row below), so the growth is spread over the whole transition */
       max-width: 0; opacity: 0; padding: var(--gy) 0; margin: calc(-1 * var(--gy)) 0;
       border-radius: 0 999px 999px 0;
-      background: linear-gradient(to right, transparent 0, rgb(255 253 248 / .94) 88%);
+      background: linear-gradient(to right, transparent 0, var(--btn-hover) 88%);   /* --btn-hover: the themed off-white */
       transition: max-width .6s cubic-bezier(.3, .1, .2, 1), padding .6s cubic-bezier(.3, .1, .2, 1), margin .6s cubic-bezier(.3, .1, .2, 1), opacity .35s ease;
     }
     .arrows .arrow-link:is(:hover, :focus-visible) .aside, :root[data-editing] .arrows .aside {   /* data-editing: the page editor's preview shows the open state */
@@ -386,11 +479,14 @@
     @media (hover: none) {
       .arrows .aside { max-width: var(--open); opacity: 1; padding-left: .3em; padding-right: var(--gx); margin-right: calc(-1 * var(--gx)); }
     }
-    .arrows li:nth-child(1) .aside { --open: 4.4em; }
-    .arrows li:nth-child(2) .aside { --open: 5.05em; }
-    .arrows li:nth-child(3) .aside { --open: 6.35em; }
-    :root .arrows a.arrow-link:active { --fill: var(--glass-press); }   /* beats the plain tint rules, and works with the liquid cursor too */
-    :root .arrows a.arrow-link:active .aside { background: none; }
+    .arrows li:nth-child(1) .aside { --open: 4.55em; }
+    .arrows li:nth-child(2) .aside { --open: 5.3em; }
+    .arrows li:nth-child(3) .aside { --open: 6.5em; }
+    /* The global button rules (below, and later in the file) turn a hovered plate off-white, or transparent with the liquid cursor running. These links keep their
+       orange when hovered (only the extension fades to off-white) and turn blue when pressed: .glass in the selector makes them win over those rules whatever the order. */
+    :root .arrows a.arrow-link.glass:is(:hover, :focus-visible) { --fill: var(--btn-rest); }
+    :root .arrows a.arrow-link.glass:active { --fill: var(--glass-press); }
+    :root .arrows a.arrow-link.glass:active .aside { background: none; }
     :root[data-motion="reduced"] .arrows .aside { transition: opacity .15s; }
 
     .portrait {
@@ -417,22 +513,22 @@
       --gx: .9em; --gy: .55em; --gr: 999px;
       position: absolute; top: .9rem; right: max(.9rem, calc(var(--pad) * .5)); z-index: 3;
       display: inline-flex; align-items: center; gap: .6em;
-      border: 0; margin: 0; font: 500 .8rem/1 var(--text); color: var(--ink); cursor: pointer;
+      border: 0; margin: 0; font: 500 .8rem/1 var(--text); color: var(--c-ink); cursor: pointer;
     }
     :root:not(.js) .motion-toggle { display: none; }          /* does nothing without JS */
-    .motion-toggle .sw { position: relative; flex: none; width: 1.9em; height: 1.05em; border: 1.5px solid var(--ink); border-radius: 999px; }
+    .motion-toggle .sw { position: relative; flex: none; width: 1.9em; height: 1.05em; border: 1.5px solid var(--c-ink); border-radius: 999px; }
     .motion-toggle .sw::after {
       content: ""; position: absolute; top: 50%; left: .14em; width: .65em; height: .65em;
-      border-radius: 50%; background: var(--ink); transform: translateY(-50%);
+      border-radius: 50%; background: var(--c-ink); transform: translateY(-50%);
       transition: left .2s ease, background-color .2s ease;
     }
-    .motion-toggle[aria-pressed="true"] .sw { background: var(--ink); }
-    .motion-toggle[aria-pressed="true"] .sw::after { left: calc(100% - .79em); background: var(--bg); }
+    .motion-toggle[aria-pressed="true"] .sw { background: var(--c-ink); }
+    .motion-toggle[aria-pressed="true"] .sw::after { left: calc(100% - .79em); background: var(--c-bg); }
     :root[data-motion="reduced"] .motion-toggle .sw::after { transition: none; }
 
     /* ---------- dividers, icons, headings ---------- */
     /* Sharp 2px rule between sections. */
-    .rule { border: 0; margin: 0; height: 2px; background: var(--rule); }
+    .rule { border: 0; margin: 0; height: 2px; background: var(--c-rule); }
     .block { padding-block: 2.6rem 3.4rem; }
     .badge {
       display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem;
@@ -465,37 +561,16 @@
     /* ---------- music ---------- */
     .label { --gx: .8em; --gy: .5em; --gr: 999px; font: 500 .78rem/1 var(--text); letter-spacing: .18em; text-transform: uppercase; margin: 2rem 0 .8rem; }
     .music-intro { --gx: 1.1rem; --gy: .8rem; --gr: 1rem; max-width: 40rem; margin: 0 0 .4rem; }
-    .release {
-      --gx: 0; --gy: 0; --gr: .4rem;
-      position: relative; display: grid; grid-template-columns: minmax(0, 11.7rem) 1fr;
-      border: 1px solid #6a6764; overflow: hidden; width: auto; max-width: 44rem;
-      transition: transform .25s, box-shadow .25s, background-color .18s;
+    /* Earlier releases: the four covers and their caption are ONE framed component. */
+    .earlier-grid {
+      --gx: .9rem; --gy: .9rem; --gr: 1rem;
+      width: 100%; max-width: 44rem; margin: 1.3rem 0 0; border: 1px solid var(--btn-ink-c);
     }
-    .release:hover { box-shadow: 0 8px 18px rgba(0,0,0,.14); }
-    :root:not([data-motion="reduced"]) .release:hover { transform: translateY(-3px); }
-    .release img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 1; }
-    .release .body { padding: 1rem 1.2rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 11.7rem; }
-    .release h3 { font: 600 1.4rem/1.2 var(--display); letter-spacing: .1em; margin: 0; }
-    .release h3 a { text-decoration: none; }
-    .release h3 a::after { content: ""; position: absolute; inset: 0; }   /* whole card is the link */
-    .release .meta { font: 500 .72rem/1.4 var(--display); letter-spacing: .2em; text-transform: uppercase; margin: .3rem 0 0; }
-    .release .latest { font: 500 .62rem/1 var(--display); letter-spacing: .22em; text-transform: uppercase; margin: 0; }
-    .release .play {
-      position: absolute; right: 1.1rem; bottom: .9rem; width: 1.4rem; height: 1.4rem;
-      border: 1.5px solid var(--ink); border-radius: 50%;
-      pointer-events: none;   /* clicks fall through to the card link */
-    }
-    .release .play::after {
-      content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-35%, -50%);
-      border-left: .42rem solid var(--ink); border-top: .28rem solid transparent; border-bottom: .28rem solid transparent;
-    }
-    .tiles { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; max-width: 44rem; }
-    .tiles a {
-      --gx: .4rem; --gy: .4rem; --gr: .8rem;
-      display: block; width: auto;
-    }
+    .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+    .tiles a { display: block; }
+    .earlier-cap { margin: .85rem 0 0; font-size: .9rem; line-height: 1.5; color: var(--c-muted); }
     /* The lift and the drop shadow sit on the <li>, not the link: the link's soft-edge mask would clip a shadow drawn outside it. */
-    .tiles li { border-radius: .8rem; transition: transform .25s, box-shadow .25s; }
+    .tiles li { border-radius: .5rem; transition: transform .25s, box-shadow .25s; }
     .tiles li:hover { box-shadow: 0 8px 16px rgba(0,0,0,.2); }
     .tiles li:has(a:focus-visible) { box-shadow: 0 8px 16px rgba(0,0,0,.2); }
     :root:not([data-motion="reduced"]) .tiles li:hover { transform: translateY(-4px); }
@@ -504,16 +579,29 @@
 
     /* ---------- pictures ----------
        Only pictures that are LINKS (the album covers above) sit on a frosted plate, like every other clickable thing.
-       Pictures that aren't links (the icon grid, the portrait, the photo strip) have no plate and no blur at all.
+       Pictures that aren't links (the icon grid, the portrait) have no plate and no blur at all.
        Pictures added with the editor follow the same rule: no plate unless "Frosted plate behind it" is ticked. */
-    :is(.art, .portrait, .strip figure).glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: transparent; }
-    .earlier { --gx: 1rem; --gy: .55rem; --gr: .9rem; font-size: .9rem; color: var(--muted); margin: .9rem 0 0; max-width: 40rem; }
+    :is(.art, .portrait).glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: transparent; }
+    .earlier { --gx: 1rem; --gy: .55rem; --gr: .9rem; font-size: .9rem; color: var(--c-muted); margin: .9rem 0 0; max-width: 40rem; }
     .pill {
       --gx: 1.4rem; --gy: .5rem; --gr: .5rem;
       display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-      min-width: 17rem; border: 1px solid var(--green);
-      color: var(--green); font-size: .8rem; font-weight: 500; text-decoration: none;
+      min-width: 17rem; border: 1px solid var(--c-green);
+      color: var(--c-green); font-size: .8rem; font-weight: 500; text-decoration: none;
     }
+
+    /* ---------- intro line, buttons under a paragraph, quick answers ---------- */
+    .intro { --gx: 1.1rem; --gy: .8rem; --gr: 1rem; max-width: 40rem; margin: 0 0 .4rem; }
+    .ux .aka { --gx: 1rem; --gy: .55rem; --gr: .9rem; font-size: .9rem; color: var(--c-muted); margin: 1rem 0 0; max-width: 34rem; }
+    .qa { --gx: 1.3rem; --gy: 1.1rem; --gr: 1.2rem; max-width: 40rem; margin: 0; }
+    .qa dt { font: 600 1rem/1.4 var(--display); letter-spacing: .01em; margin: 0 0 .2rem; }
+    .qa dd { margin: 0 0 1.1rem; line-height: 1.55; }
+    .qa dd:last-child { margin-bottom: 0; }
+    /* Spacing between sections after the music section moved first and Quick answers was added. The editor's nudges below move things
+       with `translate` (which doesn't change the flow), so the gaps are set here with margins, one set per editor breakpoint. */
+    @media (min-width: 1100px) { #ux-portfolio { margin-top: 7.75rem; } #in-between { margin-top: -5rem; } #quick-answers { margin-top: 8rem; } }
+    @media (min-width: 721px) and (max-width: 1099px) { #ux-portfolio { margin-top: -2.73rem; } #quick-answers { margin-top: 2rem; } }
+    @media (max-width: 720px) { .intro-wrap { margin-bottom: 3.2rem; } #ux-portfolio { margin-top: .57rem; } #quick-answers { margin-top: -3rem; } }
 
     /* ---------- in between ---------- */
     .between { text-align: center; padding-bottom: 1.6rem; }
@@ -521,58 +609,146 @@
       display: inline-block; margin-bottom: 2.4rem;
       text-decoration: underline dotted 2px; text-underline-offset: .2em; text-decoration-skip-ink: none;
     }
-    .strip-outer { margin: 0 calc(-1 * var(--pad)); overflow-x: auto; overflow-y: hidden; padding: 1rem 0 1.4rem; scrollbar-width: none; }
-    .strip-outer::-webkit-scrollbar { display: none; }
-    .strip { display: flex; align-items: flex-end; width: max-content; min-width: 100%; padding: 0 1rem; justify-content: safe center; }
-    .strip figure {
-      --gx: .35rem; --gy: .35rem; --gr: .85rem; margin: 0 -.9rem 0 0; flex: none;
-      transition: transform .25s, background-color .18s ease;
-    }
-    .strip figure:hover { z-index: 5; position: relative; }
-    :root:not([data-motion="reduced"]) .strip figure:hover { transform: translateY(-6px) scale(1.03); }
-    .strip img { height: 100%; width: 100%; object-fit: cover; border-radius: .5rem; filter: drop-shadow(1px 5px 1px rgba(0, 14, 37, .58)); }
     /* Riso print on pictures (--riso-photo*, see :root). Only on screens for people with no contrast preference, so the washed-out look never reaches
-       increased-contrast visitors or a printout. With nothing set the rules below resolve to what the pictures had before (no filter; the strip keeps its
-       drop-shadow). --riso-photos (all photographs) is handed down to the pictures through their frames; --riso-photo on one element wins. */
+       increased-contrast visitors or a printout. With nothing set the rules below resolve to what the pictures had before (no filter). --riso-photos (all photographs) is handed down to the pictures through their frames; --riso-photo on one element wins. */
     #riso-photo-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
     @media screen and (prefers-contrast: no-preference) {
       :where(img) { filter: var(--riso-photo,); }
-      .strip img { filter: var(--riso-photo,) drop-shadow(1px 5px 1px rgba(0, 14, 37, .58)); }
-      :is(.portrait, .release, .strip figure) { --riso-photo: var(--riso-photos,); }
+      :is(.portrait, .embed) { --riso-photo: var(--riso-photos,); }
     }
-    .strip .rot { transform: rotate(10deg); }
-    :root:not([data-motion="reduced"]) .strip .rot:hover { transform: rotate(10deg) translateY(-6px) scale(1.03); }
+
+    /* ---------- personal projects (embeds) ----------
+       A freeform flex row of embeds under the section heading and its blurb. Each .embed is a <figure>: a display viewport (.embed-view, a fixed-size window
+       that clips whatever is shown in it) with a small caption (<figcaption>) pinned over its top-right corner. What the viewport shows
+       depends on data-embed: "github" (a card built here, topped up with live numbers from GitHub's public API), "instagram" (the
+       post's own embed, in an iframe) or anything else (a plain link card). Nothing here is a .glass plate on purpose: the editor's rules
+       for figure.glass / p.label.glass / li > a.glass are keyed by position and would catch them.
+       Per embed, set these custom properties in its style="" attribute (all optional):
+         --w / --h      viewport width and height (rem). Defaults come from data-embed, below.
+         --tilt         rotation of the whole embed (deg)
+         --drop         extra space above it, to stagger a row (rem). Ignored on phones, which show one embed per row.
+         --r            viewport corner radius
+         --cap-bg / --cap-ink / --cap-pin / --cap-tilt     the caption's plate, text, pin dot and tilt
+         --photo-h      height of the photo when it is a banner (rem)
+       A card can carry a photo: <img class="embed-photo"> as the first child of .embed-view, and data-photo="banner" (the photo across the
+       top, the card's text below it) or "full" (the photo fills the viewport, the text sits on a paper fade at the bottom) on the .embed.
+       The editor adds, swaps and switches these ("Embed" panel). Instagram posts don't take a photo: the post is the picture.
+       The row wraps freely, but its width is fixed in rem per editor breakpoint (below), so wrapping, and with it the height of the
+       module, is the same at every width of a breakpoint: that is what lets the body { height } in the editor block stay exact. */
+    .projects { margin-top: 1rem; }
+    .projects > .label { margin: 0 auto 1.2rem; text-shadow: none; }   /* no riso plates on labels (h3 would get the flat ones) */
+    .projects-intro { --gx: 1.1rem; --gy: .8rem; --gr: 1rem; max-width: 44rem; margin: 0 auto 2.4rem; text-align: center; }
+    .embeds { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 2.4rem 2.4rem; margin: 0 auto; }
+    .embed {
+      --w: 20rem; --h: 12rem;
+      position: relative; flex: 0 1 var(--w); width: var(--w); max-width: 100%;
+      margin: var(--drop, 0) 0 0; rotate: var(--tilt, 0deg);
+      text-align: left; transition: transform .25s;
+    }
+    .embed[data-embed="github"] { --w: 20rem; --h: 12rem; }
+    /* Instagram's embed is a header, the picture and a footer. The picture is as wide as the embed times its ratio (--ratio: 1.25 for a 4:5
+       portrait, 1 for a square, about .68 for a landscape photo; set it per post), and the header and footer add a fixed ~220px (--chrome) that
+       does not scale with the page's text size, so the height is worked out here instead of being a rem guess. Set --h to override. */
+    .embed[data-embed="instagram"] { --w: 22rem; --ratio: 1.25; --chrome: 220px; --h: calc(var(--w) * var(--ratio) + var(--chrome)); }
+    :root:not([data-motion="reduced"]) .embed:hover { transform: translateY(-4px); }
+    @media (min-width: 721px) and (max-width: 1099px) { .embeds { max-width: 45rem; gap: 2.4rem 1.6rem; } .embed[data-embed="instagram"] { --w: 21.5rem; } }
+    @media (max-width: 720px) { .embeds { max-width: 22.5rem; } .embed { margin-top: 0; } }
+
+    .embed-view {
+      position: relative; isolation: isolate; height: var(--h);
+      border: 1px solid var(--c-outline); border-radius: var(--r, .7rem); overflow: hidden;
+      background: var(--c-paper);                      /* a solid screen, so a transparent embed isn't see-through to the grid */
+      box-shadow: 1px 5px 1px rgba(0, 14, 37, .45);  /* a small hard drop shadow */
+    }
+    .embed-view > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--c-paper); opacity: 0; transition: opacity .3s ease; }
+    .embed-view > iframe.on { opacity: 1; }          /* shown once loaded; until then (or if it never loads) the card underneath is what you see */
+
+    /* The caption: a small plate pinned over the viewport's top-right corner (half on, half off its edge). It takes its own clicks (so the
+       editor can select and retype it) and covers only a sliver of the embed. Signika, because a caption is a label, and a <figcaption>
+       because the editor's p / a rules (Merriweather on desktop) don't reach it. */
+    .embed-cap {
+      position: absolute; z-index: 2; top: -1rem; right: .9rem; max-width: calc(100% - 1.8rem);
+      padding: .36rem .7rem .34rem; border: 1px solid var(--c-outline); border-radius: .9rem;
+      background: var(--cap-bg, var(--c-paper)); color: var(--cap-ink, var(--c-ink));
+      font: 500 .68rem/1.25 var(--display); letter-spacing: .16em; text-transform: uppercase; text-align: right; text-wrap: balance;
+      rotate: var(--cap-tilt, 2deg);
+    }
+    .embed-cap::before {   /* the pin */
+      content: ""; display: inline-block; width: .5em; height: .5em; margin-right: .7em; border-radius: 50%;
+      background: var(--cap-pin, var(--accent)); vertical-align: .08em;
+    }
+
+    /* The card shown for GitHub projects, links and (until it loads, or if it can't) Instagram posts. The whole card is the link. Its text
+       sets its own fonts and colours, because the editor's desktop rules on the <a> itself (Merriweather 600) only reach the <a>. */
+    .embed-card {
+      position: absolute; inset: 0; display: flex; flex-direction: column; gap: .5rem; padding: 1.15rem 1.25rem 1.1rem;
+      color: var(--c-ink); text-decoration: none; transition: background-color .18s ease;
+    }
+    .embed-card:focus-visible { outline-offset: -.4rem; }   /* inside the card: the viewport clips an outline drawn outside it */
+    @media (hover: hover) { .embed-card:hover { background-color: var(--glass-hover); } }
+    .embed-card:active { background-color: var(--glass-press); }
+    .embed-src { display: flex; align-items: center; gap: .5rem; font: 500 .66rem/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--c-muted); }
+    .embed-src svg { flex: none; width: 1.1rem; height: 1.1rem; }
+    .embed-name { margin-top: .25rem; font: 600 1.3rem/1.2 var(--display); letter-spacing: -.005em; overflow-wrap: anywhere; color: var(--c-ink); }
+    .embed-name .own { font-weight: 400; color: var(--c-muted); }
+    .embed-desc {   /* shrinks and clips in a small viewport, so it can never run into the bottom row */
+      flex: 0 1 auto; min-height: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+      font: 400 .8rem/1.5 var(--text); color: var(--c-ink);
+    }
+    /* The bottom row: the card's facts, then the accent arrow (as on the arrow links) pushed to the right. Every card ends with one, empty or not. */
+    .embed-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; margin-top: auto; font: 500 .72rem/1 var(--display); letter-spacing: .04em; color: var(--c-muted); }
+    .embed-meta::after {
+      content: ""; flex: none; margin-left: auto; width: 1.5rem; height: .9rem; background: var(--accent);
+      -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat;
+    }
+    .embed-meta > span { display: inline-flex; align-items: center; gap: .35rem; }
+    .embed-card [hidden] { display: none; }
+    .embed-meta svg { width: .9rem; height: .9rem; }
+    .embed-meta .dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--accent); }
+
+    /* The photo slot. The photo is the card's sibling inside the viewport (under it, so the card, which is the link, still covers it all and
+       the hover tint reads over the photo). banner: across the top, --photo-h high, the card's text pushed below it. full: fills the
+       viewport; the text sits at the bottom on a fade of the paper colour so it stays legible on any picture. A card with a photo is
+       taller by default (set --h on the embed to change it). Photos follow the site's riso Photos switch like the other pictures. */
+    .embed { --photo-h: 7.5rem; }
+    .embed-photo { position: absolute; left: 0; top: 0; width: 100%; height: var(--photo-h); object-fit: cover; display: block; }
+    .embed[data-photo] { --h: 19rem; }
+    .embed[data-photo="banner"] .embed-card { padding-top: calc(var(--photo-h) + 1.1rem); }
+    .embed[data-photo="full"] .embed-photo { height: 100%; }
+    .embed[data-photo="full"] .embed-card {
+      justify-content: flex-end;
+      background-image: linear-gradient(to top, rgb(from var(--c-paper) r g b / .96) 0%, rgb(from var(--c-paper) r g b / .9) 42%, rgb(from var(--c-paper) r g b / 0) 80%);
+    }
+    .embed[data-photo="full"] .embed-meta { margin-top: 0; }
+    .embed[data-photo="full"] .embed-desc { -webkit-line-clamp: 2; line-clamp: 2; }
 
     footer { text-align: center; padding-block: 1.6rem 3rem; }
     footer .name { --gx: .9em; --gy: .2em; --gr: .6em; font: 400 1.1rem/1.3 var(--display); letter-spacing: .02em; margin: 0 auto; }
-    footer .year { --gx: .9em; --gy: .15em; --gr: .8em; font-size: .8rem; margin: .4rem auto 0; color: var(--muted); }
+    footer .year { --gx: .9em; --gy: .15em; --gr: .8em; font-size: .8rem; margin: .4rem auto 0; color: var(--c-muted); }
     footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-top: .9rem; font-size: .85rem; }
     footer nav a { --gx: 1em; --gy: .45em; --gr: 999px; text-underline-offset: .2em; }
-    .strip-line { border: 0; height: 2px; background: var(--rule); margin: 0 auto; max-width: 56rem; }
+    .strip-line { border: 0; height: 2px; background: var(--c-rule); margin: 0 auto; max-width: 56rem; }
 
     /* ---------- hover / press / keyboard focus ----------
-       Clickable plates (links, buttons, the album card) tint orange on hover and blue on press.
+       Clickable plates (links and buttons) rest orange, turn off-white on hover and blue on press.
        Plates that aren't clickable do nothing on hover. Hover only applies where a real hover exists
        (not on touch, where it would stick after a tap).
        With the cursor effects running (html.fx) the tint is drawn by the liquid layer instead
        (see the script), so these plain CSS tints are the fallback: reduced motion, touch,
        contrast modes, or no JS. Keyboard focus always uses the plate itself. */
+    :is(a, button).glass { --fill: var(--btn-rest); }
     @media (hover: hover) {
-      :root:not(.fx) :is(a, button).glass:hover, :root:not(.fx) .release:hover { --fill: var(--glass-hover); }
+      :is(a, button).glass:hover { --fill: var(--btn-hover); }
+      :root.fx :is(a, button).glass:hover { --fill: transparent; }   /* the liquid layer pours the off-white tint from behind the plate */
     }
-    :is(a, button).glass:focus-visible { --fill: var(--glass-hover); }
-    :root:not(.fx) :is(a, button).glass:active, :root:not(.fx) .release:active { --fill: var(--glass-press); }
-    /* Whole-card link: ring the card instead of just the title. */
-    @supports selector(:has(*)) {
-      .release:has(a:focus-visible) { --fill: var(--glass-hover); outline: 2px solid var(--ink); outline-offset: 3px; }
-      .release a:focus-visible { outline: none; }
-    }
+    :is(a, button).glass:focus-visible { --fill: var(--btn-hover); }
+    :root:not(.fx) :is(a, button).glass:active { --fill: var(--glass-press); }
 
     /* ---------- reveal on scroll (content stays visible without JS) ----------
        Each glass item fades in on its own. Fading a whole section with opacity would stop
        backdrop-filter from seeing the grid behind it until the fade finished. */
-    :root.js:not([data-motion="reduced"]) .reveal:not(.in) :is(.glass, .badge) { opacity: 0; }
-    :root.js:not([data-motion="reduced"]) .reveal.in :is(.glass, .badge) { animation: rise .7s ease backwards; }
+    :root.js:not([data-motion="reduced"]) .reveal:not(.in) :is(.glass, .badge, .embed) { opacity: 0; }
+    :root.js:not([data-motion="reduced"]) .reveal.in :is(.glass, .badge, .embed) { animation: rise .7s ease backwards; }
     :root.js:not([data-motion="reduced"]) .portrait { opacity: 0; animation: portrait-in .9s .2s ease forwards; }
     @keyframes rise { from { opacity: 0; translate: 0 16px; } }
     @keyframes portrait-in {
@@ -588,7 +764,7 @@
     #fx { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
     .fx-lens {
       position: absolute; left: 0; top: 0; border-radius: 50%;
-      background: var(--glass);
+      background: var(--c-glass);
       -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur));
       opacity: 0; transition: opacity .25s ease;
     }
@@ -598,7 +774,7 @@
     /* ---------- accessibility fallbacks ---------- */
     /* Increased contrast / reduced transparency: solid plates, no blur, calmer grid. */
     @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
-      :root { --glass: rgb(242 238 234 / .92); --glass-hover: #f5d8bc; --glass-press: #c2e2ee; }
+      :root { --glass: rgb(242 238 234 / .92); --glass-hover: #f5d8bc; --glass-press: #c2e2ee; --btn-rest: #f5d8bc; --btn-hover-a: 1; }
       .glass { -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; }   /* crisp, solid plates */
     }
     /* Increased contrast: pale inks, and no grain, so text sits on clean paper. */
@@ -621,124 +797,225 @@
       a.glass:hover, a.glass:focus-visible { outline: 2px solid Highlight; }
     }
 
+    /* ---------- Slow Food banner: a call to action for the album site, with the video as its picture (not a player) ----------
+       The whole thing is dark whatever the theme, because the video is. The text sits on a left-to-right scrim; the two buttons are the usual pills,
+       recoloured for a dark ground. On phones the video goes on top and the text below it (a scrim over a small video would hide it). */
+    .banner {
+      position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end;
+      min-height: 22rem; margin: 1.8rem 0 0; border: 1px solid var(--btn-ink-c); border-radius: 1.1rem;
+      background: #15110e; color: #fff;
+    }
+    .banner-media { position: absolute; inset: 0; }
+    .banner-video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+    .banner::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background: linear-gradient(90deg, rgba(14,10,8,.92) 0%, rgba(14,10,8,.72) 38%, rgba(14,10,8,.12) 78%, rgba(14,10,8,0) 100%),
+                  linear-gradient(0deg, rgba(14,10,8,.5), rgba(14,10,8,0) 45%);
+    }
+    .banner-body { padding: 2rem 2.2rem; max-width: 29rem; }
+    .banner .banner-kicker { margin: 0 0 .7rem; font: 500 .72rem/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: #ffc9a0 !important; }
+    .banner h3 { margin: 0 0 .8rem; font: 600 clamp(1.8rem, 3.4vw, 2.5rem)/1.12 var(--display); letter-spacing: -.01em; color: #fff; text-wrap: balance; }
+    :root .banner h3 { text-shadow: none; }   /* no flat riso plates on a dark picture */
+    .banner .banner-copy { margin: 0 0 1.3rem; font-size: .95rem; line-height: 1.6; color: rgba(255,255,255,.9) !important; }
+    .banner-cta { display: flex; flex-wrap: wrap; gap: .6rem .8rem; }
+    .banner .arrow-link { color: #fff !important; border-color: rgba(255,255,255,.6); --fill: rgb(255 129 3 / .4); }
+    .banner .arrow-link::after { display: none; }
+    :root .banner .arrow-link.glass:is(:hover, :focus-visible) { --fill: rgb(255 253 248 / .95); color: #3c341e !important; }   /* beats the liquid-mode hover rule, which would leave the plate see-through over the video */
+    .banner-pause {
+      position: absolute; right: .9rem; bottom: .9rem; z-index: 2; width: 2.6rem; height: 2.6rem; padding: 0; display: grid; place-items: center;
+      border: 1px solid rgba(255,255,255,.6); border-radius: 50%; background: rgba(14,10,8,.55); color: #fff; cursor: pointer;
+    }
+    .banner-pause::before { content: ""; width: .8rem; height: .9rem; border-left: .26rem solid currentColor; border-right: .26rem solid currentColor; }   /* pause */
+    .banner[data-paused] .banner-pause::before { width: 0; height: 0; margin-left: .2rem; border: .5rem solid transparent; border-left: .8rem solid currentColor; border-right: 0; }   /* play */
+    .banner-pause:hover, .banner-pause:focus-visible { background: rgba(255,253,248,.95); color: #3c341e; }
+    .banner-pause:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    :root:not(.js) .banner-pause { display: none; }
+    @media (max-width: 720px) {
+      .banner { display: block; min-height: 0; }
+      .banner-media { position: relative; inset: auto; aspect-ratio: 16 / 9; }
+      .banner::before { display: none; }
+      .banner-body { max-width: none; padding: 1.3rem 1.2rem 1.5rem; }
+    }
+    @media (forced-colors: active) { .banner { border-color: CanvasText; } .banner-pause { border-color: ButtonText; background: ButtonFace; color: ButtonText; } }
+
+    /* ---------- one left edge ----------
+       The frosted plates are nearly invisible, so the eye lines up what is drawn on them: the first letter of a heading or paragraph, the edge of a pill or
+       a framed component. A plate pads its text inwards, so it hangs out into the margin by its own padding (--gx) and the text starts exactly on the
+       column's left edge; pills and framed components (they draw their own edge) start there themselves. Centred sections are left alone. */
+    :is(.hero, .intro-wrap, section.block:not(.between)) .glass:not(.arrow-link, .pill, .earlier-grid, .portrait, .art, .aside, .banner *) { margin-left: calc(var(--gx, .5em) * -1); }
+
+    /* ---------- phone buttons ----------
+       16px text on every button and link pill, and the same gap (--btn-gap) between stacked or wrapped ones, so a thumb can tell them apart. */
+    @media (max-width: 720px) {
+      :root { --btn-gap: .8rem; }
+      :is(.arrow-link, .pill, footer nav a, .motion-toggle) { font-size: 16px; }
+      .arrows li, .links li { margin-block: var(--btn-gap); }   /* stacked margins collapse, so each one carries the whole gap */
+      .banner-cta { gap: var(--btn-gap); }
+      footer nav { gap: var(--btn-gap); }
+    }
+
     /* ===== editor tweaks: start (managed by /editor/; safe to hand-edit) ===== */
-    :root { --grain: 0.08 !important; --text: "Merriweather", Georgia, "Times New Roman", serif !important; --blur: 8px !important; --blur-static: 2px !important; --riso-z: 1 !important; --riso-blend: multiply !important; --riso-text: 0.5 !important; --riso-magenta-shift: 1px !important; --riso-magenta: #be2d74 !important; --riso-grain-size: 680px !important; --ink: #5f582c !important; }
+    :root { --grain: 0.2 !important; --text: "Merriweather", Georgia, "Times New Roman", serif !important; --blur: 8px !important; --blur-static: 2px !important; --riso-z: 1 !important; --riso-blend: multiply !important; --riso-text: 0.5 !important; --riso-magenta-shift: 1px !important; --riso-magenta: #be2d74 !important; --riso-grain-size: 680px !important; --ink: #3c341e !important; --riso-magenta-blur: 0.8px !important; --riso-yellow-blur: 0.5px !important; --riso-photos: url(#riso-photo) !important; --riso-photo-shift: 1px !important; --riso-photo-strength: 0.3 !important; --cell: round(2rem, 1px) !important; --lv: round(max(2px, calc(round(2rem, 1px) * .036)), 1px) !important; --lc: round(max(2px, calc(round(2rem, 1px) * .044)), 1px) !important; --grain-size: 800px !important; }
     .ed-deco { position: absolute !important; pointer-events: none !important; user-select: none !important; margin: 0 !important; }
     .ed-deco-tj9q { left: 35% !important; top: 144.0221rem !important; z-index: -1 !important; width: 12rem !important; }
     .ed-deco-1it7 { left: 35% !important; top: 70.6165rem !important; z-index: -1 !important; width: 12rem !important; }
     .ed-deco-d6un { left: 35% !important; top: 29.8291rem !important; z-index: -1 !important; width: 12rem !important; }
+    #between-h { text-decoration-line: none !important; }
+    #projects-h { font-weight: 700 !important; font-size: 0.9184rem !important; }
+    .ed-image-yu7y { width: 12rem !important; }
+    [data-ed="big-3n26"] { font-size: 0.9949rem !important; }
+    [data-ed="lede-akwa"] { font-size: 1.8367rem !important; }
+    [data-ed="dt-uhld"] { font-size: 1.2245rem !important; }
+    [data-ed="dt-qkt2"] { font-size: 1.2245rem !important; }
+    [data-ed="dt-949w"] { font-size: 1.2245rem !important; }
+    [data-ed="dt-k4i7"] { font-size: 1.2245rem !important; }
+    [data-ed="dd-151f"] { font-weight: 300 !important; }
+    [data-ed="dd-xglt"] { font-weight: 300 !important; }
+    [data-ed="dd-b65v"] { font-weight: 300 !important; }
+    [data-ed="dd-c470"] { font-weight: 300 !important; }
     @media (max-width: 720px) {
-      .ed-deco-d6un { translate: -10.8928rem 13.0003rem !important; scale: 0.4 !important; }
-      #ux-h { translate: 0rem 0.0009rem !important; }
-      div.ux { translate: 0rem 0.0009rem !important; }
-      #music-projects { translate: 0rem 1.5724rem !important; }
-      #in-between { translate: 0rem 2.9295rem !important; }
-      footer.wrap { translate: 0rem 4.0728rem !important; }
-      .ed-deco-tj9q { translate: -2.1786rem 7.3579rem !important; scale: 0.5 !important; }
-      .ed-deco-1it7 { translate: -10.2857rem 24.8578rem !important; scale: 0.5 !important; }
-      body { height: 183.7229rem !important; }
-      #music-h { translate: 0rem 1.3571rem !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2.5px !important; --riso-magenta-x: 2px !important; --riso-magenta-a: 0.3 !important; }
-      p.music-intro.glass { translate: 0rem 1.3571rem !important; }
-      article.release.glass { translate: 0rem 1.3571rem !important; }
-      ul.tiles { translate: 0rem 1.3571rem !important; }
-      p.earlier.glass { translate: 0rem 1.3571rem !important; }
-      a.pill.glass { translate: 0rem 1.3571rem !important; }
-      div.portrait.glass > img { width: 14.5357rem !important; height: 9.7214rem !important; translate: 3.4643rem -1.2857rem !important; }
-      #ux-portfolio { translate: 0rem 0.0715rem !important; }
-      #between-h { translate: 0rem 1.572rem !important; text-decoration-line: none !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; --riso-yellow-y: -1px !important; }
-      div.strip-outer { translate: 0rem 1.572rem !important; }
-      hr.strip-line { translate: 0rem -0.0708rem !important; }
-      figure.glass:nth-child(2) > img { translate: -4.8929rem 0.0357rem !important; }
-      figure.rot.glass > img { translate: -1.1786rem 1.9286rem !important; }
-      ul.arrows { font-size: 1.0714rem !important; }
-      li:nth-child(3) > a.glass.arrow-link { translate: 0rem -0.5712rem !important; }
-      ul.arrows > li:nth-child(2) > a.glass.arrow-link { translate: 0rem -0.2856rem !important; }
-      main { translate: 0rem 1.2141rem !important; }
-      p.label.glass:nth-child(3) { translate: 0rem 1.3571rem !important; }
-      p.label.glass:nth-child(7) { translate: 0rem 1.3571rem !important; }
-      h1.glass { --riso-magenta-y: 2px !important; --riso-magenta-x: 3px !important; --riso-yellow-a: 1 !important; }
-      p.lede.glass { --riso-yellow-a: 0.6 !important; --riso-magenta-y: 2px !important; --riso-magenta-a: 0.3 !important; --riso-magenta-x: 1px !important; --riso-yellow-y: -1.5px !important; }
+      .ed-deco-d6un { translate: -11.6428rem 94.3218rem !important; scale: 0.4 !important; }
+      #ux-h { translate: 0rem -1.0704rem !important; }
+      #in-between { translate: 0rem -1.8557rem !important; }
+      .ed-deco-tj9q { translate: -1.9287rem 41.2514rem !important; scale: 0.5 !important; }
+      .ed-deco-1it7 { translate: -10.3571rem -20.7489rem !important; scale: 0.5 !important; }
+      body { height: 376.64rem !important; }
+      .projects { translate: 0rem -2.9141rem !important; }
+      #music-h { --riso-yellow-a: 1 !important; --riso-magenta-y: 2.5px !important; --riso-magenta-x: 2px !important; --riso-magenta-a: 0.3 !important; }
+      div.portrait.glass > img { width: 14.5357rem !important; height: 9.7214rem !important; translate: 5.0001rem -2.25rem !important; }
+      #ux-portfolio { translate: 0rem 1.3572rem !important; }
+      #between-h { translate: 0rem -0.3927rem !important; text-decoration-line: none !important; }
+      #riso-photo-defs { translate: 0rem -18.2134rem !important; }
+      img.art.glass { width: 17.8214rem !important; height: 13.0179rem !important; translate: -0.0357rem -0.7143rem !important; }
+      div.copy.glass { translate: 0rem -3.4999rem !important; }
+      ul.links { translate: 0rem -2.9999rem !important; }
+      div.ux > div { translate: 0rem 0.2857rem !important; }
+      #quick-answers { translate: 0rem -0.9283rem !important; }
+      .ed-image-yu7y { width: 18.9643rem !important; height: 17.7rem !important; translate: 0.0357rem 1.0357rem !important; }
+      [data-ed="glass-78zx"] { font-size: 16px !important; }
+      [data-ed="glass-b61h"] { font-size: 16px !important; }
+      [data-ed="glass-o4vf"] { font-size: 16px !important; }
+      [data-ed="glass-m26p"] { font-size: 16px !important; }
+      [data-ed="glass-0r68"] { font-size: 16px !important; }
+      [data-ed="small-8d0s"] { font-size: 1.1429rem !important; translate: 0rem 0.5rem !important; }
+      [data-ed="big-3n26"] { translate: 0rem 0.5rem !important; font-size: 1.1429rem !important; }
+      [data-ed="music-intro-eezg"] { font-size: 1.1429rem !important; }
+      [data-ed="aka-t7lm"] { translate: 0rem -2.9999rem !important; }
+      [data-ed="wrap-78ab"] { translate: 0rem -3.3726rem !important; }
+      [data-ed="lede-akwa"] { --riso-yellow-a: 0.6 !important; --riso-magenta-y: 2px !important; --riso-magenta-a: 0.3 !important; --riso-magenta-x: 1px !important; --riso-yellow-y: -1.5px !important; font-size: 1.7143rem !important; }
+      [data-ed="arrows-yr76"] { font-size: 1.0714rem !important; }
+      [data-ed="main-x2hk"] { translate: 0rem -4.7144rem !important; }
+      [data-ed="glass-vldz"] { --riso-magenta-y: 2px !important; --riso-magenta-x: 3px !important; --riso-yellow-a: 1 !important; font-size: 4.5714rem !important; }
+      [data-ed="ux-gqo9"] { translate: 0rem -1.0704rem !important; }
     }
     @media (min-width: 721px) and (max-width: 1099px) {
-      .ed-deco-d6un { translate: -15.0519rem 3.1834rem !important; width: 5.2872rem !important; height: 1.2722rem !important; }
-      #ux-h { translate: 0rem 1.3148rem !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2px !important; --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; }
-      div.ux { translate: 0rem 1.3148rem !important; }
-      #music-projects { translate: 0rem 1.3148rem !important; }
-      #in-between { translate: 0rem 2.4912rem !important; }
-      footer.wrap { translate: 0rem 0.4844rem !important; }
-      .ed-deco-tj9q { translate: 1.6955rem -16.9204rem !important; scale: 0.55 !important; }
-      .ed-deco-1it7 { translate: -18.2353rem -5.1903rem !important; scale: 0.5 !important; }
-      body { height: 158.036rem !important; }
-      #music-h { translate: 0rem 1.1764rem !important; --riso-magenta-y: 2px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; --riso-magenta-a: 0.3 !important; }
-      p.music-intro.glass { translate: 0rem 1.1764rem !important; }
-      article.release.glass { translate: 1.3495rem 1.1764rem !important; }
-      ul.tiles { translate: 0.9688rem 1.1764rem !important; }
-      p.earlier.glass { translate: 1.4532rem 1.1764rem !important; }
-      a.pill.glass { translate: 1.5224rem 1.1764rem !important; }
-      figure.rot.glass > img { translate: 0.7612rem 2.0415rem !important; }
-      figure.glass:nth-child(6) > img { translate: -3.1142rem 0.519rem !important; }
-      figure.glass:nth-child(2) > img { translate: -2.526rem 0.4498rem !important; }
-      figure.glass:nth-child(3) > img { translate: -2.4221rem -0.5537rem !important; width: 8.3472rem !important; height: 5.4429rem !important; max-width: none !important; }
-      figure.glass:nth-child(4) > img { translate: -2.2145rem -0.7267rem !important; width: 6.6159rem !important; max-width: none !important; height: 6.6851rem !important; }
-      figure.glass:nth-child(5) > img { translate: -1.1765rem 0.6228rem !important; }
-      hr.strip-line { translate: 0rem -0.7612rem !important; }
-      #between-h { text-decoration-line: none !important; translate: 0rem 0.4152rem !important; }
-      div.strip-outer { translate: 0rem 0.4152rem !important; }
-      p.label.glass:nth-child(3) { translate: 0.6574rem 1.1764rem !important; }
-      p.label.glass:nth-child(7) { translate: 1.3148rem 1.1764rem !important; }
-      h1.glass { --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; --riso-yellow-y: -1px !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2.5px !important; --riso-yellow-x: -3px !important; }
-      p.lede.glass { --riso-yellow-y: -1px !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; translate: 0rem -0.346rem !important; }
-      ul.arrows { font-size: 1.0727rem !important; translate: 0rem -1.2456rem !important; }
-      main { translate: 0rem -1.2456rem !important; }
-      div.portrait.glass { translate: 0rem -0.346rem !important; }
+      .ed-deco-d6un { translate: -16.436rem 70.4671rem !important; width: 5.2872rem !important; height: 1.2722rem !important; }
+      #ux-h { translate: 0rem 2.0068rem !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2px !important; --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; }
+      #in-between { translate: 0rem 3.46rem !important; }
+      .ed-deco-tj9q { translate: 2.4221rem -1.1868rem !important; scale: 0.55 !important; }
+      .ed-deco-1it7 { translate: -18.6505rem -34.452rem !important; scale: 0.5 !important; }
+      body { height: 272.5433rem !important; }
+      .projects { translate: 0rem -0.7526rem !important; }
+      #music-h { --riso-magenta-y: 2px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; --riso-magenta-a: 0.3 !important; }
+      #between-h { text-decoration-line: none !important; translate: 0rem 0.692rem !important; color: #6f662b !important; }
+      div.portrait.glass > img { translate: -4.7405rem 2.9758rem !important; }
+      img.art.glass { width: 22.8547rem !important; max-width: none !important; height: 16.2929rem !important; translate: -4.3945rem 5.3288rem !important; }
+      #riso-photo-defs { translate: 0rem -1.7992rem !important; }
+      ul.links { translate: 0rem -1.038rem !important; }
+      #ux-portfolio { translate: 0rem 1.9376rem !important; }
+      #quick-answers { translate: 0rem 2.2144rem !important; }
+      #personal-projects { translate: 0rem 0.493rem !important; }
+      #projects-h { translate: 0rem -2.3528rem !important; }
+      #qa-h { translate: 0rem -1.384rem !important; }
+      .ed-image-yu7y { translate: 33.4948rem -22.8373rem !important; width: 18.4706rem !important; height: 17.2964rem !important; }
+      [data-ed="glass-78zx"] { translate: 0rem -0.2768rem !important; font-size: 1.1073rem !important; }
+      [data-ed="glass-b61h"] { font-size: 1.1073rem !important; }
+      [data-ed="glass-o4vf"] { font-size: 1.1073rem !important; }
+      [data-ed="glass-0r68"] { font-size: 1.1073rem !important; translate: 0rem 2.9758rem !important; }
+      [data-ed="glass-m26p"] { font-size: 1.1073rem !important; translate: 0rem 2.9758rem !important; }
+      [data-ed="small-8d0s"] { font-size: 1.1073rem !important; translate: 0rem -1.038rem !important; }
+      [data-ed="big-3n26"] { translate: 0rem -1.038rem !important; font-size: 1.1073rem !important; }
+      [data-ed="music-intro-eezg"] { font-size: 1.1073rem !important; width: 44.1869rem !important; max-width: none !important; }
+      [data-ed="aka-t7lm"] { translate: 0rem 1.9378rem !important; }
+      [data-ed="wrap-78ab"] { translate: 0rem 0.8572rem !important; }
+      [data-ed="lede-akwa"] { --riso-yellow-y: -1px !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; translate: 0rem -0.5882rem !important; font-size: 2.7682rem !important; }
+      [data-ed="glass-vldz"] { --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; --riso-yellow-y: -1px !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2.5px !important; --riso-yellow-x: -3px !important; font-size: 5.8131rem !important; }
+      [data-ed="arrows-yr76"] { font-size: 1.0727rem !important; translate: 0rem -1.2456rem !important; }
+      [data-ed="main-x2hk"] { translate: 0rem -1.2456rem !important; }
+      [data-ed="portrait-v50x"] { translate: 0rem -0.346rem !important; }
+      [data-ed="strip-outer-5wiy"] { translate: 0rem 0.692rem !important; }
+      [data-ed="earlier-grid-p1nk"] { width: 50.263rem !important; max-width: none !important; height: 16.7289rem !important; }
+      [data-ed="ux-gqo9"] { translate: 0rem 2.0068rem !important; }
+      [data-ed="projects-intro-45b4"] { translate: 0rem -1.6608rem !important; }
+      [data-ed="embeds-oygu"] { translate: 0rem -1.6608rem !important; }
+      [data-ed="qa-1zjk"] { translate: 0rem -1.384rem !important; width: 34.0484rem !important; }
     }
     @media (min-width: 1100px) {
-      p.lede.glass { translate: 0.204rem 5.5157rem !important; font-weight: 300 !important; padding-top: 0rem !important; --riso-yellow-x: -2px !important; --riso-yellow-y: -0.5px !important; --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2px !important; --riso-magenta-x: 2px !important; }
-      h1.glass { translate: 0.051rem 6.1787rem !important; --riso-yellow-x: -3px !important; --riso-yellow-y: -2px !important; --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; box-shadow: none !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 4px !important; }
-      #ux-portfolio { --blur: 2px !important; }
-      h3 > a { --blur: 2px !important; border-style: solid !important; border-top-width: 0px !important; border-right-width: 0px !important; border-bottom-width: 0px !important; border-left-width: 0px !important; border-color: #127998 !important; text-shadow: none !important; }
-      article.release.glass { --blur: 2px !important; translate: 0rem 1.1277rem !important; border-color: #8bcae0 !important; border-top-width: 2px !important; border-right-width: 2px !important; border-bottom-width: 2px !important; border-left-width: 2px !important; }
-      #ux-h { translate: -0.125rem -0.8253rem !important; --riso-yellow-x: -2px !important; --riso-yellow-y: -1px !important; --riso-magenta-a: 0.4 !important; --riso-magenta-x: 2px !important; --riso-magenta-y: 2.5px !important; --riso-yellow-a: 1 !important; }
-      a.pill.glass { --blur: 2px !important; translate: 0.5rem 1.4402rem !important; font-family: "Merriweather", serif !important; border-color: #90cbe1 !important; border-top-width: 2px !important; border-right-width: 2px !important; border-bottom-width: 2px !important; border-left-width: 2px !important; }
-      #between-h { translate: 0rem 3.1074rem !important; --riso-yellow-x: -3.5px !important; --riso-yellow-y: -2px !important; --riso-magenta-a: 0.6 !important; text-decoration-line: none !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2px !important; --riso-magenta-x: 3px !important; }
-      #motion-toggle { translate: -5.6485rem 1.8rem !important; font-family: "Merriweather", serif !important; }
-      div.portrait.glass { translate: -10.9198rem 6.1787rem !important; }
-      ul.arrows { translate: 0rem 6.1787rem !important; font-family: "Merriweather", serif !important; font-weight: 400 !important; font-size: 1.2245rem !important; }
-      main { translate: 0rem 9.4438rem !important; }
-      footer.wrap { translate: 0rem 18.6037rem !important; }
-      body { height: 177.2rem !important; }
-      p.hello.glass { translate: -1.6856rem 1.6802rem !important; font-family: "Merriweather", serif !important; font-size: 1.0204rem !important; }
-      div.ux { translate: 0rem -0.8253rem !important; }
-      #music-projects { translate: 0rem 2.7373rem !important; }
-      #in-between { translate: 0rem 3.865rem !important; }
-      #music-h { translate: -0.3125rem 0.1277rem !important; --riso-yellow-x: -2px !important; --riso-yellow-y: -1px !important; --riso-magenta-a: 0.4 !important; --riso-magenta-y: 2.5px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; }
-      p.music-intro.glass { translate: 0rem 0.1277rem !important; font-family: "Merriweather", serif !important; font-weight: 300 !important; }
-      ul.tiles { translate: 0rem 1.1277rem !important; }
-      p.earlier.glass { translate: 0rem 0.2097rem !important; font-family: "Merriweather", serif !important; width: 43.693rem !important; max-width: none !important; }
-      div.strip-outer { translate: 0rem 3.1074rem !important; }
-      hr.strip-line { translate: 0.867rem 1.5449rem !important; background-color: #94cce1 !important; }
-      img.art.glass { width: 18.1625rem !important; max-width: none !important; height: 16.9584rem !important; translate: -2.6148rem -5.9504rem !important; mix-blend-mode: normal !important; opacity: 1 !important; rotate: 0deg !important; }
-      p.big { font-family: "Merriweather", serif !important; font-weight: 300 !important; }
-      p.small { font-family: "Merriweather", serif !important; font-weight: 300 !important; }
-      ul.links > li:nth-child(1) > a.glass.arrow-link { font-family: "Merriweather", serif !important; font-weight: 600 !important; }
-      ul.links > li:nth-child(2) > a.glass.arrow-link { font-family: "Merriweather", serif !important; font-weight: 600 !important; }
-      p.meta { font-family: "Merriweather", serif !important; font-weight: 400 !important; font-size: 0.6122rem !important; }
-      p.latest { font-family: "Merriweather", serif !important; }
-      a.pill.glass > svg { width: 0.9184rem !important; height: 0.9184rem !important; }
-      nav { font-family: "Merriweather", serif !important; }
-      p.year.glass { font-family: "Merriweather", serif !important; }
+      #ux-portfolio { --blur: 2px !important; translate: 0rem -5.6631rem !important; }
+      #ux-h { translate: 0rem -0.8253rem !important; --riso-yellow-x: -2px !important; --riso-yellow-y: -1px !important; --riso-magenta-a: 0.4 !important; --riso-magenta-x: 2px !important; --riso-magenta-y: 2.5px !important; --riso-yellow-a: 1 !important; }
+      #between-h { translate: 0.0345rem 3.5693rem !important; --riso-yellow-x: -3px !important; --riso-yellow-y: -3px !important; --riso-magenta-a: 0.6 !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2px !important; --riso-ink: #3738b2 !important; }
+      #motion-toggle { translate: -5.6145rem 1.3213rem !important; font-family: "Merriweather", serif !important; }
+      body { height: 291.2765rem !important; }
+      .projects { translate: 0rem 1.1584rem !important; }
+      p.hello.glass { translate: 0rem 1.6802rem !important; font-family: "Merriweather", serif !important; font-size: 1.0204rem !important; }
+      #in-between { translate: 0rem -3.6348rem !important; }
+      #music-h { --riso-yellow-x: -2px !important; --riso-yellow-y: -1px !important; --riso-magenta-a: 0.4 !important; --riso-magenta-y: 2.5px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; width: 58.5605rem !important; max-width: none !important; translate: 0rem 0.5103rem !important; }
+      img.art.glass { width: 24.7976rem !important; max-width: none !important; height: 17.7109rem !important; translate: -6.2049rem -3.6936rem !important; mix-blend-mode: normal !important; opacity: 1 !important; rotate: 0deg !important; --riso-photo: url(#riso-photo) !important; object-fit: contain !important; }
       div.portrait.glass > img { translate: -2.5503rem -7.7449rem !important; }
-      .ed-deco-tj9q { translate: 5.7857rem -1.8501rem !important; opacity: 0.4 !important; mix-blend-mode: hard-light !important; filter: brightness(0.4) !important; scale: 0.55 !important; }
-      figure.rot.glass > img { translate: 2.0264rem 1.5034rem !important; }
-      .ed-deco-1it7 { translate: -19.5765rem 8.7042rem !important; filter: none !important; opacity: 0.4 !important; scale: 0.51 !important; }
-      .ed-deco-d6un { translate: -20.0341rem 12.1039rem !important; filter: none !important; opacity: 0.4 !important; scale: 0.45 !important; }
+      .ed-deco-tj9q { translate: 4.6913rem 10.9225rem !important; opacity: 0.4 !important; mix-blend-mode: hard-light !important; filter: brightness(0.4) !important; scale: 0.55 !important; }
+      .ed-deco-1it7 { translate: -20.534rem -23.6398rem !important; filter: none !important; opacity: 0.4 !important; scale: 0.51 !important; }
+      .ed-deco-d6un { translate: -20.8207rem 80.8985rem !important; filter: none !important; opacity: 0.4 !important; scale: 0.45 !important; }
       span.sw { background-color: #fe6b4a !important; }
-      p.label.glass:nth-child(3) { translate: 0rem 1.1277rem !important; }
-      p.label.glass:nth-child(7) { translate: 0.375rem 1.0652rem !important; font-family: "Merriweather", serif !important; }
+      p { font-family: "Merriweather", serif !important; font-weight: 400 !important; color: #4a4422 !important; }
+      a { font-family: "Merriweather", serif !important; font-weight: 600 !important; color: #565028 !important; }
+      .label { color: #554f27 !important; }
+      #quick-answers { translate: 0rem -7.1427rem !important; height: 35.544rem !important; }
+      #riso-photo-defs { translate: 0rem -5.1532rem !important; }
+      .ed-image-t7li { object-position: 50% 95% !important; }
+      #personal-projects { translate: 0rem 1.5155rem !important; }
+      .ed-image-yu7y { translate: 43.5408rem -22.8138rem !important; width: 19.4558rem !important; height: 18.5289rem !important; }
+      [data-ed="glass-m26p"] { font-family: "Merriweather", serif !important; font-weight: 600 !important; }
+      [data-ed="glass-0r68"] { font-family: "Merriweather", serif !important; font-weight: 600 !important; }
+      [data-ed="img-o1jv"] { --riso-photo: url(#riso-photo) !important; }
+      [data-ed="img-j8or"] { --riso-photo: url(#riso-photo) !important; }
+      [data-ed="img-3ueb"] { --riso-photo: url(#riso-photo) !important; }
+      [data-ed="img-orbt"] { --riso-photo: url(#riso-photo) !important; }
+      [data-ed="aka-t7lm"] { translate: 0rem 1.8572rem !important; }
+      [data-ed="qa-1zjk"] { width: 43.591rem !important; max-width: none !important; height: 25.2976rem !important; }
+      [data-ed="nav-fm5l"] { font-family: "Merriweather", serif !important; translate: 0rem -7.4997rem !important; }
+      [data-ed="year-m767"] { font-family: "Merriweather", serif !important; translate: 0rem -7.4997rem !important; }
+      [data-ed="name-qr0a"] { translate: 0rem -7.4997rem !important; }
+      [data-ed="wrap-78ab"] { translate: 0rem 13.4505rem !important; }
+      [data-ed="lede-akwa"] { translate: 0rem 5.4644rem !important; font-weight: 300 !important; padding-top: 0rem !important; --riso-yellow-x: -2px !important; --riso-yellow-y: -0.5px !important; --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2px !important; --riso-magenta-x: 2px !important; }
+      [data-ed="glass-vldz"] { translate: 0rem 5.7193rem !important; --riso-yellow-x: -3px !important; --riso-yellow-y: -2px !important; --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; box-shadow: none !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 4px !important; }
+      [data-ed="portrait-v50x"] { translate: -10.9198rem 6.1274rem !important; }
+      [data-ed="arrows-yr76"] { translate: 0rem 6.1274rem !important; font-family: "Merriweather", serif !important; font-weight: 400 !important; font-size: 1.2245rem !important; }
+      [data-ed="main-x2hk"] { translate: 0rem 9.3925rem !important; }
+      [data-ed="strip-outer-5wiy"] { translate: 0rem 0.3571rem !important; }
+      [data-ed="dt-949w"] { translate: 0rem 0.9694rem !important; }
+      [data-ed="dd-b65v"] { translate: 0rem 0.9694rem !important; }
+      [data-ed="dt-qkt2"] { translate: 0rem 1.5817rem !important; }
+      [data-ed="dd-xglt"] { translate: 0rem 1.5817rem !important; }
+      [data-ed="dt-uhld"] { translate: 0rem 2.0408rem !important; }
+      [data-ed="dd-151f"] { translate: 0rem 2.0408rem !important; }
+      [data-ed="banner-qwxb"] { translate: 0rem -0.255rem !important; }
+      [data-ed="earlier-grid-p1nk"] { translate: 0rem -0.255rem !important; width: 57.4422rem !important; max-width: none !important; height: 18.6573rem !important; }
+      [data-ed="ux-gqo9"] { translate: 0rem -0.8253rem !important; }
     }
     @media (prefers-contrast: no-preference) {
-      :root { --ink-c: #e6fbff !important; --ink-m: #fbf6fa !important; --riso-ink: #4141c5 !important; }
+      :root { --ink-c: #e6fbff !important; --ink-m: #fbf6fa !important; --riso-ink: #3535a5 !important; }
     }
+    /* dark twins: made from the rules above (each plain colour gets a dark counterpart); rebuilt on every push, do not edit */
+    @media screen and (forced-colors: none) and (min-width: 721px) and (max-width: 1099px) {
+      :root[data-theme="dark"] #between-h { color: oklab(from #6f662b calc(l * clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1) + (var(--dk-a, 1.315) - var(--dk-b, 1.197) * l) * (1 - clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1))) a b) !important; }
+    }
+    @media screen and (forced-colors: none) and (min-width: 1100px) {
+      :root[data-theme="dark"] span.sw { background-color: oklab(from #fe6b4a calc(l * clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1) + (var(--dk-a, 1.315) - var(--dk-b, 1.197) * l) * (1 - clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1))) a b) !important; }
+      :root[data-theme="dark"] p { color: oklab(from #4a4422 calc(l * clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1) + (var(--dk-a, 1.315) - var(--dk-b, 1.197) * l) * (1 - clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1))) a b) !important; }
+      :root[data-theme="dark"] a { color: oklab(from #565028 calc(l * clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1) + (var(--dk-a, 1.315) - var(--dk-b, 1.197) * l) * (1 - clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1))) a b) !important; }
+      :root[data-theme="dark"] .label { color: oklab(from #554f27 calc(l * clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1) + (var(--dk-a, 1.315) - var(--dk-b, 1.197) * l) * (1 - clamp(0, (hypot(a, b) - .09) / .06, 1) * clamp(0, min((l - .55) / .1, (.9 - l) / .05), 1))) a b) !important; }
+    }
+    /* end dark twins */
     /* ===== editor tweaks: end ===== */
   </style>
   <!-- ===== editor fonts: start (managed by /editor/; safe to hand-edit) ===== -->
@@ -752,105 +1029,195 @@
 </button>
 
 <header class="wrap hero">
-  <p class="hello glass">Hello there, <span class="wave" aria-hidden="true">👋</span></p>
-  <h1 class="glass">Chris Tan</h1>
-  <p class="lede glass">is currently doing some </p>
+  <p class="hello glass">Hello there, I'm&nbsp;<span class="wave" aria-hidden="true">👋</span></p>
+  <h1 class="glass" data-ed="glass-vldz">Chris Tan</h1>
+  <p class="lede glass" data-ed="lede-akwa">Someone who does:</p>
 
-  <ul class="arrows">
-    <li><a class="glass arrow-link" href="#ux-portfolio">Design<span class="aside"> by day,</span></a></li>
-    <li><a class="glass arrow-link" href="#music-projects">Music<span class="aside"> by night,</span></a></li>
-    <li><a class="glass arrow-link" href="#in-between">and Everything<span class="aside"> in Between.</span></a></li>
+  <ul class="arrows" data-ed="arrows-yr76">
+    <li><a class="glass arrow-link" href="#ux-portfolio" data-ed="glass-o4vf">Design<span class="aside"> by day,</span></a></li>
+    <li><a class="glass arrow-link" href="#music-projects" data-ed="glass-b61h">Music<span class="aside"> by night,</span></a></li>
+    <li><a class="glass arrow-link" href="#in-between" data-ed="glass-78zx">and Everything<span class="aside"> in Between.</span></a></li>
   </ul>
 
-  <div class="portrait glass">
+  <div class="portrait glass" data-ed="portrait-v50x">
     <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-7588466e-5b89-4e79-8390-ba535d88e1e3.webp?w=877&e=webp"
          alt="Portrait of Chris Tan among cherry blossoms" width="334" height="250" fetchpriority="high">
   </div>
 </header>
 
 
-<main>
-  <section id="ux-portfolio" class="block wrap reveal" aria-labelledby="ux-h">
-    <h2 id="ux-h" class="glass">UX Portfolio</h2>
-    <div class="ux">
-      <div>
-        <div class="copy glass">
-          <p class="big">I have over 3 years of experience in UX, starting from UX Research on AI Interactions. I'm currently designing a Gamification Platform for gov agencies.</p>
-          <p class="small">A lot of what I do is confidential, please reach out to me to find out more about my experience :)</p>
-        </div>
-        <ul class="links">
-          <li><a class="glass arrow-link" href="/portfolio/">View Portfolio</a></li>
-          <li><a class="glass arrow-link" href="mailto:gax907@gmail.com">Send me an Email</a></li>
-        </ul>
-      </div>
-      <img class="art glass" src="assets/images/risograph-removebg-preview-a2ad3f6f.webp"
-           alt="" width="243" height="242" loading="lazy">
-    </div>
-  </section>
-
+<main data-ed="main-x2hk">
+  <div class="wrap intro-wrap">
+    <p class="intro glass" data-ed="intro-qpjm">I'm Chris Tan, a singer-songwriter and UX designer in Singapore.</p>
+  </div>
 
   <section id="music-projects" class="block wrap reveal" aria-labelledby="music-h">
-    <h2 id="music-h" class="glass">Music Projects</h2>
+    <h2 id="music-h" class="glass">By night: singer-songwriter music in Singapore</h2>
 
-    <p class="music-intro glass">By night, Chris Tan writes and produces chill, meditative indie-pop in Singapore. The latest release is the album <strong>Slow Food</strong> (2026).</p>
+    <p class="music-intro glass" data-ed="music-intro-eezg">By night, I write and release chill singer-songwriter pop based in Singapore.</p>
 
-    <p class="label glass">Releases</p>
-    <article class="release glass">
-      <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-429b9fc6-4a84-4e59-a96f-bab12e0c140d.webp?w=491&e=webp&cX=0&cY=8.655695661466098&cW=3000&cH=2982.688608677068"
-           alt="Slow Food album cover" width="187" height="186" loading="lazy">
-      <div class="body">
-        <div>
-          <h3><a href="https://hello.ct907.com/slow-food-album/">Slow Food</a></h3>
-          <p class="meta">2026 • Album</p>
+    <!-- The Slow Food banner: a call to action for the album site. The video is decorative (the text beside it says everything), starts only when it
+         scrolls into view, and stays still for reduced motion / data saver. Poster and video: assets/images/slow-food-banner-poster.webp, assets/video/slow-food-banner.mp4. -->
+    <article class="banner" aria-labelledby="banner-h" data-ed="banner-qwxb">
+      <div class="banner-media">
+        <video class="banner-video" muted loop playsinline preload="none" poster="assets/images/slow-food-banner-poster.webp" aria-hidden="true" tabindex="-1">
+          <source src="assets/video/slow-food-banner.mp4" type="video/mp4">
+        </video>
+        <button type="button" class="banner-pause" aria-label="Pause the video"></button>
+      </div>
+      <div class="banner-body">
+        <p class="banner-kicker">New album · 2026</p>
+        <h3 id="banner-h">Slow Food, the new album</h3>
+        <p class="banner-copy">Slow Food is my 17-track album of chill singer-songwriter pop, released on 7 March 2026 on Chrispy Records. Tracks include Midnight Calling, Talk About You, Fakecation and Dessert Tummy.</p>
+        <div class="banner-cta">
+          <a class="glass arrow-link" href="https://hello.ct907.com/slow-food-album/">See all 17 tracks</a>
+          <!-- TODO: add Apple Music, YouTube Music and other platform links here. When ct907.com/slow-food exists, point the first link at it. -->
+          <a class="glass arrow-link" href="https://open.spotify.com/album/5vc92LFzFq0QPKQCdLHURy">Listen on Spotify</a>
         </div>
-        <p class="latest">Latest release</p>
-        <span class="play" aria-hidden="true"></span>
       </div>
     </article>
 
-    <!-- TODO: confirm each title below matches the right Spotify link and cover. -->
+    <!-- TODO: confirm each cover links to the right Spotify album. -->
+    <div class="earlier-grid glass" data-ed="earlier-grid-p1nk">
     <ul class="tiles">
-      <li><a class="glass" href="https://open.spotify.com/album/40mTSMRbQ554zVkkR2ZemC?si=8L2VKAW2QMeWpD94gkjgAA" aria-label="Listen to Midnight Calling (With You) on Spotify">
-        <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-15a1968c-40d3-441f-8e3c-d27717c31ca5.png?w=452&e=webp&nll=true" alt="Midnight Calling (With You) cover" width="172" height="172" loading="lazy"></a></li>
-      <li><a class="glass" href="https://open.spotify.com/album/6DDhpnjuEbivihNY3JJk0W?si=gfdtxCfySgO70rCTg78KZA" aria-label="Listen to Chrispy FM on Spotify">
-        <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-59a8e599-0782-4061-931e-8750f250dca8.jpg?w=457&e=webp" alt="Chrispy FM cover" width="172" height="172" loading="lazy"></a></li>
-      <li><a class="glass" href="https://open.spotify.com/album/75hRglgp51MfsgSzodvz59?si=loLEOeY3QlOtIYOJd7A1aA" aria-label="Listen to Solid State on Spotify">
-        <img src="https://v-p.rmcdn1.net/63b5401ad11b3f0729779879/63b54039295b5500199e0757/6871da624511d4f464c77b7e/sj1korlzHJLzDJAIRkfic/poster.jpg" alt="Solid State cover" width="172" height="172" loading="lazy"></a></li>
-      <li><a class="glass" href="https://open.spotify.com/album/2h6r1jTk9FyczIZ4N9BWyU?si=giPYSb_4QTS18gu-y8l_7g" aria-label="Listen to Karen on Spotify">
-        <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-6f90d524-e4cd-4739-9d45-5d394a5516b0.png?w=452&e=webp&nll=true" alt="Karen cover" width="172" height="172" loading="lazy"></a></li>
+      <li><a href="https://open.spotify.com/album/40mTSMRbQ554zVkkR2ZemC?si=8L2VKAW2QMeWpD94gkjgAA" aria-label="Listen to Midnight Calling on Spotify">
+        <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-15a1968c-40d3-441f-8e3c-d27717c31ca5.png?w=452&e=webp&nll=true" alt="Midnight Calling cover by Chris Tan: an illustration of a blue-haired woman in a headset at her computer, with a neon-lit city at night outside the window" width="172" height="172" loading="lazy" data-ed="img-o1jv"></a></li>
+      <li><a href="https://open.spotify.com/album/6DDhpnjuEbivihNY3JJk0W?si=gfdtxCfySgO70rCTg78KZA" aria-label="Listen to Chrispy FM on Spotify">
+        <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-59a8e599-0782-4061-931e-8750f250dca8.jpg?w=457&e=webp" alt="Chrispy FM cover by Chris Tan: four blue and pink illustrated scenes, including a person at a kitchen window and a pink sunset over the water" width="172" height="172" loading="lazy" data-ed="img-j8or"></a></li>
+      <li><a href="https://open.spotify.com/album/75hRglgp51MfsgSzodvz59?si=loLEOeY3QlOtIYOJd7A1aA" aria-label="Listen to Solid State on Spotify">
+        <img src="https://v-p.rmcdn1.net/63b5401ad11b3f0729779879/63b54039295b5500199e0757/6871da624511d4f464c77b7e/sj1korlzHJLzDJAIRkfic/poster.jpg" alt="Solid State cover by Chris Tan" width="172" height="172" loading="lazy" data-ed="img-3ueb"></a></li>
+      <li><a href="https://open.spotify.com/album/2h6r1jTk9FyczIZ4N9BWyU?si=giPYSb_4QTS18gu-y8l_7g" aria-label="Listen to Karen on Spotify">
+        <img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-6f90d524-e4cd-4739-9d45-5d394a5516b0.png?w=452&e=webp&nll=true" alt="Karen For Each Other cover by Chris Tan: a woman in a white collared shirt in an orange frame under the large yellow title Karen" width="172" height="172" loading="lazy" data-ed="img-orbt"></a></li>
     </ul>
-    <p class="earlier glass">Earlier releases: Midnight Calling (With You), Chrispy FM, Solid State and Karen For Each Other.</p>
+      <p class="earlier-cap">Earlier releases: Midnight Calling, Chrispy FM, Solid State and Karen For Each Other.</p>
+    </div>
 
-    <p class="label glass">Links</p>
-    <a class="pill glass" href="https://linktr.ee/ct907">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M19 8v6M16 11h6"/></svg>
-      Artist Pages
-    </a>
+  </section>
+
+
+  <section id="ux-portfolio" class="block wrap reveal" aria-labelledby="ux-h">
+    <h2 id="ux-h" class="glass">By day: UX design for Singapore government services</h2>
+    <div class="ux" data-ed="ux-gqo9">
+      <div>
+        <div class="copy glass">
+          <p class="big" data-ed="big-3n26">I'm a UX designer on Singapore government digital services. Most of it is confidential, so I can't say much, but I can tell you what I care about: making digital services accessible and usable for everyone.</p>
+          <p class="small" data-ed="small-8d0s">If you're hiring or collaborating, my professional portfolio has the details.</p>
+        </div>
+        <ul class="links">
+          <li><a class="glass arrow-link" href="/portfolio/" data-ed="glass-m26p">View my UX portfolio</a></li>
+          <li><a class="glass arrow-link" href="mailto:gax907@gmail.com" data-ed="glass-0r68">Send me an Email</a></li>
+        </ul>
+        <p class="aka glass" data-ed="aka-t7lm">My professional work is listed under Tan Guan Yi (Chris).</p>
+      </div>
+      <img class="art glass" src="assets/images/screenshot-2026-11-29-at-20-17-06-1-09c815ed.webp"
+           alt="" width="243" height="242" loading="lazy">
+    </div>
   </section>
 
 
   <section id="in-between" class="block between wrap reveal" aria-labelledby="between-h">
     <br>
     <h2 id="between-h" class="glass">And Everything In Between.</h2>
-    <div class="strip-outer">
-      <!-- TODO: replace alt text with a short description of each photo, and add the rest of your photos. -->
-      <div class="strip">
-        <figure class="rot glass" style="width:15.4rem;height:11.25rem"><img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-3a6a48c7-c715-4aeb-8dc9-fb385e139126.png?w=809&e=webp&nll=true&cX=0&cY=634&cW=2749&cH=2008" alt="Photograph by Chris Tan" width="308" height="225" loading="lazy"></figure>
-        <figure class="glass" style="width:16rem;height:7.75rem"><img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-3423a7ee-0076-43fc-ac3f-ad99b9ff8f0a.jpg?w=841&e=webp&cX=1&cY=19&cW=1597&cH=773" alt="Photograph by Chris Tan" width="320" height="155" loading="lazy"></figure>
-        <figure class="glass" style="width:8.25rem;height:5rem"><img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-07e9e6a1-5f14-44b8-9fe8-4c9bbe317614.webp?w=434&e=webp&cX=64&cY=64&cW=889&cH=538" alt="Photograph by Chris Tan" width="165" height="100" loading="lazy"></figure>
-        <figure class="glass" style="width:6rem;height:6rem"><img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-294de637-1cac-43b5-a982-a0c87fc9c54f.jpg?w=315&e=webp&cX=0&cY=2&cW=1080&cH=1076" alt="Photograph by Chris Tan" width="120" height="120" loading="lazy"></figure>
-        <figure class="glass" style="width:7.7rem;height:9.55rem"><img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-505bbaff-72d6-4b28-97bd-fe4bdc99622f.webp?w=404&e=webp&cX=0&cY=87&cW=667&cH=827" alt="Photograph by Chris Tan" width="154" height="191" loading="lazy"></figure>
-        <figure class="glass" style="width:7.9rem;height:5.25rem"><img src="https://i-p.rmcdn.net/63b5401ad11b3f0729779879/4100299/image-96077cd0-817b-41d7-ae48-15446a45243b.jpg?w=415&e=webp&cX=0&cY=6&cW=5874&cH=3905" alt="Photograph by Chris Tan" width="158" height="105" loading="lazy"></figure>
+    <div class="strip-outer" data-ed="strip-outer-5wiy">
+      <!-- TODO: add the place name to each alt text (e.g. "... at [place], photographed by Chris Tan"): real place names give search engines and AI tools something to quote. Add the rest of your photos. -->
+    </div>
+
+    <!-- Personal projects: a freeform row of embeds. How it works and how to style it: the "personal projects" CSS above and CLAUDE.md.
+         Each <figure class="embed"> is one viewport (.embed-view) plus its caption (<figcaption>, pinned to the top right). The link inside
+         is the one address each embed needs: a github.com/owner/repo link becomes a live repo card, an instagram.com/p/… or /reel/… link is
+         swapped for that post's own embed (the card stays as the fallback), any other link stays a plain card.
+         TODO: confirm the captions (Taipei 101, Pulau Ubin, Songwriter's notebook, X4 reader fork) and the two card descriptions are what you want to say.
+         To add a post or a repo, copy one of the figures below and change its link (and, for a post, --ratio: see CLAUDE.md); adding or removing
+         an embed changes the module's height, so change body { height } in the editor block by the same amount. -->
+    <div class="projects" id="personal-projects" role="group" aria-labelledby="projects-h">
+      <h3 class="label glass" id="projects-h">Personal Projects</h3>
+      <p class="projects-intro glass" data-ed="projects-intro-45b4">Outside of design and music I build small things and take photographs: <strong>Songwriter's Notebook</strong>, a web app for lyrics, chords and progressions, and <strong>Taskpoint</strong>, my fork of the open-source CrossPoint firmware for the Xteink X4 e-reader. The code is on <a href="https://github.com/ct907" rel="me">GitHub</a>; the photographs, from Taipei to Pulau Ubin, are on <a href="https://www.instagram.com/ct907/" rel="me">Instagram</a>.</p>
+      <div class="embeds" data-ed="embeds-oygu">
+
+        <figure class="embed" data-embed="instagram" style="--ratio:1.25; --tilt:-1.5deg">
+          <div class="embed-view">
+            <a class="embed-card" href="https://www.instagram.com/p/DTKG72JEmE2/">
+              <span class="embed-src"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>Instagram</span>
+              <span class="embed-name">@ct907</span>
+              <span class="embed-desc">View this post on Instagram.</span>
+              <span class="embed-meta"></span>
+            </a>
+          </div>
+          <figcaption class="embed-cap">From Above</figcaption>
+        </figure>
+
+        <figure class="embed" data-embed="instagram" style="--ratio:.68; --tilt:1.2deg; --drop:6rem">
+          <div class="embed-view">
+            <a class="embed-card" href="https://www.instagram.com/p/CQTsYmoFrcV/">
+              <span class="embed-src"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>Instagram</span>
+              <span class="embed-name">@ct907</span>
+              <span class="embed-desc">View this post on Instagram.</span>
+              <span class="embed-meta"></span>
+            </a>
+          </div>
+          <figcaption class="embed-cap">Pulau Ubin Walks</figcaption>
+        </figure>
+
+        <figure class="embed" data-embed="github" style="--tilt:1.5deg" data-photo="full">
+          <div class="embed-view">
+            <img class="embed-photo ed-image-t7li" src="assets/images/felt-app-554c9112.webp" alt="Screenshot of Felt, the songwriter notebook webapp" loading="lazy" width="950" height="1600">
+            <a class="embed-card" href="https://github.com/ct907/vibe-vessel-pro">
+              <span class="embed-src"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</span>
+              <span class="embed-name">WIP - Felt SongWriter Notebook</span>
+              <span class="embed-desc" data-gh="desc">A warm, paper-feel notebook for writing lyrics, auditioning chords and arranging chord progressions.</span>
+              <span class="embed-meta">
+                <span data-gh="lang" hidden><i class="dot"></i><span class="n"></span></span>
+                <span data-gh="stars" hidden><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg><span class="n"></span></span>
+                <span data-gh="forks" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="4" cy="3.4" r="1.6"/><circle cx="12" cy="3.4" r="1.6"/><circle cx="8" cy="12.6" r="1.6"/><path d="M4 5v1.4c0 1 .7 1.7 1.7 1.7h4.6c1 0 1.7-.7 1.7-1.7V5M8 8.1V11"/></svg><span class="n"></span></span>
+                <span data-gh="updated" hidden>Updated <span class="n"></span></span>
+              </span>
+            </a>
+          </div>
+          <figcaption class="embed-cap">Music Tools</figcaption>
+        </figure>
+
+        <figure class="embed" data-embed="github" style="--tilt:-1.2deg; --drop:1.6rem">
+          <div class="embed-view">
+            <a class="embed-card" href="https://github.com/ct907/taskpoint">
+              <span class="embed-src"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</span>
+              <span class="embed-name"><span class="own">ct907 /</span> taskpoint</span>
+              <span class="embed-desc" data-gh="desc">CrossPoint e-reader firmware for the Xteink X4, with a Google Calendar and Tasks countdown screen.</span>
+              <span class="embed-meta">
+                <span data-gh="lang" hidden><i class="dot"></i><span class="n"></span></span>
+                <span data-gh="stars" hidden><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.2l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.5l-4.1 2.3.9-4.6L1.4 6l4.6-.6z"/></svg><span class="n"></span></span>
+                <span data-gh="forks" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="4" cy="3.4" r="1.6"/><circle cx="12" cy="3.4" r="1.6"/><circle cx="8" cy="12.6" r="1.6"/><path d="M4 5v1.4c0 1 .7 1.7 1.7 1.7h4.6c1 0 1.7-.7 1.7-1.7V5M8 8.1V11"/></svg><span class="n"></span></span>
+                <span data-gh="updated" hidden>Updated <span class="n"></span></span>
+              </span>
+            </a>
+          </div>
+          <figcaption class="embed-cap">E-Reader FIrmware</figcaption>
+        </figure>
+
       </div>
     </div>
-    <hr class="strip-line">
+  </section>
+
+
+  <section id="quick-answers" class="block wrap reveal" aria-labelledby="qa-h">
+    <h2 id="qa-h" class="glass">Quick answers</h2>
+    <dl class="qa glass" data-ed="qa-1zjk">
+      <dt data-ed="dt-k4i7">Who is Chris Tan?</dt>
+      <dd data-ed="dd-c470">Chris Tan is a Singapore-based singer-songwriter and UX designer. Chris releases chill singer-songwriter pop and designs government digital services by day.</dd>
+      <dt data-ed="dt-949w">What is Slow Food?</dt>
+      <dd data-ed="dd-b65v">Slow Food is Chris Tan's 2026 album: 17 tracks of chill singer-songwriter pop, released on 7 March 2026 on Chrispy Records.</dd>
+      <dt data-ed="dt-qkt2">Where can I listen to Slow Food?</dt>
+      <dd data-ed="dd-xglt">On <a href="https://open.spotify.com/album/5vc92LFzFq0QPKQCdLHURy">Spotify</a>. <!-- TODO: add the other platforms once you have the links. --></dd>
+      <dt data-ed="dt-uhld">Where is Chris Tan's UX work?</dt>
+      <dd data-ed="dd-151f">The professional UX portfolio is at <a href="/portfolio/">ct907.com/portfolio</a>.</dd>
+    </dl>
+    <img class="ed-image-yu7y" src="assets/images/risograph-removebg-preview-a2ad3f6f.webp" alt="" loading="lazy" width="512" height="487">
   </section>
 </main>
 
-<footer class="wrap">
-  <p class="name glass">Chris Tan</p>
-  <p class="year glass">2026</p>
-  <nav aria-label="Elsewhere">
+<footer class="wrap" data-ed="wrap-78ab">
+  <p class="name glass" data-ed="name-qr0a">Chris Tan</p>
+  <p class="year glass" data-ed="year-m767">Website created sometime in 2026</p>
+  <nav aria-label="Elsewhere" data-ed="nav-fm5l">
     <a class="glass" href="https://www.instagram.com/ct907/">Instagram</a>
     <a class="glass" href="https://linktr.ee/ct907">Linktree</a>
     <a class="glass" href="/portfolio/">Portfolio</a>
@@ -932,14 +1299,23 @@
     function put(node, key, val) { var c = node._c || (node._c = {}); if (c[key] === val) return; c[key] = val; node.setAttribute(key, val); }
 
     /* ----- liquid cursor ----- */
-    var ORANGE = { r: 255, g: 129, b: 3, a: 0.2 };    // #FF8103 @ 20%  hover, clickable
+    var HOVER = { r: 255, g: 255, b: 255, a: 0.9 }, hoverTheme = null;   // off-white hover, clickable; read from --btn-hover-rgb / -a so the dark theme gets its own
+    function hoverCol() {
+      var k = root.getAttribute('data-theme') || 'light';
+      if (k !== hoverTheme) {
+        hoverTheme = k;
+        var cs = getComputedStyle(root), p = cs.getPropertyValue('--btn-hover-rgb').trim().split(/\s+/).map(Number), a = parseFloat(cs.getPropertyValue('--btn-hover-a'));
+        if (p.length === 3 && p.every(isFinite)) HOVER = { r: p[0], g: p[1], b: p[2], a: isFinite(a) ? a : 0.9 };
+      }
+      return HOVER;
+    }
     var BLUE   = { r: 0, g: 180, b: 255, a: 0.2 };    // #00B4FF @ 20%  press, clickable
     var layer, lens, svg, region, blurNode, flood, rect, dot;
     var active = false, raf = 0, lastT = 0, pickAt = 0, bound = false;
     var px = 0, py = 0, seen = false, pressed = false, needPick = false, el = null, R = 20, PAD = 36;
     var cx = spring(0), cy = spring(0);                                   // the cursor puck
     var bx = spring(0), by = spring(0), bw = spring(0), bh = spring(0), br = spring(0), ba = spring(0);   // the tint shape
-    var col = { r: 255, g: 129, b: 3, a: 0 }, colT = { r: 255, g: 129, b: 3, a: 0 };
+    var col = { r: 255, g: 255, b: 255, a: 0 }, colT = { r: 255, g: 255, b: 255, a: 0 };
 
     function build() {
       layer = document.createElement('div');
@@ -952,7 +1328,7 @@
             '<feGaussianBlur id="fx-blur" in="SourceGraphic" stdDeviation="8" result="b"/>' +
             // alpha threshold: this is what makes nearby shapes fuse into one liquid blob
             '<feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -14.5" result="m"/>' +
-            '<feFlood id="fx-flood" flood-color="#ff8103" flood-opacity="0" result="f"/>' +
+            '<feFlood id="fx-flood" flood-color="#ffffff" flood-opacity="0" result="f"/>' +
             '<feComposite in="f" in2="m" operator="in"/>' +
           '</filter></defs>' +
           '<g filter="url(#fx-filter)"><rect id="fx-rect" fill="#000"/><circle id="fx-dot" fill="#000"/></g>' +
@@ -981,7 +1357,7 @@
       col.a = 0;
     }
 
-    function isClickable(g) { return g.matches('a, button, .release'); }
+    function isClickable(g) { return g.matches('a, button'); }
 
     function pick() {   // is the pointer on a clickable plate?
       needPick = false; el = null;
@@ -1002,7 +1378,7 @@
         } catch (e) { a = 0; }
       }
       return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: w, h: h, a: a,
-               r: parseFloat(cs.borderTopLeftRadius) || 0, click: g.matches('a, button, .release') };
+               r: parseFloat(cs.borderTopLeftRadius) || 0, click: g.matches('a, button') };
     }
 
     function draw() {
@@ -1036,7 +1412,7 @@
         var sq = pressed ? 0.965 : 1;                       // a little squish when pressed
         bx.t = t.x; by.t = t.y; bw.t = t.w * sq; bh.t = t.h * sq;
         br.t = Math.min(t.r, bw.t / 2, bh.t / 2); ba.t = t.a;
-        colT = pressed ? BLUE : ORANGE;
+        colT = pressed ? BLUE : hoverCol();
       } else {   // nothing hovered: it pulls back into the cursor and fades out
         bx.t = cx.x; by.t = cy.x; bw.t = bh.t = R * 2; br.t = R; ba.t = 0;
         colT = { r: col.r, g: col.g, b: col.b, a: 0 };
@@ -1262,6 +1638,120 @@
     }
     window.ct907RisoInks = INKS; window.ct907RisoPhoto = apply;
     apply();
+  })();
+
+  /* ---------- personal projects: the embeds ----------
+     Each <figure class="embed" data-embed="…"> already holds a working link card, so with no script (or no network) the visitor gets the card.
+     This only tops it up, from the one address in the card's own link:
+       github    a github.com/owner/repo link: language, stars, forks and last push are read from GitHub's public API in the visitor's browser
+                 (no token, so the API's 60 requests an hour per visitor IP apply: the answer is kept in localStorage for 6 hours and any
+                 failure just leaves the card as written). A description typed into the card wins; an empty one is filled from GitHub.
+       instagram an instagram.com/p/…, /reel/… or /tv/… link: a lazy iframe on that post's own embed page is laid over the card and fades in
+                 once loaded. Instagram draws everything inside it (header, picture, footer), so it can be sized, clipped, tilted and
+                 captioned from out here but not restyled; and it only loads when the browser is about to show it.
+     Anything else (a profile link, another site) stays a plain card.
+     Everything added here is marked (data-embed-live, data-filled, data-live) so it can be taken off again. The page editor uses two hooks:
+     ct907Embeds(root) hydrates the embeds in root (and does nothing to one it has already done; a changed link is done again), and
+     ct907EmbedClean(root) puts markup back as it was written, which is what the editor saves when it copies an embed or edits one. */
+  (function () {
+    var TTL = 6 * 3600 * 1000;
+    function words(el) { return (el && el.textContent || '').replace(/\s+/g, ' ').trim(); }
+    function compact(n) { return n >= 1000 ? (Math.round(n / 100) / 10) + 'k' : String(n); }
+
+    function clean(root) {
+      var i, l = root.querySelectorAll('iframe[data-embed-live]'), f = root.querySelectorAll('[data-filled]'), m = root.querySelectorAll('[data-gh][data-live]');
+      for (i = 0; i < l.length; i++) l[i].parentNode.removeChild(l[i]);
+      for (i = 0; i < f.length; i++) { f[i].textContent = ''; f[i].removeAttribute('data-filled'); }
+      for (i = 0; i < m.length; i++) { var n = m[i].querySelector('.n'); if (n) n.textContent = ''; m[i].setAttribute('hidden', ''); m[i].removeAttribute('data-live'); }
+    }
+
+    function instagram(fig, a) {
+      var m = /instagram\.com\/(?:[^\/?#]+\/)?(p|reels?|tv)\/([\w-]+)/i.exec(a.href), view = fig.querySelector('.embed-view');
+      if (!m || !view) return;
+      var f = document.createElement('iframe'), cap = words(fig.querySelector('.embed-cap'));
+      f.src = 'https://www.instagram.com/' + (/^reel/i.test(m[1]) ? 'reel' : m[1].toLowerCase()) + '/' + m[2] + '/embed/';
+      f.title = 'Instagram post' + (cap ? ': ' + cap : '');
+      f.loading = 'lazy'; f.allow = 'encrypted-media'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.setAttribute('scrolling', 'no'); f.setAttribute('data-embed-live', '');
+      f.addEventListener('load', function () { f.classList.add('on'); });
+      view.appendChild(f);
+    }
+
+    function fill(fig, d) {
+      function put(key, text) {
+        var box = fig.querySelector('[data-gh="' + key + '"]'), n = box && box.querySelector('.n');
+        if (!box || !n || text == null || text === '') return;
+        n.textContent = text; box.removeAttribute('hidden'); box.setAttribute('data-live', '');
+      }
+      var desc = fig.querySelector('[data-gh="desc"]');
+      if (desc && !words(desc) && d.description) { desc.textContent = d.description; desc.setAttribute('data-filled', ''); }
+      put('lang', d.language);
+      put('stars', d.stargazers_count > 0 ? compact(d.stargazers_count) : '');
+      put('forks', d.forks_count > 0 ? compact(d.forks_count) : '');
+      var when = d.pushed_at && new Date(d.pushed_at);
+      if (when && !isNaN(when)) put('updated', when.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }));
+    }
+
+    function github(fig, a, id) {
+      var m = /github\.com\/([\w.-]+)\/([\w.-]+)/i.exec(a.href);
+      if (!m) return;
+      var key = 'ct907-gh:' + m[1].toLowerCase() + '/' + m[2].toLowerCase(), hit = null;
+      try { hit = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+      if (hit && hit.d && Date.now() - hit.t < TTL) { fill(fig, hit.d); return; }
+      if (!window.fetch) return;
+      fetch('https://api.github.com/repos/' + m[1] + '/' + m[2], { headers: { Accept: 'application/vnd.github+json' } })
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (d) {
+          var keep = { description: d.description, language: d.language, stargazers_count: d.stargazers_count, forks_count: d.forks_count, pushed_at: d.pushed_at };
+          try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d: keep })); } catch (e) {}
+          if (fig.__embedKey === id) fill(fig, keep);   // not if the link was changed while this was on its way
+        })
+        .catch(function () {});
+    }
+
+    function hydrate(fig) {
+      var a = fig.querySelector('.embed-card[href]'), kind = fig.getAttribute('data-embed');
+      if (!a) return;
+      var id = kind + '|' + a.getAttribute('href');
+      if (fig.__embedKey === id) return;
+      if (fig.__embedKey) clean(fig);   // the link changed: take off what the old one added
+      fig.__embedKey = id;
+      if (kind === 'instagram') instagram(fig, a); else if (kind === 'github') github(fig, a, id);
+    }
+
+    function all(root) {
+      root = root || document;
+      if (root.matches && root.matches('.embed[data-embed]')) { hydrate(root); return; }
+      var figs = root.querySelectorAll('.embed[data-embed]');
+      for (var i = 0; i < figs.length; i++) hydrate(figs[i]);
+    }
+
+    window.ct907Embeds = all; window.ct907EmbedClean = clean;
+    all(document);
+  })();
+
+  /* ---------- Slow Food banner video ----------
+     Decorative, so it never needs to play: it starts when the banner is on screen and stops when it leaves, stays on its poster for reduced motion
+     and data saver, and the round button pauses or plays it (the visitor's choice wins over the automatic rules). Nothing downloads until it is
+     about to be seen (preload="none"). Without script it is just the poster. */
+  (function () {
+    var box = document.querySelector('.banner'); if (!box) return;
+    var v = box.querySelector('video'), btn = box.querySelector('.banner-pause'); if (!v || !btn) return;
+    var root = document.documentElement, seen = false, choice = '';   // choice: '' (automatic), 'on' or 'off' (the visitor's)
+    function calm() { return root.getAttribute('data-motion') === 'reduced' || (navigator.connection && navigator.connection.saveData) || document.hidden; }
+    function sync() {
+      var play = choice === 'off' ? false : seen && (choice === 'on' || !calm());
+      if (play && v.paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      else if (!play && !v.paused) v.pause();
+      box.toggleAttribute('data-paused', !play);   // an attribute, not a class: the editor keys its tweaks on classes and this state comes and goes. The button offers pause while it plays, play otherwise
+      btn.setAttribute('aria-label', play ? 'Pause the video' : 'Play the video');
+    }
+    btn.addEventListener('click', function () { choice = v.paused ? 'on' : 'off'; seen = true; sync(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; sync(); }, { threshold: 0.25 }).observe(box);
+    else { seen = true; sync(); }
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+    document.addEventListener('visibilitychange', sync);
+    sync();
   })();
 </script>
 
