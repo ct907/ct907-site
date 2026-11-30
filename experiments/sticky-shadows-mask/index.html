@@ -100,7 +100,7 @@
     <label title="Size of one cell of the pattern"><span>Cell size <b id="o-cell"></b></span> <input id="p-cell" type="range" min="80" max="700" step="10" value="240"></label>
     <label title="How much of the pattern is cut away. 0 = nothing hidden."><span>Hole amount <b id="o-hole"></b></span> <input id="p-hole" type="range" min="0" max="1" step=".02" value=".35"></label>
     <label title="How completely a hidden cell removes the shadow. 1 = fully."><span>Mask strength <b id="o-mstr"></b></span> <input id="p-mstr" type="range" min="0" max="1" step=".05" value=".85"></label>
-    <label title="Soft or crisp cell edges"><span>Edge softness <b id="o-soft"></b></span> <input id="p-soft" type="range" min="0" max="1" step=".05" value=".4"></label>
+    <label title="How far neighbouring cells blend into each other. Higher = softer, with no sharp edges."><span>Cell edge blur <b id="o-soft"></b></span> <input id="p-soft" type="range" min="0" max="1" step=".05" value=".75"></label>
     <label title="How fast the cells change. 0 freezes the pattern."><span>Mask speed <b id="o-mspeed"></b></span> <input id="p-mspeed" type="range" min="0" max="2" step=".05" value=".6"></label>
     <hr>
     <div id="groups"></div>
@@ -114,7 +114,7 @@
   var NATIVE = 'filter' in CanvasRenderingContext2D.prototype;
   var RENDER = .5;                  // drawing resolution as a share of the screen (shadows are soft; this keeps the work small)
   var FRAME = 32;                   // ms between drawn frames (about 30 per second)
-  var G = { strength: 1, cell: 240, hole: .35, mstr: .85, soft: .4, mspeed: .6 };
+  var G = { strength: 1, cell: 240, hole: .35, mstr: .85, soft: .75, mspeed: .6 };
 
   /* Three groups, each holding several leaf images. A group is baked into one blurred texture; the group sways as a whole.
      Defaults: similar positions, small rotation differences, small size steps. `area` picks which part of the cell pattern a group sees. */
@@ -140,27 +140,29 @@
     'vec2 h22(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}\n' +
     'float h21(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}\n' +
     // A cell pattern (Voronoi): every cell has a seed that wanders, a slow fade rhythm of its own, and a presence that comes and goes, so the number of
-    // seeds in play changes over time (a seed that is fading out hands its territory to its neighbours). Cell values blend across borders for soft edges.
+    // seeds in play changes over time (a seed that is fading out hands its territory to its neighbours). The cell values are blended with weights that
+    // fall off smoothly with distance (a soft minimum), so there is no border anywhere to cut along: uSoft sets how far the blending reaches.
     'float cells(vec2 q,float t){\n' +
-    '  vec2 ip=floor(q),fp=fract(q); float d1=9.,d2=9.,v1=0.,v2=0.;\n' +
+    '  vec2 ip=floor(q),fp=fract(q); float D[9],V[9],dm=9.; int n=0;\n' +
     '  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){\n' +
     '    vec2 g=vec2(float(i),float(j)),id=ip+g,r=h22(id); float ph=h21(id);\n' +
     '    vec2 pos=.5+.35*sin(t*.4+6.2831*r);\n' +
     '    float d=length(g+pos-fp);\n' +
     '    float act=smoothstep(.25,.75,.5+.5*sin(t*.12+6.2831*ph));\n' +
     '    d+=(1.-act)*1.2;\n' +
-    '    float v=.5+.5*sin(t*.5*(.6+ph)+6.2831*h21(id+7.7));\n' +
-    '    if(d<d1){d2=d1;v2=v1;d1=d;v1=v;}else if(d<d2){d2=d;v2=v;}\n' +
+    '    D[n]=d; V[n]=.5+.5*sin(t*.5*(.6+ph)+6.2831*h21(id+7.7)); dm=min(dm,d); n++;\n' +
     '  }\n' +
-    '  float w=smoothstep(0.,max(uSoft*.6,.02),d2-d1);\n' +
-    '  return mix(.5*(v1+v2),v1,w);}\n' +
+    '  float k=4.+30.*pow(1.-uSoft,1.5),sw=0.,sv=0.;\n' +
+    '  for(int m=0;m<9;m++){float w=exp(-k*(D[m]-dm)); sw+=w; sv+=w*V[m];}\n' +
+    '  float v=sv/sw;\n' +
+    '  return clamp(.5+(v-.5)*mix(1.,2.2,uSoft),0.,1.);}\n' +
     'float layer(sampler2D T,vec4 A,vec4 B,vec4 C,vec2 p){\n' +
     '  vec2 u=p-A.xy-B.xy; float cr=cos(-A.z),sr=sin(-A.z); u=vec2(cr*u.x-sr*u.y,sr*u.x+cr*u.y);\n' +    // undo the group rotation
     '  vec2 pv=vec2(0.,C.w*B.w); u-=pv; float cs=cos(-A.w),ss=sin(-A.w); u=vec2(cs*u.x-ss*u.y,ss*u.x+cs*u.y); u+=pv;\n' + // undo the sway about the stem end
     '  vec2 uv=u/B.zw+.5; if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return 0.;\n' +
     '  float a=texture(T,uv).a; if(a<.002)return 0.;\n' +
     '  float v=cells(p/uCell+C.yz,uTime);\n' +
-    '  float m=smoothstep(uHole-.12,uHole+.12,v);\n' +
+    '  float hw=.05+.3*uSoft; float m=smoothstep(uHole-hw,uHole+hw,v);\n' +
     '  return a*C.x*uStrength*mix(1.-uMstr,1.,m);}\n' +
     'void main(){\n' +
     '  vec2 p=vec2(gl_FragCoord.x,uView.y*uScale-gl_FragCoord.y)/uScale;\n' +
