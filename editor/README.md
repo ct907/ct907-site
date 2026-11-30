@@ -234,8 +234,12 @@ Each **Group** has *Leaf size*, *Blur*, *Opacity*, *Sway strength*, *Sway speed*
 slots with *Across the screen*, *Down the screen*, *Rotation* and *Size* (0% = no leaf in that slot). The leaf picture is a PNG or WebP with transparency (or a leaf on a
 plain background) committed under `assets/images/`; type its path in *Leaf image*. Everything is a `--shade-*` token (about 60 of them, kept out of the Design tokens
 list). The preview always shows one still frame (motion is reduced there), so judge the sway on the real page. Shadows are hidden in dark mode, for increased contrast,
-forced colours and print. Positions are shares of the screen, so a leaf sits in the same relative place at every size; use the width buttons to check phones, where
-tokens can be set for one width range like any other tweak.
+forced colours and print. Positions are shares of the screen, so a leaf sits in the same relative place at every size until you say otherwise. **Different arrangements per screen width:** each leaf's
+*Across the screen*, *Down the screen*, *Rotation* and *Size*, and each group's *Leaf size*, are written for the width range you are previewing (Phone, Tablet or Desktop: use the width
+buttons), so you can place the leaves one way on a phone and another on a desktop, or set a leaf's *Size* to 0% on a phone to drop it there. Dragging a circle in **Place leaves on the
+page** does the same. A field's border colour shows where its value comes from (this size only, tablet and smaller, or all sizes), the × removes the value that is winning at the
+previewed width, and the **Edits apply to** setting in the top bar changes where the next edit goes (the other shadow settings default to all sizes). Sizes written for one range show up
+under Recorded changes as `Phone`, `Tablet` or `Desktop`.
 
 To change the plates of **one heading**, select it: the **Riso plates (this heading)** section has *Horizontal offset*, *Vertical offset*, *Opacity* and *Blur* for each
 plate (opacity 0 hides a plate). They are written as `--riso-yellow-x / -y / -a` and `--riso-magenta-x / -y / -a` on that
