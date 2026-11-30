@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en" data-motion="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sticky shadows test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400..700&family=Signika:wght@300..700&display=swap" rel="stylesheet">
+
+  <!-- Same motion rule as the homepage: a saved choice (ct907-motion), else the OS "reduce motion" setting. -->
+  <script>
+    (function () {
+      var m = null;
+      try { m = localStorage.getItem('ct907-motion'); } catch (e) {}
+      if (m !== 'full' && m !== 'reduced') {
+        m = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+      }
+      document.documentElement.setAttribute('data-motion', m);
+    })();
+  </script>
+
+  <style>
+    :root {
+      --display: "Signika", system-ui, sans-serif;
+      --text: "Lora", Georgia, serif;
+      --bg: #F2EEEA; --paper: #fffdf8; --ink: #3c341e;
+      --ink-c: #e6fbff; --ink-m: #fbf6fa;   /* the homepage's live pale inks */
+      --cell: 2.25rem; --lv: 1px; --lc: 2px;
+      --grain: .08; --grain-size: 1126px;
+      /* global shadow settings (the panel writes these) */
+      --strength: 1;   /* multiplies every layer's opacity */
+      --sway: 1;       /* multiplies the sway angle and drift (0 = still) */
+      --speed: 1;      /* divides the sway durations */
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); font-size: 16px; }
+    body { position: relative; margin: 0; min-height: 160vh; color: var(--ink); font: 400 1rem/1.6 var(--text); overflow-x: clip; }
+
+    /* The page's own CSS grid, unchanged and scrolling natively (no canvas, no script). */
+    body::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to bottom, var(--ink-m) var(--lv), transparent 0),
+        linear-gradient(to right,  var(--ink-m) var(--lv), transparent 0),
+        linear-gradient(to bottom, var(--ink-c) var(--lc), transparent 0),
+        linear-gradient(to right,  var(--ink-c) var(--lv), transparent 0);
+      background-size: var(--cell) var(--cell);
+      background-position: 0 calc(var(--lv) * -1), 0 0, 0 0, 0 0;
+      background-blend-mode: multiply;
+    }
+    body::after {
+      content: ""; position: absolute; inset: 0; z-index: 9999; pointer-events: none;
+      opacity: var(--grain); mix-blend-mode: overlay;
+      background-image: url("../../assets/images/paper-texture.webp");
+      background-size: var(--grain-size) var(--grain-size);
+    }
+
+    /* ---------- Sticky shadows ----------
+       Three layers of leaf shadow above the grid and under the text. Each layer is a canvas that is drawn ONCE (black silhouette, blurred),
+       so the browser only moves a finished picture: the only per-frame work is a slow transform. No blend mode, no filter at run time.
+       Black at low opacity darkens the grid lines and the paper the way a real shadow does.
+       Sticky = the shadows stay on the screen while the page scrolls under them; "scroll with the page" pins them to the page instead. */
+    #shades { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    html.shades-page #shades { position: absolute; }
+    .lay {
+      position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%);
+      translate: -50% -50%; rotate: calc(var(--rot) * 1deg);
+      animation: drift calc(var(--dur2) * 1s / var(--speed)) ease-in-out infinite alternate;
+    }
+    .lay canvas {
+      display: block; opacity: calc(var(--op) * var(--strength));
+      transform-origin: 50% 85%;    /* sways about the stem end */
+      animation: sway calc(var(--dur) * 1s / var(--speed)) ease-in-out infinite alternate;
+    }
+    @keyframes sway  { from { transform: rotate(calc(var(--sway) * -1.2deg)); } to { transform: rotate(calc(var(--sway) * 1.2deg)); } }
+    @keyframes drift { from { transform: translate(calc(var(--sway) * -12px), calc(var(--sway) * 5px)); } to { transform: translate(calc(var(--sway) * 12px), calc(var(--sway) * -5px)); } }
+    html[data-motion="reduced"] .lay, html[data-motion="reduced"] .lay canvas { animation: none; }
+    @media (forced-colors: active), print { #shades { display: none; } }
+
+    main { max-width: 38rem; margin: 0 auto; padding: 6rem 1.5rem 4rem; }
+    h1 { font: 600 clamp(2.4rem, 8vw, 4.2rem)/1.05 var(--display); letter-spacing: -.012em; margin: 0 0 1rem; }
+    p { margin: 0 0 1.2rem; }
+    a.pill { display: inline-block; padding: .55em 1.1em; border-radius: 999px; background: rgba(255,129,3,.2); color: var(--ink); text-decoration: none; font-weight: 600; border: 1px solid rgba(60,52,30,.25); }
+
+    /* Test controls (not part of the effect) */
+    .panel { position: fixed; left: 12px; bottom: 12px; z-index: 10000; width: min(21rem, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto;
+      padding: 12px 14px; border-radius: 12px; background: rgba(255,253,248,.94); border: 1px solid rgba(60,52,30,.25); font: 13px/1.4 system-ui, sans-serif; color: #3c341e; }
+    .panel label { display: grid; grid-template-columns: 8.5rem 1fr; gap: 8px; align-items: center; margin: 4px 0; }
+    .panel label b { font-weight: 400; color: #6b6450; }
+    .panel button { font: inherit; margin: 6px 6px 0 0; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(60,52,30,.35); background: #fff; cursor: pointer; }
+    .panel output { display: block; margin-top: 6px; color: #5b5440; }
+    .panel summary { cursor: pointer; font-weight: 600; margin: 8px 0 2px; }
+    .panel hr { border: 0; border-top: 1px solid rgba(60,52,30,.2); margin: 8px 0; }
+    .layer { border: 1px solid rgba(60,52,30,.2); border-radius: 8px; padding: 2px 8px 6px; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <div id="shades" aria-hidden="true"></div>
+
+  <main>
+    <h1>Sticky shadows</h1>
+    <p>Three layers of leaf shadow sit on the grid: the nearest is the sharpest, the farthest is the softest and the largest. Each one sways very slowly.
+       Scroll the page to see the difference between shadows that stay on the screen and shadows that scroll with the page.</p>
+    <p>This paragraph is here to judge legibility. Dark text sits above the shadows, and the panel below says how dark the page gets where all three layers overlap.</p>
+    <p><a class="pill" href="#shades">A link pill</a></p>
+    <p>Nothing here is drawn per frame. The shadows are made once, then only moved by the browser, a few pixels over many seconds.</p>
+    <p style="margin-top:60vh">More page, so there is something to scroll past the shadows.</p>
+    <p style="margin-top:40vh">The page is an experiment, kept out of the homepage until it is judged.</p>
+  </main>
+
+  <div class="panel">
+    <label title="Sticky: the shadows stay on the screen while the page scrolls under them. Scroll with the page: they are fixed to the page like the grid."><span>Shadows</span>
+      <select id="p-mode"><option value="fixed">Stay on screen (sticky)</option><option value="page">Scroll with the page</option></select></label>
+    <label><span>Shadow strength <b id="o-strength"></b></span> <input id="p-strength" type="range" min="0" max="2" step=".05" value="1"></label>
+    <label><span>Sway amount <b id="o-sway"></b></span> <input id="p-sway" type="range" min="0" max="3" step=".1" value="1"></label>
+    <label><span>Sway speed <b id="o-speed"></b></span> <input id="p-speed" type="range" min=".25" max="2" step=".05" value="1"></label>
+    <button id="p-motion" type="button" aria-pressed="false">Reduce motion</button>
+    <output id="p-contrast" role="status"></output>
+    <hr>
+    <div id="layers"></div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement, shades = document.getElementById('shades');
+  var NATIVE = 'filter' in CanvasRenderingContext2D.prototype;   // canvas blur; otherwise a CSS blur on the canvas is used instead
+
+  /* Nearest = sharpest, farthest = largest and softest (10% size steps). Opacity falls with distance. */
+  var LAYERS = [
+    { name: 'Layer 1 (nearest)',  size: 100, blur: 3,  op: .16, x: 78, y: 50, rot: 8,    dur: 17, dur2: 23 },
+    { name: 'Layer 2',            size: 110, blur: 8,  op: .13, x: 28, y: 38, rot: -160, dur: 23, dur2: 31 },
+    { name: 'Layer 3 (farthest)', size: 120, blur: 16, op: .10, x: 55, y: 78, rot: 100,  dur: 31, dur2: 41 }
+  ];
+
+  function baseWidth() { return Math.max(.9 * Math.min(innerWidth, innerHeight), 380); }   // CSS px width of a 100% leaf
+
+  /* The shadow shape: the image's own transparency if it has any, otherwise its darkness (a leaf photo on white). Always pure black. */
+  function silhouette(img) {
+    var N = 900, ar = img.naturalHeight / img.naturalWidth;
+    var w = ar > 1 ? Math.max(1, Math.round(N / ar)) : N, h = ar > 1 ? N : Math.max(1, Math.round(N * ar));
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h), p = d.data, i, hasAlpha = false;
+    for (i = 3; i < p.length; i += 4) if (p[i] < 250) { hasAlpha = true; break; }
+    for (i = 0; i < p.length; i += 4) {
+      if (!hasAlpha) {
+        var l = (.299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2]) / 255, t = Math.max(0, Math.min(1, (.95 - l) / .15));
+        p[i + 3] = t * t * (3 - 2 * t) * 255;
+      }
+      p[i] = p[i + 1] = p[i + 2] = 0;
+    }
+    x.putImageData(d, 0, 0);
+    return c;
+  }
+
+  /* Draw one layer: the silhouette, blurred, onto a canvas with room around it for the blur. Done on load and when size or blur change. */
+  function bake(L) {
+    if (!L.sil) return;
+    var w = L.sil.width, k = w / (baseWidth() * L.size / 100);        // canvas px per CSS px
+    var bc = L.blur * k, pad = Math.min(420, Math.ceil(bc * 2.5));
+    var cw = w + 2 * pad, ch = L.sil.height + 2 * pad, cv = L.cv, x;
+    cv.width = cw; cv.height = ch;
+    x = cv.getContext('2d'); x.clearRect(0, 0, cw, ch);
+    if (NATIVE && bc > .2) x.filter = 'blur(' + bc + 'px)';
+    x.drawImage(L.sil, pad, pad); x.filter = 'none';
+    cv.style.width = (cw / k) + 'px'; cv.style.height = (ch / k) + 'px';
+    cv.style.filter = (!NATIVE && L.blur > 0) ? 'blur(' + L.blur + 'px)' : '';
+  }
+  var timer = 0;
+  function rebakeAll() { clearTimeout(timer); timer = setTimeout(function () { LAYERS.forEach(bake); }, 120); }
+
+  /* Worst case for reading: all three layers overlapping at full silhouette. Black at alpha a over the paper = paper x (1 - a). */
+  function lum(c) { return c.map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce(function (s, v, i) { return s + v * [.2126, .7152, .0722][i]; }, 0); }
+  function contrast() {
+    var s = parseFloat(getComputedStyle(root).getPropertyValue('--strength')) || 0, t = 1;
+    LAYERS.forEach(function (L) { t *= 1 - Math.min(1, L.op * s); });
+    var bg = [255, 253, 248].map(function (v) { return v * t; }), ink = [60, 52, 30];
+    var a = lum(bg), b = lum(ink), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    document.getElementById('p-contrast').textContent =
+      'Where all three overlap: page ' + Math.round((1 - t) * 100) + '% darker, text contrast ' + r.toFixed(1) + ':1 ' + (r >= 4.5 ? '(passes 4.5:1)' : '(below 4.5:1)');
+  }
+
+  /* ---------- Panel ---------- */
+  function slider(label, min, max, step, val, unit, on) {
+    var l = document.createElement('label'), sp = document.createElement('span'), b = document.createElement('b'), inp = document.createElement('input');
+    inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step; inp.value = val;
+    function show() { b.textContent = ' ' + inp.value + unit; }
+    inp.addEventListener('input', function () { show(); on(parseFloat(inp.value)); });
+    sp.textContent = label; sp.appendChild(b); l.appendChild(sp); l.appendChild(inp); show();
+    return l;
+  }
+
+  var shared = null;   // the bundled leaf's silhouette, shared by all layers until one gets its own image
+  function build() {
+    var host = document.getElementById('layers');
+    LAYERS.forEach(function (L) {
+      var el = document.createElement('div'); el.className = 'lay';
+      L.cv = document.createElement('canvas'); el.appendChild(L.cv); shades.appendChild(el); L.el = el;
+      function css() {
+        el.style.setProperty('--x', L.x); el.style.setProperty('--y', L.y); el.style.setProperty('--rot', L.rot);
+        el.style.setProperty('--op', L.op); el.style.setProperty('--dur', L.dur); el.style.setProperty('--dur2', L.dur2);
+      }
+      css();
+      var d = document.createElement('details'); d.className = 'layer';
+      var s = document.createElement('summary'); s.textContent = L.name; d.appendChild(s);
+      d.appendChild(slider('Size', 50, 200, 10, L.size, '%', function (v) { L.size = v; rebakeAll(); }));
+      d.appendChild(slider('Blur', 0, 40, 1, L.blur, ' px', function (v) { L.blur = v; rebakeAll(); }));
+      d.appendChild(slider('Opacity', 0, .6, .01, L.op, '', function (v) { L.op = v; css(); contrast(); }));
+      d.appendChild(slider('Across the screen', 0, 100, 1, L.x, '%', function (v) { L.x = v; css(); }));
+      d.appendChild(slider('Down the screen', 0, 100, 1, L.y, '%', function (v) { L.y = v; css(); }));
+      d.appendChild(slider('Rotation', -180, 180, 1, L.rot, '°', function (v) { L.rot = v; css(); }));
+      var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.hidden = true;
+      var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Use my own image…';
+      btn.addEventListener('click', function () { f.click(); });
+      f.addEventListener('change', function () {
+        if (!f.files[0]) return;
+        var img = new Image(); img.onload = function () { L.sil = silhouette(img); bake(L); }; img.src = URL.createObjectURL(f.files[0]);
+      });
+      d.appendChild(btn); d.appendChild(f); host.appendChild(d);
+    });
+    var img = new Image();
+    img.onload = function () { shared = silhouette(img); LAYERS.forEach(function (L) { if (!L.sil) { L.sil = shared; bake(L); } }); };
+    img.src = 'leaf.webp';
+    contrast();
+  }
+
+  [['strength', ''], ['sway', ''], ['speed', '']].forEach(function (c) {
+    var el = document.getElementById('p-' + c[0]), out = document.getElementById('o-' + c[0]);
+    function apply() { root.style.setProperty('--' + c[0], el.value); out.textContent = ' ' + el.value + c[1]; if (c[0] === 'strength') contrast(); }
+    el.addEventListener('input', apply); apply();
+  });
+  document.getElementById('p-mode').addEventListener('change', function (e) { root.classList.toggle('shades-page', e.target.value === 'page'); });
+
+  function motionOn() { return root.getAttribute('data-motion') !== 'reduced'; }
+  function motionLabel() {
+    var b = document.getElementById('p-motion');
+    b.setAttribute('aria-pressed', String(!motionOn()));
+    b.textContent = motionOn() ? 'Reduce motion' : 'Motion is reduced: turn on';
+  }
+  document.getElementById('p-motion').addEventListener('click', function () {
+    var next = motionOn() ? 'reduced' : 'full';
+    root.setAttribute('data-motion', next);
+    try { localStorage.setItem('ct907-motion', next); } catch (e) {}
+    motionLabel();
+  });
+  motionLabel();
+  addEventListener('resize', rebakeAll);
+  build();
+  window.__shades = { LAYERS: LAYERS, bake: bake };
+})();
+</script>
+</body>
+</html>
