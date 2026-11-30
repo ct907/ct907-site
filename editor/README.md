@@ -224,6 +224,23 @@ not cover. These write `--riso-photos`, `--riso-photo` and `--riso-photo-cyan|ma
 picture repaints, so keep an eye on how the page feels (in Firefox too) before you push; a blur or brightness tweak on a picture replaces the riso print on
 that picture. Like the other groups, it only appears on a page that has the filter (the home page).
 
+**Leaf shadows** (home page only) are the soft leaf shadows on the grid: three groups, the nearest sharpest and the farthest largest and blurriest, each swaying very slowly, partly
+hidden by a slowly changing cell pattern. **Shadows: Off | On** switches them. **Place leaves on the page** puts a numbered circle (group.leaf, coloured by group) on every leaf in
+the preview: drag one to move that leaf, or Tab to it and use the arrow keys (Shift for bigger steps); press **Done placing leaves** to go back. Beside it: *Pause while the page scrolls* (off: the shadows keep animating during a scroll; tick it to hold them still while scrolling, which is lighter on a weak phone) and *Frame rate*
+(redraws per second, ships at 10, which looks hand-animated under the grain and spares weak devices), *Shadow strength* (multiplies every group's opacity; ships at 65%) and a
+**contrast note** that works out, from the page's own link, body and label colours, how readable the text stays where all three groups overlap with nothing hidden by the mask
+(4.5:1 is the target; it turns amber below that). *Cell mask* has *Cell size*, *Hole amount*, *Mask strength*, *Cell edge blur* (higher = softer, no sharp edges) and *Mask speed*.
+Each **Group** has *Leaf size*, *Blur*, *Opacity*, *Sway strength*, *Sway speed*, *Mask area* (which part of the pattern it sees), an optional *Leaf image*, and four **Leaf**
+slots with *Across the screen*, *Down the screen*, *Rotation* and *Size* (0% = no leaf in that slot). The leaf picture is a PNG or WebP with transparency (or a leaf on a
+plain background) committed under `assets/images/`; type its path in *Leaf image*. Everything is a `--shade-*` token (about 60 of them, kept out of the Design tokens
+list). The preview always shows one still frame (motion is reduced there), so judge the sway on the real page. Shadows are hidden in dark mode, for increased contrast,
+forced colours and print. Positions are shares of the screen, so a leaf sits in the same relative place at every size until you say otherwise. **Different arrangements per screen width:** each leaf's
+*Across the screen*, *Down the screen*, *Rotation* and *Size*, and each group's *Leaf size*, are written for the width range you are previewing (Phone, Tablet or Desktop: use the width
+buttons), so you can place the leaves one way on a phone and another on a desktop, or set a leaf's *Size* to 0% on a phone to drop it there. Dragging a circle in **Place leaves on the
+page** does the same. A field's border colour shows where its value comes from (this size only, tablet and smaller, or all sizes), the × removes the value that is winning at the
+previewed width, and the **Edits apply to** setting in the top bar changes where the next edit goes (the other shadow settings default to all sizes). Sizes written for one range show up
+under Recorded changes as `Phone`, `Tablet` or `Desktop`.
+
 To change the plates of **one heading**, select it: the **Riso plates (this heading)** section has *Horizontal offset*, *Vertical offset*, *Opacity* and *Blur* for each
 plate (opacity 0 hides a plate). They are written as `--riso-yellow-x / -y / -a` and `--riso-magenta-x / -y / -a` on that
 heading's rule. The same section has that heading's *Text ink*, *Blend mode*, *Plate position* (over or behind the text) and *Grain on the plates*.

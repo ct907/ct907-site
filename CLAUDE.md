@@ -286,6 +286,59 @@ editor for it (see `editor/README.md`).
   could not be retyped. A double-click on a link or a bold word inside a paragraph edits the paragraph. Anything that holds another element
   (an icon, an image) is still not text-editable: `sanitize` would flatten it.
 
+## Grid length (homepage): body follows its content
+
+- The grid (`body::before`) and the grain (`body::after`) are `inset: 0` on `body`, so the grid ends where `body` ends. The editor used to fix `body { height }` per
+  breakpoint; those numbers went stale whenever a section was added (the embeds and Quick answers), and by 2026-11 the grid stopped 3,000-5,000px short of the footer on
+  desktop and 130-720px short on tablet and phone. **The three fixed `body { height }` rules were removed** and `body` now follows its content.
+- **The footer's `translate` is the one thing the flow doesn't see.** It moves the footer visually (desktop 13.45rem down, tablet about .86rem down, phone about .4rem up)
+  without moving the layout, so `body` carries `padding-bottom` for that overhang plus 2rem of grid below the footer: 15.5rem from 1100px, 3rem for 721-1099px, 2rem on phones
+  (in the base CSS right after the `body` rule). **If the footer's translate changes in the editor block, change that padding by the same amount.** Checked: the grid ends 31-57px
+  below the footer at 390, 600, 720, 721, 820, 1099, 1100, 1280, 1440, 1920 and 2400px, and `portfolio/index.html` already reached its footer at every width.
+- This supersedes the notes below about tuning `body { height }` (the embeds' "Coupling to the editor block", "Page length", and the Quick answers check): adding, removing or
+  resizing a section no longer needs a height change. The editor's "Page length" control would write a fixed height again; don't use it unless you also want the grid cut off there.
+- To check: at several widths, compare `document.body.getBoundingClientRect().height` with the footer's bottom (`footer.getBoundingClientRect().bottom + scrollY`); body should be
+  a little taller, never shorter.
+
+## Leaf shadows ("sticky shadows", homepage only)
+
+- **What it is.** Three groups of leaf shadows (nearest sharpest, farthest largest and blurriest), each swaying a few pixels over 17-41 second cycles, partly hidden by a slowly
+  changing cell (Voronoi) mask. Lives on `index.html` only (it is decor, like the embeds: not copied to `portfolio/`). Reviewed first as `experiments/sticky-shadows-mask/`
+  (see `experiments/README.md`); the other two experiment pages are kept for reference. Picture: `assets/images/leaf-shadow.webp` (800px WebP with transparency, ~78KB).
+- **How it works.** The script at the end of `index.html` (before the editor decor block) adds `<canvas id="shades">` to `body` itself, so the static markup (and the editor's
+  position-keyed rules) never change. It bakes each group once (every leaf drawn at its own place, black silhouette, blurred, on a canvas the size of the screen plus a 150px margin),
+  uploads it as a texture, and one fixed WebGL2 canvas, drawn at half resolution at `--shade-fps` (default **10**), moves each group a little (sway) and hides parts with the cell mask
+  computed per pixel. Black at low alpha over the grid is a shadow (no blend mode). It sits at `z-index: -1` after `body::before` (the grid) and before `#fx` (the liquid layer), so it is
+  above the grid and below everything else; the grain stays on top. It is never redrawn for scrolling (so it cannot lag behind the page), and takes no clicks.
+- **Scrolling costs it nothing (added after a phone report).** (1) The canvas is `100lvh` tall (the *large* viewport), and the script measures the canvas (`viewW()` / `viewH()`), not the window: on a phone the address bar
+  sliding away changes `innerHeight` and fires `resize` during every scroll, which used to re-bake all three blurred groups; now the canvas size does not change, so the script's size check sees nothing to do.
+  (2) **Optional:** with `--shade-scroll-pause: 1` nothing is drawn while the page scrolls (a `scroll` listener pauses the loop; it resumes 200ms after the last scroll event, from where it was, with no jump), because the browser already keeps
+  the finished fixed canvas in place. **It ships off (the shadows keep animating during a scroll): the pause was visible, and fix (1) is the one that removed the real cost.** The editor has a *Pause while the page scrolls* tick for weak phones. (3) Between frames a timer sleeps, so at 10 fps the page is woken about 10 times a second, not 60. Checked in headless Chromium at 390px: 3 bakes at load and none after
+  five extra `resize` events, with the pause on, 0 draws during 1.5s of scrolling and 10 draws a second afterwards; with it off, about 10 a second throughout. **Still not measured on a real phone**; if it is still heavy, lower `--shade-fps`, then `RENDER`.
+- **Every number is a token** on `:root` (`--shade-on`, `-fps`, `-strength`, `-cell`, `-hole`, `-mask`, `-soft`, `-mask-speed`, `-image`; per group `--shade-gN-size|blur|op|sway|speed|area|image`;
+  per leaf slot `--shade-gN-lM-x|y|rot|scale`, with N = 1..3 groups and M = 1..4 slots; scale 0 = no leaf). x and y are % of the screen. The script re-reads them with
+  `window.ct907Shadows.refresh()` (on load, resize, a theme or motion change, and whenever the editor calls it from `renderLive`), and re-bakes only the groups whose size, blur,
+  image or leaves changed. Edit them in the editor (Page & background > Leaf shadows) or in the `:root` block; the editor keeps them out of its Design tokens list.
+- **Strength ships at .65, not 1.** The homepage's lightest text colour is the link colour #565028: with all three groups overlapping and nothing masked, strength 1 darkens the page
+  34% and that falls to 3.4:1; .65 is 24% darker and 4.6:1 (body text 5.5:1, labels 4.7:1). The editor shows this worst case live, against the page's own colours. Re-check it after
+  changing text colours, a group's opacity or the number of groups.
+- **Off when it should be.** Hidden in dark mode (a shadow on dark paper means nothing; the loop stops), for `prefers-contrast: more`, forced colours and print. Reduced motion (the toggle
+  or the OS) draws one still frame (no sway, mask frozen); the editor's preview is always in that state, so judge motion on the real page.
+- **The editor** (`shadowControls`, `showShadeHandles` in `editor/index.html`): sliders for every token, a contrast note, and **Place leaves on the page**, which injects numbered circles
+  into the preview (`#__ed_shade`, on `<html>` so body paths are untouched; the editor's own pointer and key handlers skip it via `inShade`). Dragging writes the leaf's x and y tokens
+  (rounded to .1%, for the previewed width range), rAF-coalesced. `#shades` is skipped in the editor's child lists like `#fx`.
+- **Image rules.** A PNG/WebP with real transparency is used as it is (its alpha is the shadow); an opaque picture is keyed against its border colour, so a leaf on plain white or
+  black also works (a textured background does not). The image must be same-origin (`getImageData`, and WebGL, refuse a tainted one). Every group uses `--shade-image` unless it sets its own.
+- **Cell mask notes.** Values are blended with soft-minimum weights over a **5x5** cell search (a 3x3 search cut straight edges along cell boundaries when seeds were fading). Higher
+  `--shade-soft` blends more and lowers the contrast of the pattern: raise `--shade-hole` or `--shade-mask` to compensate.
+- **Not measured:** a real GPU or phone (the headless run is software rendering, so its frame rate means nothing), Firefox, Safari (no canvas blur before 18-ish: a cruder shrink-and-enlarge
+  blur is the fallback). The shader costs 75 hash evaluations per pixel at half resolution; if a mid-range phone struggles, lower `--shade-fps` first, then the render scale (`RENDER`).
+- **Phones.** A leaf at 100% is `max(.9 x min(width, height), 380px)` wide, so on a phone leaves are about screen-width. The editor writes each leaf's x, y, rotation and size and each group's size **for the previewed width range** by default
+  (`SHADE_PER_SIZE`, `shadeScope`, `setShade` in `editor/index.html`: they use the same cascade as element tweaks, `''` all sizes < `DOWN` < Phone | Tablet | Desktop, honouring "Edits apply to"),
+  so a phone can have fewer or smaller leaves than a desktop (size 0 drops a leaf). Everything else defaults to all sizes. The page needs nothing for this: it re-reads the computed tokens on
+  every resize, and media-scoped values are just CSS. Rows show where their value comes from through `rangeField`'s optional `kind`. (An earlier version of this note said per-width worked; it
+  did not until this was added.)
+
 ## Frosted glass and the title animation
 
 - **Two toggles in one flex row (homepage and portfolio).** `.toggles` (absolute, top right) holds **Reduce Motion** then **Dark Mode**, both `.motion-toggle` plates (the class is kept; it

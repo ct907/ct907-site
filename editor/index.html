@@ -308,6 +308,30 @@ const RISO_OWN = /^--riso-(yellow|magenta)-(x|y|a)$/;   // a heading's own plate
 // Slow Food card picture, the embed photos); --riso-photo on one element opts that picture in or out; the rest are its settings.
 const PHOTO_URL = 'url(#riso-photo)';
 const PHOTO_PLATES = [['cyan', 'Cyan'], ['magenta', 'Magenta'], ['yellow', 'Yellow'], ['black', 'Black']];
+// Leaf shadows: three groups of four leaf slots, every number a --shade-* token on :root (the page's script reads them; see "Leaf shadows" in CLAUDE.md).
+const SHADE_G = 3, SHADE_L = 4;
+const shadeG = (g, k) => `--shade-g${g}-${k}`, shadeL = (g, l, k) => `--shade-g${g}-l${l}-${k}`;
+const SHADE_TOKENS = ['--shade-on', '--shade-fps', '--shade-scroll-pause', '--shade-strength', '--shade-cell', '--shade-hole', '--shade-mask', '--shade-soft', '--shade-mask-speed', '--shade-image',
+  ...Array.from({ length: SHADE_G }, (_, i) => i + 1).flatMap((g) => [...['size', 'blur', 'op', 'sway', 'speed', 'area', 'image'].map((k) => shadeG(g, k)),
+    ...Array.from({ length: SHADE_L }, (_, j) => j + 1).flatMap((l) => ['x', 'y', 'rot', 'scale'].map((k) => shadeL(g, l, k)))])];
+// Where leaves sit and how big they are is what differs between a phone and a desktop: by default those are written for the width range being previewed (like position and
+// layout of an element); everything else applies at all sizes. The "Edits apply to" setting overrides both. The page re-reads the tokens at every width, so media-scoped
+// values just work.
+const SHADE_PER_SIZE = /^--shade-g\d-(l\d-(x|y|rot|scale)|size)$/;
+function shadeScope(n) {
+  let want = applyTo === 'auto' ? (SHADE_PER_SIZE.test(n) ? 'this' : 'all') : applyTo;
+  if (want === 'down' && frameW >= 1100) want = 'this';
+  return want === 'all' ? '' : want === 'down' ? DOWN : scopeKey();
+}
+function setShade(n, v) {
+  const sc = shadeScope(n), order = appScopes(), at = order.indexOf(sc), b = tokBase[n];
+  const same = sc === '' && b != null && b !== '' && +b === +v;       // all sizes, and the value the page ships: sliding back records nothing
+  if (!same) setTweak(state.css, sc, ':root', n, String(v));
+  else if (baseline[sc]?.[':root']?.[n] != null) setTweak(state.css, sc, ':root', n, baseline[sc][':root'][n]);
+  else delTweak(state.css, sc, ':root', n);
+  if (at >= 0) for (const o of order.slice(at + 1)) delTweak(state.css, o, ':root', n);   // what you just set is what you now see
+  renderLive();
+}
 const PHOTO_TOKENS = ['--riso-photos', '--riso-photo-shift', '--riso-photo-strength', ...PHOTO_PLATES.map(([k]) => '--riso-photo-' + k)];
 // How hard the frosted plates blur what is behind them: the page's two tokens (see --blur and --blur-static).
 const BLURS = [
@@ -853,7 +877,7 @@ async function loadCustomFont(raw) {
    ignoring what the page script or the editor inject, and ignoring layers, so a layer never shifts anybody's path). */
 const layerClass = (el) => (el && el.classList ? [...el.classList].find((c) => LAYER_RE.test(c)) || null : null);
 const layerOf = (el) => { const c = layerClass(el); return c ? state.layers.find((l) => l.cls === c) || null : null; };
-const kept = (n) => [...n.children].filter((c) => c.id !== 'fx' && !(c.id || '').startsWith('__ed') && !c.hasAttribute('data-ed-layer'));
+const kept = (n) => [...n.children].filter((c) => c.id !== 'fx' && c.id !== 'shades' && !(c.id || '').startsWith('__ed') && !c.hasAttribute('data-ed-layer'));
 function pathOf(el) { const p = []; for (let n = el; n && n !== doc.body; n = n.parentElement) { if (!n.parentElement) return null; p.unshift(kept(n.parentElement).indexOf(n)); } return p; }
 function liveAt(path) { let n = doc.body; for (const i of path) { n = n && kept(n)[i]; } return n || null; }
 const sigOf = (el) => ({ tag: el.localName, id: el.id || '', classes: stableClasses(el).sort() });
@@ -901,6 +925,7 @@ function renderLive() {
   st.textContent = cssText(state.css);
   syncFonts(); syncLayers(); syncDeleted(); syncAnchors();
   try { if (win.ct907RisoPhoto) win.ct907RisoPhoto(); } catch {}   // the page keeps the riso-print filter's numbers in step with the --riso-photo-* tokens
+  try { if (win.ct907Shadows) win.ct907Shadows.refresh(); } catch {}   // and the leaf shadows with the --shade-* tokens
   for (const [node, orig] of originals) {
     if (!node.isConnected || (editing && editing.el === node)) continue;
     const s = selectorFor(node), t = state.text.find((x) => x.sel === s);
@@ -1162,7 +1187,7 @@ function onFrameLoad() {
   for (const t of state.text) { const el = safeQuery(t.sel); if (el) originals.set(el, t.before); }
   for (const x of state.images) { const el = safeQuery(x.sel); if (el) imgOrig.set(el, x.was); }
   for (const x of state.attrs) { const el = safeQuery(x.sel); if (el) attrOrig.set(el, Object.assign(attrOrig.get(el) || {}, { [x.name]: x.was })); }
-  renderLive(); tokBase = {}; for (const n of [...Object.keys(INKS), '--grain', ...RISO.map((r) => r.name), ...RISO_TOKENS, ...RISO_BLUR.map(([n]) => n), '--riso-duo-blur', ...PHOTO_TOKENS, ...BLURS.map((b) => b.name)]) tokBase[n] = tokenValue(n);
+  renderLive(); tokBase = {}; for (const n of [...Object.keys(INKS), '--grain', ...RISO.map((r) => r.name), ...RISO_TOKENS, ...RISO_BLUR.map(([n]) => n), '--riso-duo-blur', ...PHOTO_TOKENS, ...SHADE_TOKENS, ...BLURS.map((b) => b.name)]) tokBase[n] = tokenValue(n);
   commit(); layoutFrame(); buildPanel();
   if (hasDraft) offerDraft(draft); else offerHealth();
 }
@@ -1322,7 +1347,7 @@ function siblingRun(el) {
   const A = ca[k], B = cb[k]; if (!A.parentElement || A.parentElement !== B.parentElement) return null;
   const rel = (chainEls, from) => chainEls.slice(from + 1).map((n, i) => [...chainEls[from + i].children].indexOf(n));
   const ra = rel(ca, k), rb = rel(cb, k); if (ra.join() !== rb.join()) return null;
-  const sibs = [...A.parentElement.children].filter((c) => !SKIP_TAGS.has(c.tagName) && c.id !== 'fx' && !(c.id || '').startsWith('__ed') && !c.hasAttribute('data-ed-gone') && !c.hasAttribute('data-ed-del'));
+  const sibs = [...A.parentElement.children].filter((c) => !SKIP_TAGS.has(c.tagName) && c.id !== 'fx' && c.id !== 'shades' && !(c.id || '').startsWith('__ed') && !c.hasAttribute('data-ed-gone') && !c.hasAttribute('data-ed-del'));
   const i = sibs.indexOf(A), j = sibs.indexOf(B); if (i < 0 || j < 0) return null;
   const out = [];
   for (const sb of sibs.slice(Math.min(i, j), Math.max(i, j) + 1)) { let n = sb; for (const x of ra) n = n && n.children[x]; if (n && n.localName === sel.localName) out.push(n); }
@@ -1372,7 +1397,7 @@ const docTop = (r) => r.top + win.scrollY;
 function computeGroup(anchor) {
   const cut = docTop(anchor.getBoundingClientRect()) - 0.5, units = [];
   const visit = (el) => {
-    if (SKIP_TAGS.has(el.tagName) || el.id === '__ed' || el.id === 'fx') return;
+    if (SKIP_TAGS.has(el.tagName) || el.id === '__ed' || el.id === 'fx' || el.id === 'shades') return;
     if (el === anchor) { units.push(el); return; }
     const cs = win.getComputedStyle(el);
     if (cs.display === 'none' || cs.position === 'fixed') return;
@@ -1445,7 +1470,9 @@ function bindFrameEvents() {
   win.addEventListener('scroll', () => updateOverlay(), { passive: true });
   win.addEventListener('resize', () => updateOverlay());
 }
+const inShade = (e) => !!(e.target && e.target.closest && e.target.closest('#__ed_shade'));
 function onDown(e) {
+  if (inShade(e)) return;   // the leaf-shadow circles are the editor's own controls, not page elements
   e.stopImmediatePropagation();
   if (editing && editing.el.contains(e.target)) return;   // let the caret move
   if (e.button !== 0) return; if (e.cancelable) e.preventDefault();
@@ -1476,6 +1503,7 @@ function startDrag(e, type, handle, collapse = null) {
   try { e.target.setPointerCapture(e.pointerId); } catch {}
 }
 function onMove(e) {
+  if (inShade(e)) return;   // the leaf-shadow circles are the editor's own controls, not page elements
   e.stopImmediatePropagation();
   if (editing && editing.el.contains(e.target) && !drag) return;
   if (!drag) {
@@ -1502,6 +1530,7 @@ function onMove(e) {
   syncFields();
 }
 function onUp(e) {
+  if (inShade(e)) return;   // the leaf-shadow circles are the editor's own controls, not page elements
   e.stopImmediatePropagation();
   if (drag) { const moved = drag.moved, was = drag.type, collapse = drag.collapse; try { e.target.releasePointerCapture(drag.id); } catch {} drag = null; if (moved) commit(); else if (collapse && was === 'move') select(collapse); if (was === 'push') { gripHover = e.target === ov.grip; updateOverlay(); buildPanelSoon(); } }
 }
@@ -1596,6 +1625,7 @@ function setTextHtml(el, after) {   // after: the element's new inner HTML, in t
 /* ---------- keyboard ---------- */
 const typing = (t) => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 function onKey(e) {
+  if (inShade(e)) return;   // the leaf-shadow circles are the editor's own controls, not page elements
   const mod = e.ctrlKey || e.metaKey;
   if (editing && editing.el.contains(e.target)) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); endTextEdit(true); }
@@ -1670,6 +1700,7 @@ function rangeField(spec) {
     if (document.activeElement !== range) range.value = v;
     if (document.activeElement !== num) num.value = fmt(v);
     row.classList.toggle('on', !!spec.on());
+    if (spec.kind) markRow(row, reset, spec.kind());
   } };
   range.addEventListener('input', () => { const v = +range.value; num.value = fmt(v); spec.write(v); syncOthers(f); });
   num.addEventListener('input', () => { const v = parseFloat(num.value); if (Number.isFinite(v)) { range.value = clamp(v); spec.write(clamp(v)); syncOthers(f); } });
@@ -2194,6 +2225,136 @@ function photoRisoSection() {
     h('label', { class: 'tick', style: 'margin-top:2px' }, box, 'Print this picture in riso inks'),
     h('p', { class: 'muted', style: 'margin:6px 0 0', text: inScope() ? 'The Photos switch under Page & background covers this picture; tick or untick it here to override that for this one.' : 'The Photos switch under Page & background does not cover this picture (only the portrait, the Slow Food card picture and the photos on embed cards). Tick it to print just this one. The inks and shift are set there.' }));
 }
+/* ---- Leaf shadows (Page & background): the page's "sticky shadows". Every setting is a --shade-* token on :root; the page's script reads them again on each
+   change (window.ct907Shadows.refresh(), called from renderLive). Leaves can be placed by dragging numbered circles in the preview. ---- */
+const SHADE_COLORS = ['#c2370f', '#1f6fa8', '#2f7a3a'];
+let shadeHandles = null;                                   // the overlay of draggable circles inside the preview, while "Place leaves" is on
+const shadeHandlesOn = () => !!shadeHandles && shadeHandles.isConnected;
+const tnum = (n, d) => { const v = parseFloat(tokenValue(n)); return Number.isFinite(v) ? v : d; };
+const lumOfHex = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+};
+function placeShadeHandles() {
+  if (!shadeHandlesOn()) return;
+  for (const b of shadeHandles.children) {
+    const g = +b.dataset.g, l = +b.dataset.l;
+    b.style.display = tnum(shadeL(g, l, 'scale'), 0) > 0 ? '' : 'none';
+    b.style.left = tnum(shadeL(g, l, 'x'), 50) + '%'; b.style.top = tnum(shadeL(g, l, 'y'), 50) + '%';
+  }
+}
+function showShadeHandles(on) {
+  if (shadeHandles) { shadeHandles.remove(); shadeHandles = null; }
+  if (!on || !doc || !doc.defaultView) return;
+  const box = doc.createElement('div'); box.id = '__ed_shade';
+  box.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none';
+  const clampPct = (v) => Math.round(Math.max(-10, Math.min(110, v)) * 10) / 10;
+  for (let g = 1; g <= SHADE_G; g++) for (let l = 1; l <= SHADE_L; l++) {
+    const b = doc.createElement('button'); b.type = 'button'; b.textContent = g + '.' + l; b.dataset.g = g; b.dataset.l = l;
+    b.setAttribute('aria-label', `Group ${g}, leaf ${l}: drag to move it, or use the arrow keys`);
+    b.style.cssText = `position:absolute;translate:-50% -50%;width:34px;height:34px;padding:0;border-radius:50%;border:2px solid ${SHADE_COLORS[g - 1]};color:${SHADE_COLORS[g - 1]};background:rgba(255,253,248,.88);font:600 11px/1 system-ui,sans-serif;cursor:grab;pointer-events:auto;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.25)`;
+    let drag = false, want = null, queued = false;
+    const apply = () => { queued = false; if (!want) return; setShade(shadeL(g, l, 'x'), String(want[0])); setShade(shadeL(g, l, 'y'), String(want[1])); placeShadeHandles(); want = null; };
+    const move = (x, y) => { want = [clampPct(x), clampPct(y)]; if (!queued) { queued = true; win.requestAnimationFrame(apply); } };
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); drag = true; b.setPointerCapture(e.pointerId); }, true);
+    b.addEventListener('pointermove', (e) => { if (drag) move(e.clientX / win.innerWidth * 100, e.clientY / win.innerHeight * 100); });
+    const end = () => { if (!drag) return; drag = false; apply(); commit(); syncFields(); };
+    b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+    b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); }, true);
+    b.addEventListener('keydown', (e) => {
+      const st = e.shiftKey ? 5 : 0.5, dx = e.key === 'ArrowRight' ? st : e.key === 'ArrowLeft' ? -st : 0, dy = e.key === 'ArrowDown' ? st : e.key === 'ArrowUp' ? -st : 0;
+      if (dx || dy) { e.preventDefault(); e.stopPropagation(); move(tnum(shadeL(g, l, 'x'), 50) + dx, tnum(shadeL(g, l, 'y'), 50) + dy); end2(); }
+    });
+    const end2 = () => { clearTimeout(end2.t); end2.t = setTimeout(() => { apply(); commit(); syncFields(); }, 250); };
+    box.append(b);
+  }
+  doc.documentElement.append(box); shadeHandles = box; placeShadeHandles();
+  win.addEventListener('resize', placeShadeHandles);   // a different preview width can put the leaves somewhere else
+}
+function shadowControls() {
+  const tokOn = (n) => state.css[tokScope(n)]?.[':root']?.[n] != null;
+  const clearTok = (n) => { delTweak(state.css, tokScope(n), ':root', n); renderLive(); };
+  // a slider on one token; `scale` shows a 0..1 token as a percentage
+  const rng = (label, n, min, max, step, unit, d, title, scale = 1) => rangeField({ label, aria: `${label} (${unit || 'number'})`, title: title || '', min, max, step, unit,
+    read: () => r3(tnum(n, d) * scale), write: (v) => setShade(n, String(r3(v / scale))),
+    on: () => !!findTweak(':root', n), kind: () => { const f = findTweak(':root', n); return f ? scopeKind(f.scope) : ''; },
+    reset: () => { peelTweak(':root', n); renderLive(); } });
+  const pathField = (label, n, placeholder, title) => {
+    const inp = h('input', { type: 'text', spellcheck: 'false', placeholder, 'aria-label': `${label} (${n})` });
+    const reset = h('button', { class: 'x', type: 'button', text: '×', 'aria-label': 'Reset', title: 'Reset this tweak' });
+    const row = h('div', { class: 'fc', style: 'grid-template-columns:104px minmax(0,1fr) 14px' }, h('span', { class: 'lab', text: label, title: title || n }), inp, reset);
+    fields.push({ sync() { if (win.document.activeElement !== inp && document.activeElement !== inp) inp.value = tokenValue(n).replace(/^(["'])(.*)\1$/, '$2'); row.classList.toggle('on', tokOn(n)); } });
+    inp.addEventListener('change', () => {
+      const v = inp.value.trim();
+      if (!v) { clearTok(n); } else if (!safeCssValue(v) || /["'\\]/.test(v)) { toast('A path can’t contain quotes, backslashes, { } ; < or comment marks.', 2800, 'warn'); syncFields(); return; }
+      else setTok(n, `"${v}"`);
+      commit(); syncFields();
+    });
+    reset.addEventListener('click', () => { clearTok(n); commit(); syncFields(); });
+    return row;
+  };
+  const mk = (on, text, title) => h('button', { type: 'button', 'aria-pressed': 'false', title, text, onclick: () => { setTok('--shade-on', on ? '1' : '0'); commit(); syncFields(); } });
+  const sw = { off: mk(false, 'Off', 'No leaf shadows'), on: mk(true, 'On', 'Leaf shadows on the page') };
+  fields.push({ sync() { const on = tnum('--shade-on', 1) > 0; sw.off.setAttribute('aria-pressed', String(!on)); sw.on.setAttribute('aria-pressed', String(on)); } });
+  const place = h('button', { type: 'button', 'aria-pressed': 'false', text: 'Place leaves on the page', title: 'Show a numbered circle on each leaf in the preview: drag it, or use the arrow keys (Shift for bigger steps)',
+    onclick: () => { showShadeHandles(!shadeHandlesOn()); syncFields(); } });
+  fields.push({ sync() { place.setAttribute('aria-pressed', String(shadeHandlesOn())); place.textContent = shadeHandlesOn() ? 'Done placing leaves' : 'Place leaves on the page'; placeShadeHandles(); } });
+  // Off by default: the shadows keep animating while the page scrolls. On: nothing is drawn during a scroll, which saves work on a weak phone.
+  const pauseBox = h('input', { type: 'checkbox', 'aria-label': 'Pause the shadows while the page scrolls' });
+  pauseBox.addEventListener('change', () => { setShade('--shade-scroll-pause', pauseBox.checked ? '1' : '0'); commit(); syncFields(); });
+  fields.push({ sync() { pauseBox.checked = tnum('--shade-scroll-pause', 0) > 0; } });
+  const pauseTick = h('label', { class: 'tick', style: 'margin-top:4px', title: 'Hold the shadows still while the page scrolls, then carry on: lighter on a weak phone' }, pauseBox, 'Pause while the page scrolls');
+  // The shadows darken the paper under the text. Worst case = every group overlapping with nothing hidden by the mask; shown against the page's own text colours.
+  const note = h('p', { class: 'muted', style: 'margin:6px 0 0' });
+  fields.push({ sync() {
+    if (!doc) return;
+    const s = tnum('--shade-strength', 1); let t = 1;
+    for (let g = 1; g <= SHADE_G; g++) if ([1, 2, 3, 4].some((l) => tnum(shadeL(g, l, 'scale'), 0) > 0)) t *= 1 - Math.min(1, tnum(shadeG(g, 'op'), 0.1) * s);
+    const paper = parseColor(tokenValue('--paper') || '#fffdf8').hex, n = parseInt(paper.slice(1), 16);
+    const bg = '#' + [(n >> 16) & 255, (n >> 8) & 255, (n >> 0) & 255].map((c) => Math.round(c * t).toString(16).padStart(2, '0')).join('');
+    const pick = (sel) => { const e = doc.querySelector(sel); return e ? parseColor(win.getComputedStyle(e).color).hex : null; };
+    const ratio = (fg) => { const a = lumOfHex(bg), b = lumOfHex(fg); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+    const rows = [['links', pick('p a, footer a, a')], ['body text', pick('p')], ['labels', pick('.label')]].filter((r) => r[1]).map(([k, c]) => [k, ratio(c)]);
+    const bad = rows.some((r) => r[1] < 4.5);
+    note.textContent = `${bad ? '⚠ ' : ''}Where every group overlaps (nothing hidden by the cell mask) the page is ${Math.round((1 - t) * 100)}% darker: ` + rows.map(([k, r]) => `${k} ${r.toFixed(1)}:1`).join(', ') + ` (4.5:1 is the target${bad ? '; raise Shadow strength less or lower a group’s opacity' : ''}).`;
+    note.style.color = bad ? '#a4380f' : '';
+  } });
+  const groups = [];
+  for (let g = 1; g <= SHADE_G; g++) {
+    const leaves = [];
+    for (let l = 1; l <= SHADE_L; l++) leaves.push(sec(`Leaf ${l}`, false,
+      rng('Across the screen', shadeL(g, l, 'x'), -10, 110, 0.5, '%', 50, 'Where the leaf’s centre sits, as a share of the screen width (drag it with Place leaves on the page)'),
+      rng('Down the screen', shadeL(g, l, 'y'), -10, 110, 0.5, '%', 50, 'Where the leaf’s centre sits, as a share of the screen height'),
+      rng('Rotation', shadeL(g, l, 'rot'), -180, 180, 1, '°', 0),
+      rng('Size', shadeL(g, l, 'scale'), 0, 200, 1, '%', 0, '0% means this slot has no leaf')));
+    groups.push(sec(`Group ${g}${g === 1 ? ' (nearest)' : g === SHADE_G ? ' (farthest)' : ''}`, false,
+      rng('Leaf size', shadeG(g, 'size'), 50, 200, 5, '%', 100, 'Scales every leaf in the group'),
+      rng('Blur', shadeG(g, 'blur'), 0, 40, 1, 'px', 0, 'Soft edges: farther groups are blurrier'),
+      rng('Opacity', shadeG(g, 'op'), 0, 60, 1, '%', 0.1, 'How dark this group’s shadow is before the overall Shadow strength', 100),
+      rng('Sway strength', shadeG(g, 'sway'), 0, 3, 0.1, '', 1, '0 holds the group still'),
+      rng('Sway speed', shadeG(g, 'speed'), 0.25, 2, 0.05, '×', 1),
+      rng('Mask area', shadeG(g, 'area'), 0, 100, 1, '', 0, 'Which part of the cell mask this group sees'),
+      pathField('Leaf image', shadeG(g, 'image'), 'same as the main one', 'A PNG or WebP with transparency, committed under assets/images/. Empty = the main leaf image.'),
+      ...leaves));
+  }
+  return [
+    h('div', { class: 'sub', text: 'Leaf shadows' }),
+    h('p', { class: 'muted', style: 'margin:0 0 2px', text: 'Soft shadows of leaves on the grid, in three groups (the nearest is sharpest). The shadows stay on the screen when the page scrolls. They are hidden in dark mode, for increased contrast, forced colours and print, and show one still frame when motion is reduced (this preview always does).' }),
+    h('p', { class: 'muted', style: 'margin:0 0 2px', text: `Each leaf’s place, rotation and size, and each group’s Leaf size, are written for the width you are previewing (${rangeFor(frameW).label}): use the width buttons to arrange the leaves differently on a phone, a tablet and a desktop. A field’s border colour shows where its value comes from. Everything else applies at every width. The “Edits apply to” setting changes this.` }),
+    h('div', { class: 'btnrow' }, h('span', { class: 'muted', style: 'align-self:center', text: 'Shadows' }), h('div', { class: 'seg' }, sw.off, sw.on)),
+    h('div', { class: 'btnrow' }, place),
+    pauseTick,
+    rng('Frame rate', '--shade-fps', 2, 30, 1, 'fps', 10, 'Redraws per second. Low looks hand-animated under the grain and is lighter on weak devices.'),
+    rng('Shadow strength', '--shade-strength', 0, 200, 1, '%', 1, 'Multiplies every group’s opacity', 100),
+    note,
+    h('div', { class: 'sub', text: 'Cell mask' }),
+    rng('Cell size', '--shade-cell', 80, 700, 10, 'px', 240),
+    rng('Hole amount', '--shade-hole', 0, 100, 1, '%', 0.35, 'How much of the pattern is cut away', 100),
+    rng('Mask strength', '--shade-mask', 0, 100, 1, '%', 0.85, 'How completely a cut-away cell removes the shadow', 100),
+    rng('Cell edge blur', '--shade-soft', 0, 100, 1, '%', 0.75, 'How far neighbouring cells blend into each other', 100),
+    rng('Mask speed', '--shade-mask-speed', 0, 2, 0.05, '×', 0.6, '0 freezes the pattern'),
+    pathField('Leaf image', '--shade-image', 'assets/images/leaf-shadow.webp', 'The main leaf picture: a PNG or WebP with transparency (or a leaf on a plain background) under assets/images/'),
+    ...groups,
+  ];
+}
 const risoStyle = () => (parseFloat(tokenValue('--riso-z')) > 0 ? 'over' : 'classic');
 function setRisoStyle(next) {
   const cur = risoStyle(); if (next === cur) return;
@@ -2259,9 +2420,9 @@ function pageSection(open) {
   const ink = (label, aria, ns, title) => rangeField({ label, aria, title, min: 0, max: 100, step: 1, unit: '%', read: () => inkPct(ns), write: (v) => setInk(ns, v), on: () => isSet(ns), reset: () => clear(ns) });
   // The tokens below belong to the home page's design: show a group only when the page being edited defines it.
   const has = (ns) => ns.some((n) => tokenValue(n) !== '');
-  const hasGrid = has(['--ink-c', '--ink-m', '--grain']), hasBlur = has(BLURS.map((x) => x.name)), hasRiso = has(RISO.map((x) => x.name)), hasPhoto = has(PHOTO_TOKENS);
+  const hasGrid = has(['--ink-c', '--ink-m', '--grain']), hasBlur = has(BLURS.map((x) => x.name)), hasRiso = has(RISO.map((x) => x.name)), hasPhoto = has(PHOTO_TOKENS), hasShade = has(['--shade-on']);
   return sec('Page & background', open,
-    !hasGrid && !hasBlur && !hasRiso && !hasPhoto ? h('p', { class: 'muted', style: 'margin:0 0 2px', text: 'This page doesn’t use the home page’s grid, grain, glass or riso settings. Select an element to change it, or set the length of the page below.' }) : null,
+    !hasGrid && !hasBlur && !hasRiso && !hasPhoto && !hasShade ? h('p', { class: 'muted', style: 'margin:0 0 2px', text: 'This page doesn’t use the home page’s grid, grain, glass or riso settings. Select an element to change it, or set the length of the page below.' }) : null,
     ...(hasGrid ? [
     h('p', { class: 'muted', style: 'margin:0 0 2px', text: 'Opacity of the printed grid and the paper grain. These apply at every width; they are skipped for visitors who ask for increased contrast.' }),
     ink('Grid opacity', 'Grid line opacity in percent (100 is the full-strength reference print)', names, '100% is the reference print; the page ships at 50%'),
@@ -2283,6 +2444,7 @@ function pageSection(open) {
       read: () => r.get(tokenValue(r.name)), write: (v) => setTok(r.name, r.put(v)), on: () => isSet([r.name]), reset: () => clear([r.name]) })),
     ...risoExtras()] : []),
     ...(hasPhoto ? photoRisoGlobal() : []),
+    ...(hasShade ? shadowControls() : []),
     h('div', { class: 'sub', text: `Page length (${rangeFor(frameW).label})` }),
     g2(numField({ label: 'Page length', aria: 'Page length in pixels', unit: 'px', global: true, step: 10,
       read: () => pageLen(), on: () => state.css[scopeKey()]?.body?.height != null,
@@ -3047,7 +3209,7 @@ function tokensSection() {
   };
   for (const s of doc.styleSheets) { try { walk(s.cssRules); } catch {} }
   const cs = win.getComputedStyle(root); const colors = [], other = [];
-  for (const n of names) { if (/^--(c|d|dark)-/.test(n)) continue; const v = cs.getPropertyValue(n).trim(); if (!v || /url\(/.test(v)) continue;   // the page's effective (--c-*) and dark (--d-*) tokens are worked out; the Dark mode row below a colour edits --dark-*
+  for (const n of names) { if (/^--(c|d|dark)-/.test(n) || /^--shade-/.test(n)) continue; const v = cs.getPropertyValue(n).trim(); if (!v || /url\(/.test(v)) continue;   // the page's effective (--c-*) and dark (--d-*) tokens are worked out; the Dark mode row below a colour edits --dark-*
     (/^(#[0-9a-f]{3,8}|rgba?\(|hsla?\()/i.test(v) ? colors : other).push([n, v]); }
   body.append(h('p', { class: 'muted', style: 'margin:0 0 4px', text: 'Site-wide values from the stylesheet. Changes apply at every width.' }));
   for (const [n, v] of colors) {

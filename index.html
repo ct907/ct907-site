@@ -209,6 +209,37 @@
       --riso-photo-shift: 2px;
       --riso-photo-strength: 1;
 
+      /* Leaf shadows (the "sticky shadows"): three groups of leaf shadows on the grid, drawn by the script at the end of the page. All numbers are tokens so the editor can
+         change them (Page & background > Leaf shadows). Each group has a size (% of the leaf's base width), blur (px), opacity, sway strength and speed, and which part of the
+         cell mask it sees; each group holds four leaf slots with a position on the screen (x, y in % of the screen), rotation and size (%, 0 = no leaf in that slot).
+         --shade-strength multiplies every group's opacity: at 1 the three groups overlapping fully darken the page by 34% and the lighter link colour falls to 3.4:1,
+         so the page ships at .65 (about 24% darker at worst, 4.6:1). */
+      --shade-on: 1;                 /* 1 = on, 0 = off */
+      --shade-fps: 10;               /* redraws per second: low is calmer, cheaper, and looks hand-animated under the grain */
+      --shade-scroll-pause: 0;       /* 1 = hold the shadows still while the page scrolls (saves work on a weak phone); 0 = keep animating */
+      --shade-strength: .65;
+      --shade-cell: 240;             /* the cell mask: cell size (px), how much is cut away (0-1), how completely (0-1), how soft the cell edges are (0-1), how fast it changes */
+      --shade-hole: .35;
+      --shade-mask: .85;
+      --shade-soft: .75;
+      --shade-mask-speed: .6;
+      --shade-image: "assets/images/leaf-shadow.webp";   /* a PNG or WebP with transparency (or a leaf on a plain background); --shade-gN-image overrides it per group */
+      --shade-g1-size: 100; --shade-g1-blur: 3; --shade-g1-op: 0.16; --shade-g1-sway: 1; --shade-g1-speed: 1; --shade-g1-area: 0;
+      --shade-g1-l1-x: 53.8; --shade-g1-l1-y: 30.6; --shade-g1-l1-rot: -8; --shade-g1-l1-scale: 100;
+      --shade-g1-l2-x: 86.2; --shade-g1-l2-y: 63; --shade-g1-l2-rot: 5; --shade-g1-l2-scale: 92;
+      --shade-g1-l3-x: 70; --shade-g1-l3-y: 92.1; --shade-g1-l3-rot: -2; --shade-g1-l3-scale: 85;
+      --shade-g1-l4-x: 62; --shade-g1-l4-y: 60; --shade-g1-l4-rot: 0; --shade-g1-l4-scale: 0;
+      --shade-g2-size: 105; --shade-g2-blur: 7; --shade-g2-op: 0.13; --shade-g2-sway: 1; --shade-g2-speed: 1; --shade-g2-area: 33;
+      --shade-g2-l1-x: 57.9; --shade-g2-l1-y: 22.8; --shade-g2-l1-rot: 10; --shade-g2-l1-scale: 100;
+      --shade-g2-l2-x: 90.2; --shade-g2-l2-y: 55.2; --shade-g2-l2-rot: -2; --shade-g2-l2-scale: 95;
+      --shade-g2-l3-x: 55.8; --shade-g2-l3-y: 90.9; --shade-g2-l3-rot: 6; --shade-g2-l3-scale: 88;
+      --shade-g2-l4-x: 50; --shade-g2-l4-y: 50; --shade-g2-l4-rot: 0; --shade-g2-l4-scale: 0;
+      --shade-g3-size: 110; --shade-g3-blur: 14; --shade-g3-op: 0.1; --shade-g3-sway: 1; --shade-g3-speed: 1; --shade-g3-area: 66;
+      --shade-g3-l1-x: 47.8; --shade-g3-l1-y: 38.3; --shade-g3-l1-rot: -1; --shade-g3-l1-scale: 104;
+      --shade-g3-l2-x: 78.1; --shade-g3-l2-y: 22.1; --shade-g3-l2-rot: -7; --shade-g3-l2-scale: 96;
+      --shade-g3-l3-x: 74.1; --shade-g3-l3-y: 83.6; --shade-g3-l3-rot: 4; --shade-g3-l3-scale: 90;
+      --shade-g3-l4-x: 50; --shade-g3-l4-y: 50; --shade-g3-l4-rot: 0; --shade-g3-l4-scale: 0;
+
       /* Graph-paper grid. One cell is 2.25rem, so it grows and shrinks with the
          text (the root font-size below is fluid). Line widths are a share of the cell
          (as in the reference); --lv = vertical lines (both plates) and the magenta
@@ -340,6 +371,13 @@
       font: 400 1rem/1.6 var(--text);
       overflow-x: clip;
     }
+    /* The grid and the grain are drawn on body, so body has to reach the bottom of the page. It follows its content (the editor's fixed `body { height }` was
+       removed: it went stale each time a section was added and the grid stopped part-way down). The footer is nudged with `translate`, which moves it without
+       moving the layout, so body gets padding for that overhang (desktop 13.45rem, tablet under 1rem, none on phones) plus a little grid below the footer.
+       If the footer's translate changes in the editor block, change the padding by the same amount. */
+    body { padding-bottom: 2rem; }
+    @media (min-width: 721px) and (max-width: 1099px) { body { padding-bottom: 3rem; } }
+    @media (min-width: 1100px) { body { padding-bottom: 15.5rem; } }
     /* The printed grid: four layers (magenta and cyan, each vertical + horizontal) multiplied
        onto the paper. The magenta plate is registered one line-width ABOVE the cyan one, so
        each horizontal line splits into a magenta line sitting on a cyan line, while the
@@ -356,7 +394,6 @@
       background-size: var(--cell) var(--cell);
       background-position: 0 calc(var(--lv) * -1), 0 0, 0 0, 0 0;
       background-blend-mode: multiply;
-      bottom: calc(var(--grid-extra, 0px) * -1);   /* the script at the end of <body> lengthens the grid when the content (a nudged footer) runs past the fixed body height */
     }
     /* Paper texture over everything, so the text and photos are printed on the same sheet. It is a seamless greyscale
        tile (assets/images/paper-texture.webp, 563px, ~110KB) laid over the whole page at --grain opacity, shown at
@@ -373,6 +410,12 @@
       background-image: url("assets/images/paper-texture.webp");
       background-size: var(--grain-size) var(--grain-size);
     }
+    /* Leaf shadows: one fixed canvas the script adds, above the grid and under everything else (the grain stays on top). It is drawn at half resolution, never redrawn
+       for scrolling, and takes no clicks. Hidden in dark mode (a shadow on dark paper means nothing), for increased contrast, forced colours and print.
+       Its height is the LARGE viewport (100lvh), so scrolling a phone (address bar in or out) never resizes it and never makes the script redo its work. */
+    #shades { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; }   /* the large viewport: it does not change size when a phone's address bar slides away */
+    @media print, (forced-colors: active), (prefers-contrast: more) { #shades { display: none !important; } }
+    :root[data-theme="dark"] #shades { display: none !important; }
     /* Riso shift on heading text: a yellow and a magenta ghost of the text behind it, printed off-register in opposite directions
        and carrying the same paper-grain tile as the page, so they read as ink on paper rather than flat colour.
        Each ghost is a pseudo-element holding a copy of the heading's text (the script at the bottom puts it in data-riso and keeps
@@ -900,7 +943,7 @@
     }
 
     /* ===== editor tweaks: start (managed by /editor/; safe to hand-edit) ===== */
-    :root { --grain: 0.16 !important; --text: "Merriweather", Georgia, "Times New Roman", serif !important; --blur: 8px !important; --blur-static: 2px !important; --riso-z: 1 !important; --riso-blend: multiply !important; --riso-text: 0.5 !important; --riso-magenta-shift: 1px !important; --riso-magenta: #be2d74 !important; --riso-grain-size: 770px !important; --ink: #3c341e !important; --riso-magenta-blur: 0.8px !important; --riso-yellow-blur: 0.5px !important; --riso-photos: url(#riso-photo) !important; --riso-photo-shift: 1px !important; --riso-photo-strength: 0.3 !important; --cell: round(3rem, 1.5px) !important; --lv: round(max(2px, calc(round(2rem, 1px) * .036)), 1px) !important; --lc: round(max(2px, calc(round(2rem, 1px) * .044)), 1px) !important; --grain-size: 800px !important; }
+    :root { --grain: 0.16 !important; --text: "Merriweather", Georgia, "Times New Roman", serif !important; --blur: 8px !important; --blur-static: 2px !important; --riso-z: 1 !important; --riso-blend: multiply !important; --riso-text: 0.5 !important; --riso-magenta-shift: 1px !important; --riso-magenta: #be2d74 !important; --riso-grain-size: 770px !important; --ink: #3c341e !important; --riso-magenta-blur: 0.8px !important; --riso-yellow-blur: 0.5px !important; --riso-photos: url(#riso-photo) !important; --riso-photo-shift: 1px !important; --riso-photo-strength: 0.3 !important; --cell: round(3rem, 1.5px) !important; --lv: round(max(2px, calc(round(2rem, 1px) * .036)), 1px) !important; --lc: round(max(2px, calc(round(2rem, 1px) * .044)), 1px) !important; --grain-size: 800px !important; --shade-g2-op: 0.2 !important; --shade-g1-op: 0.19 !important; --shade-g3-sway: 2.6 !important; --shade-g3-area: 50 !important; --shade-strength: 0.7 !important; --shade-g2-speed: 1.65 !important; --shade-g2-sway: 2.1 !important; --shade-g1-sway: 1.5 !important; --shade-g1-speed: 1.8 !important; --shade-g1-area: 13 !important; --shade-soft: 1 !important; --shade-cell: 200 !important; }
     .ed-deco { position: absolute !important; pointer-events: none !important; user-select: none !important; margin: 0 !important; }
     #between-h { text-decoration-line: none !important; }
     #projects-h { font-weight: 700 !important; font-size: 0.9184rem !important; }
@@ -925,7 +968,6 @@
       #in-between > .section-mark { translate: 0rem -0.3927rem !important; }
       #ux-h { translate: 0rem -1.0704rem !important; }
       #in-between { translate: 0rem 1.1438rem !important; }
-      body { height: 379.5693rem !important; }
       .projects { translate: 0rem -2.9141rem !important; }
       #music-h { --riso-yellow-a: 1 !important; --riso-magenta-y: 2.5px !important; --riso-magenta-x: 2px !important; --riso-magenta-a: 0.3 !important; }
       #ux-portfolio { translate: 0rem 4.3567rem !important; }
@@ -941,6 +983,7 @@
       #motion-toggle { height: 1.7143rem !important; }
       #music-projects { translate: 0rem 2.9995rem !important; }
       .ed-deco-afkx { translate: 8.3214rem 31.6429rem !important; width: 8.5714rem !important; }
+      :root { --shade-g1-l1-x: 6.5 !important; --shade-g1-l1-y: 76 !important; --shade-g1-l3-x: 95.9 !important; --shade-g1-l3-y: 70.1 !important; --shade-g1-l2-x: 78.7 !important; --shade-g1-l2-y: 90.2 !important; --shade-g1-l2-rot: -27 !important; --shade-g1-l3-rot: -20 !important; --shade-g2-size: 85 !important; --shade-g2-l1-x: 15.3 !important; --shade-g2-l1-y: 86.7 !important; --shade-g2-l2-x: 93.3 !important; --shade-g2-l2-y: 87.4 !important; --shade-g2-l3-x: 38.5 !important; --shade-g2-l3-y: 91.3 !important; --shade-g2-l2-rot: -42 !important; --shade-g3-l3-x: 51.2 !important; --shade-g3-l3-y: 86.8 !important; --shade-g3-l2-x: 24.6 !important; --shade-g3-l2-y: 92.4 !important; --shade-g3-l1-x: 71.9 !important; --shade-g3-l1-y: 97.1 !important; }
       [data-ed="glass-78zx"] { font-size: 16px !important; translate: 0rem 1.2143rem !important; }
       [data-ed="glass-b61h"] { font-size: 16px !important; translate: 0rem 1.2143rem !important; }
       [data-ed="glass-o4vf"] { font-size: 16px !important; translate: 0rem 1.2143rem !important; }
@@ -967,7 +1010,6 @@
       #in-between > .section-mark { translate: 0rem 0.692rem !important; }
       #ux-h { translate: 0rem 2.0068rem !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2px !important; --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; }
       #in-between { translate: 0rem 3.46rem !important; }
-      body { height: 272.5433rem !important; }
       .projects { translate: 0rem -0.7526rem !important; }
       #music-h { --riso-magenta-y: 2px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; --riso-magenta-a: 0.3 !important; }
       #between-h { text-decoration-line: none !important; translate: 0rem 0.692rem !important; color: #6f662b !important; }
@@ -981,6 +1023,7 @@
       #qa-h { translate: 0rem -1.384rem !important; }
       .ed-image-yu7y { translate: 33.4948rem -22.8373rem !important; width: 18.4706rem !important; height: 17.2964rem !important; }
       .ed-deco-afkx { translate: 24.8788rem -19.0658rem !important; width: 9.6886rem !important; }
+      :root { --shade-g2-l1-x: 14.8 !important; --shade-g2-l1-y: 90.3 !important; --shade-g1-size: 65 !important; --shade-g1-l1-x: 76.7 !important; --shade-g1-l1-y: 96.9 !important; --shade-g1-l2-x: 92.1 !important; --shade-g1-l2-y: 90.6 !important; --shade-g2-l2-x: 86.3 !important; --shade-g2-l2-y: 91.2 !important; --shade-g1-l3-x: 3.9 !important; --shade-g1-l3-y: 89.1 !important; --shade-g2-size: 65 !important; --shade-g2-l3-x: 26.9 !important; --shade-g2-l3-y: 95.2 !important; --shade-g3-size: 60 !important; --shade-g3-l2-x: 85.2 !important; --shade-g3-l2-y: 89.9 !important; --shade-g3-l1-x: 33.2 !important; --shade-g3-l1-y: 95 !important; --shade-g3-l3-x: 81.5 !important; --shade-g3-l3-y: 93 !important; --shade-g1-l1-rot: -32 !important; }
       [data-ed="glass-78zx"] { translate: 0rem -0.2768rem !important; font-size: 1.1073rem !important; }
       [data-ed="glass-b61h"] { font-size: 1.1073rem !important; }
       [data-ed="glass-o4vf"] { font-size: 1.1073rem !important; }
@@ -1013,7 +1056,6 @@
       #between-h { translate: 0.0345rem 3.5693rem !important; --riso-yellow-x: -3px !important; --riso-yellow-y: -3px !important; --riso-magenta-a: 0.6 !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2px !important; --riso-ink: #3738b2 !important; }
       .toggles { translate: -5.6145rem 1.3213rem !important; }
       .toggles > button { font-family: "Merriweather", serif !important; }
-      body { height: 102.0408rem !important; }
       .projects { translate: 0rem 1.1584rem !important; }
       #in-between { translate: 0rem -3.6348rem !important; }
       #music-h { --riso-yellow-x: -2px !important; --riso-yellow-y: -1px !important; --riso-magenta-a: 0.4 !important; --riso-magenta-y: 2.5px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; width: 58.5605rem !important; max-width: none !important; translate: 0rem 0.5103rem !important; }
@@ -1028,6 +1070,7 @@
       #personal-projects { translate: 0rem 1.5155rem !important; }
       .ed-image-yu7y { translate: 43.5408rem -22.8138rem !important; width: 19.4558rem !important; height: 18.5289rem !important; }
       .ed-deco-afkx { translate: 32.0252rem -9.2008rem !important; width: 9.1837rem !important; height: 9.1837rem !important; }
+      :root { --shade-g1-l1-x: 2.7 !important; --shade-g1-l1-y: 85.9 !important; --shade-g1-l1-scale: 71 !important; --shade-g1-l1-rot: 5 !important; --shade-g1-l2-x: 99.3 !important; --shade-g1-l2-y: 72.8 !important; --shade-g1-l2-rot: 5 !important; --shade-g1-l2-scale: 88 !important; --shade-g1-l3-x: 68.1 !important; --shade-g1-l3-y: 92.9 !important; --shade-g1-l3-scale: 77 !important; --shade-g1-l3-rot: 15 !important; --shade-g2-size: 80 !important; --shade-g2-l1-scale: 73 !important; --shade-g2-l1-x: 83 !important; --shade-g2-l1-y: 91.1 !important; --shade-g2-l1-rot: 5 !important; --shade-g2-l2-scale: 81 !important; --shade-g2-l2-x: 15 !important; --shade-g2-l2-y: 89.1 !important; --shade-g2-l2-rot: -20 !important; --shade-g2-l3-scale: 71 !important; --shade-g2-l3-x: 25.9 !important; --shade-g2-l3-y: 94.2 !important; --shade-g2-l3-rot: 39 !important; --shade-g3-l1-x: 30 !important; --shade-g3-l1-y: 88.2 !important; --shade-g3-l1-scale: 73 !important; --shade-g3-l2-x: 89.2 !important; --shade-g3-l2-y: 83.7 !important; --shade-g3-l2-scale: 74 !important; --shade-g3-l2-rot: -2 !important; --shade-g3-l3-x: 60.9 !important; --shade-g3-l3-y: 83.7 !important; --shade-g3-l3-scale: 51 !important; }
       [data-ed="glass-m26p"] { font-family: "Merriweather", serif !important; font-weight: 600 !important; }
       [data-ed="glass-0r68"] { font-family: "Merriweather", serif !important; font-weight: 600 !important; }
       [data-ed="img-o1jv"] { --riso-photo: url(#riso-photo) !important; }
@@ -1055,7 +1098,7 @@
       [data-ed="earlier-grid-p1nk"] { translate: 0rem -0.255rem !important; width: 57.4422rem !important; max-width: none !important; height: 18.6573rem !important; }
       [data-ed="ux-gqo9"] { translate: 0rem -0.8253rem !important; }
       [data-ed="hello-suv8"] { translate: 0rem 1.6802rem !important; font-family: "Merriweather", serif !important; font-size: 1.0204rem !important; }
-      [data-ed="img-axb1"] { translate: -2.5503rem -7.7449rem !important; }
+      [data-ed="img-axb1"] { translate: -2.3114rem -5.1114rem !important; }
     }
     @media (prefers-contrast: no-preference) {
       :root { --ink-c: #e6fbff !important; --ink-m: #fbf6fa !important; --riso-ink: #3535a5 !important; }
@@ -1830,23 +1873,256 @@
   })();
 </script>
 
-<script>
-  /* The grid is body::before, and the editor pins body's height per width (tuned by hand), so content that is nudged lower (the footer) can run past the
-     end of the grid. Measure how far and lengthen the grid by that much (--grid-extra), so it always covers the whole page. */
-  (function () {
-    var root = document.documentElement, raf = 0;
-    function fit() {
-      raf = 0; root.style.setProperty('--grid-extra', '0px');
-      var extra = Math.ceil(Math.max(0, root.scrollHeight - document.body.getBoundingClientRect().bottom - window.scrollY));
-      root.style.setProperty('--grid-extra', extra + 'px');
+/* Leaf shadows ("sticky shadows"). Three groups of leaf shadows with different blur, opacity and sway, partly hidden by a slowly changing cell pattern.
+   Every number is a --shade-* token on :root (see the token block): the editor changes them and calls window.ct907Shadows.refresh().
+   How it works: each group's leaves are drawn once onto a canvas (black silhouette, blurred) and uploaded as a texture; one fixed WebGL canvas, drawn at half
+   resolution and at --shade-fps, moves each group a few pixels (sway), and hides parts of the leaves with the cell pattern, computed per pixel. Nothing is
+   redrawn for scrolling. Reduced motion (the toggle or the OS) draws one still frame; dark mode, increased contrast and forced colours draw nothing. */
+(function () {
+  'use strict';
+  var root = document.documentElement, cv = document.createElement('canvas');
+  cv.id = 'shades'; cv.setAttribute('aria-hidden', 'true'); cv.style.display = 'none'; document.body.appendChild(cv);
+  var NATIVE = 'filter' in CanvasRenderingContext2D.prototype, RENDER = .5, MARGIN = 150, NG = 3, NL = 4, STATIC_T = 9;
+  var MOTION = [[17, 23, 0], [23, 31, 2.1], [31, 41, 4.2]];   // per group: sway period, drift period (seconds), phase
+  var VS = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}';
+  var FS = '#version 300 es\nprecision highp float;\n' +
+    'uniform vec2 uView; uniform float uScale,uTime,uStrength,uCell,uHole,uMstr,uSoft;\n' +
+    'uniform sampler2D uT0,uT1,uT2; uniform vec4 uA[3],uB[3],uC[3];\n' +   // A: pivot x,y (px), unused, sway. B: drift x,y, texture width, height (px). C: opacity, mask x, mask y, texture margin (px)
+    'out vec4 o;\n' +
+    'vec2 h22(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}\n' +
+    'float h21(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}\n' +
+    // A cell pattern (Voronoi): every cell has a seed that wanders, a slow fade rhythm of its own, and a presence that comes and goes, so the number of
+    // seeds in play changes over time. Cell values are blended with weights that fall off smoothly with distance (a soft minimum), so there is no border
+    // to cut along; a fading seed's weight shrinks smoothly and its neighbours take over. The search covers 5x5 cells, wide enough that no cell outside
+    // it can matter (a narrower one cut straight edges along cell boundaries). uSoft sets how far the blending reaches.
+    'float cells(vec2 q,float t){\n' +
+    '  vec2 ip=floor(q),fp=fract(q); float D[25],V[25],A[25],dm=9.; int n=0;\n' +
+    '  for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){\n' +
+    '    vec2 g=vec2(float(i),float(j)),id=ip+g,r=h22(id); float ph=h21(id);\n' +
+    '    vec2 pos=.5+.35*sin(t*.4+6.2831*r);\n' +
+    '    float d=length(g+pos-fp);\n' +
+    '    A[n]=smoothstep(.25,.75,.5+.5*sin(t*.12+6.2831*ph));\n' +
+    '    D[n]=d; V[n]=.5+.5*sin(t*.5*(.6+ph)+6.2831*h21(id+7.7)); dm=min(dm,d); n++;\n' +
+    '  }\n' +
+    '  float k=4.+30.*pow(1.-uSoft,1.5),sw=0.,sv=0.;\n' +
+    '  for(int m=0;m<25;m++){float w=A[m]*exp(-k*(D[m]-dm)); sw+=w; sv+=w*V[m];}\n' +
+    '  float v=sw>1e-4?sv/sw:.5;\n' +
+    '  return clamp(.5+(v-.5)*mix(1.,2.2,uSoft),0.,1.);}\n' +
+    'float layer(sampler2D T,vec4 A,vec4 B,vec4 C,vec2 p){\n' +
+    '  vec2 u=p-B.xy-A.xy; float cs=cos(-A.w),ss=sin(-A.w); u=vec2(cs*u.x-ss*u.y,ss*u.x+cs*u.y); u+=A.xy;\n' +    // undo the drift, then the sway about the pivot
+    '  vec2 uv=(u+C.w)/B.zw; if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return 0.;\n' +                                // the texture is the screen plus a margin C.w
+    '  float a=texture(T,uv).a; if(a<.002)return 0.;\n' +
+    '  float v=cells(p/uCell+C.yz,uTime);\n' +
+    '  float hw=.05+.3*uSoft; float m=smoothstep(uHole-hw,uHole+hw,v);\n' +
+    '  return a*C.x*uStrength*mix(1.-uMstr,1.,m);}\n' +
+    'void main(){\n' +
+    '  vec2 p=vec2(gl_FragCoord.x,uView.y*uScale-gl_FragCoord.y)/uScale;\n' +
+    '  float t=1.;\n' +
+    '  t*=1.-clamp(layer(uT0,uA[0],uB[0],uC[0],p),0.,1.);\n' +
+    '  t*=1.-clamp(layer(uT1,uA[1],uB[1],uC[1],p),0.,1.);\n' +
+    '  t*=1.-clamp(layer(uT2,uA[2],uB[2],uC[2],p),0.,1.);\n' +
+    '  o=vec4(0.,0.,0.,1.-t);}\n';
+  var gl = null, U = {}, tex = [], cfg = null, sils = {}, st = [], tm = STATIC_T, raf = 0, last = 0, vsig = '';
+  for (var i = 0; i < NG; i++) st.push({ p1: 0, p2: 0, sig: '', W: 1, H: 1 });
+
+  function mq(q) { return !!(window.matchMedia && matchMedia(q).matches); }
+  function motionOn() { return root.getAttribute('data-motion') !== 'reduced'; }
+  function viewW() { return cv.clientWidth || innerWidth; }   // the canvas's own size (see the CSS): steady while a phone's address bar moves
+  function viewH() { return cv.clientHeight || innerHeight; }
+  function baseWidth() { return Math.max(.9 * Math.min(viewW(), viewH()), 380); }   // CSS px width of a leaf at 100%
+  function num(cs, n, d) { var v = parseFloat(cs.getPropertyValue(n)); return isFinite(v) ? v : d; }
+  function str(cs, n) { var v = cs.getPropertyValue(n).trim(); var m = v.match(/^(["'])(.*)\1$/); return m ? m[2] : v; }
+
+  function readConfig() {
+    var cs = getComputedStyle(root);
+    var c = { on: num(cs, '--shade-on', 1) > 0, fps: Math.max(1, Math.min(60, num(cs, '--shade-fps', 10))), strength: num(cs, '--shade-strength', .65),
+              pauseScroll: num(cs, '--shade-scroll-pause', 0) > 0, cell: Math.max(20, num(cs, '--shade-cell', 240)), hole: num(cs, '--shade-hole', .35), mask: num(cs, '--shade-mask', .85),
+              soft: Math.max(0, Math.min(1, num(cs, '--shade-soft', .75))), mspeed: num(cs, '--shade-mask-speed', .6), groups: [] };
+    var img = str(cs, '--shade-image');
+    for (var g = 1; g <= NG; g++) {
+      var p = '--shade-g' + g + '-', G = { size: num(cs, p + 'size', 100), blur: num(cs, p + 'blur', 0), op: num(cs, p + 'op', .1), sway: num(cs, p + 'sway', 1),
+        speed: Math.max(.05, num(cs, p + 'speed', 1)), area: num(cs, p + 'area', 0), image: str(cs, p + 'image') || img, leaves: [] };
+      for (var l = 1; l <= NL; l++) {
+        var q = p + 'l' + l + '-', sc = num(cs, q + 'scale', 0);
+        if (sc > 0) G.leaves.push({ x: num(cs, q + 'x', 50), y: num(cs, q + 'y', 50), rot: num(cs, q + 'rot', 0), scale: sc });
+      }
+      c.groups.push(G);
     }
-    function later() { if (!raf) raf = requestAnimationFrame(fit); }
-    window.addEventListener('load', later); window.addEventListener('resize', later);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
-    if (window.ResizeObserver) new ResizeObserver(later).observe(document.body);
-    later();
-  })();
+    return c;
+  }
+
+  /* ---------- The shadow shape ---------- */
+  /* The picture's own transparency if it has any; otherwise everything that differs from the background colour (found from the picture's border), so a leaf on a
+     plain white or black background works too. Always pure black. */
+  function silhouette(img) {
+    var N = 900, ar = img.naturalHeight / img.naturalWidth;
+    var w = ar > 1 ? Math.max(1, Math.round(N / ar)) : N, h = ar > 1 ? N : Math.max(1, Math.round(N * ar));
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h), p = d.data, i, hasAlpha = false, br = 0, bg = 0, bb = 0;
+    for (i = 3; i < p.length; i += 4) if (p[i] < 250) { hasAlpha = true; break; }
+    if (!hasAlpha) {
+      var R = [], Gc = [], B = [], px = function (xx, yy) { var o = (yy * w + xx) * 4; R.push(p[o]); Gc.push(p[o + 1]); B.push(p[o + 2]); };
+      for (i = 0; i < w; i += 5) { px(i, 0); px(i, h - 1); }
+      for (i = 0; i < h; i += 5) { px(0, i); px(w - 1, i); }
+      var med = function (a) { a.sort(function (m, n) { return m - n; }); return a[a.length >> 1]; };
+      br = med(R); bg = med(Gc); bb = med(B);
+    }
+    for (i = 0; i < p.length; i += 4) {
+      if (!hasAlpha) {
+        var dist = Math.max(Math.abs(p[i] - br), Math.abs(p[i + 1] - bg), Math.abs(p[i + 2] - bb)) / 255, t = Math.max(0, Math.min(1, (dist - .08) / .2));
+        p[i + 3] = t * t * (3 - 2 * t) * 255;
+      }
+      p[i] = p[i + 1] = p[i + 2] = 0;
+    }
+    x.putImageData(d, 0, 0);
+    return c;
+  }
+  function loadSil(url) {
+    sils[url] = 'loading';
+    var img = new Image();
+    img.onload = function () { try { sils[url] = silhouette(img); } catch (e) { sils[url] = false; } vsig = ''; refresh(); };
+    img.onerror = function () { sils[url] = false; };
+    img.src = url;
+  }
+  /* Without canvas blur (older Safari), shrink and enlarge: crude, but soft. */
+  function softCopy(src, dst, radius) {
+    var f = Math.max(1, radius * 1.1), s = document.createElement('canvas');
+    s.width = Math.max(1, Math.round(src.width / f)); s.height = Math.max(1, Math.round(src.height / f));
+    var sx = s.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(src, 0, 0, s.width, s.height);
+    var dx = dst.getContext('2d'); dx.imageSmoothingQuality = 'high'; dx.drawImage(s, 0, 0, dst.width, dst.height);
+  }
+
+  /* ---------- WebGL ---------- */
+  function shader(type, src) {
+    var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  function initGL() {
+    try {
+      gl = cv.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'low-power' });
+      if (!gl) return false;
+      var prog = gl.createProgram();
+      gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      gl.useProgram(prog);
+      ['uView', 'uScale', 'uTime', 'uStrength', 'uCell', 'uHole', 'uMstr', 'uSoft', 'uT0', 'uT1', 'uT2', 'uA', 'uB', 'uC'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+      for (var i = 0; i < NG; i++) {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+        tex.push(t); gl.uniform1i(U['uT' + i], i);
+      }
+      return true;
+    } catch (e) { gl = null; return false; }
+  }
+  function sizeCanvas() {
+    cv.width = Math.max(1, Math.round(viewW() * RENDER)); cv.height = Math.max(1, Math.round(viewH() * RENDER));
+    if (gl) gl.viewport(0, 0, cv.width, cv.height);
+  }
+
+  /* One texture per group: the screen plus a margin (so the sway never shows an edge), every leaf drawn at its own place, then blurred. */
+  function bake(g, i, sil) {
+    var vw = viewW(), vh = viewH(), Wb = baseWidth() * g.size / 100, s = st[i];
+    var tw = vw + 2 * MARGIN, th = vh + 2 * MARGIN, k = Math.min(1, 1280 / Math.max(tw, th));
+    var cw = Math.max(2, Math.ceil(tw * k)), ch = Math.max(2, Math.ceil(th * k));
+    var tmp = s.tmp || (s.tmp = document.createElement('canvas')), out = s.out || (s.out = document.createElement('canvas'));
+    tmp.width = out.width = cw; tmp.height = out.height = ch;
+    var x = tmp.getContext('2d'); x.clearRect(0, 0, cw, ch);
+    g.leaves.forEach(function (lf) {
+      var w = Wb * lf.scale / 100 * k, h = w * sil.height / sil.width;
+      x.save(); x.translate((lf.x / 100 * vw + MARGIN) * k, (lf.y / 100 * vh + MARGIN) * k); x.rotate(lf.rot * Math.PI / 180);
+      x.drawImage(sil, -w / 2, -h / 2, w, h); x.restore();
+    });
+    var ox = out.getContext('2d'); ox.clearRect(0, 0, cw, ch);
+    if (g.blur <= 0) ox.drawImage(tmp, 0, 0);
+    else if (NATIVE) { ox.filter = 'blur(' + (g.blur * k) + 'px)'; ox.drawImage(tmp, 0, 0); ox.filter = 'none'; }
+    else softCopy(tmp, out, g.blur * k);
+    s.W = tw; s.H = th;
+    gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, out);
+  }
+  /* Redo only the groups whose shape-affecting settings changed (a group's size, blur, image or any leaf), or all of them when the screen size changed. */
+  function bakeChanged() {
+    cfg.groups.forEach(function (g, i) {
+      var url = g.image, sil = sils[url];
+      if (sil === undefined) { loadSil(url); return; }
+      if (!sil || sil === 'loading') return;
+      var sig = JSON.stringify([g.size, g.blur, url, g.leaves, viewW(), viewH()]);
+      if (sig !== st[i].sig) { st[i].sig = sig; bake(g, i, sil); }
+    });
+  }
+
+  /* ---------- Drawing ---------- */
+  var UA = new Float32Array(12), UB = new Float32Array(12), UC = new Float32Array(12);
+  function draw() {
+    if (!gl || !cfg) return;
+    var sw = motionOn(), vw = viewW(), vh = viewH();
+    cfg.groups.forEach(function (g, i) {
+      var s = st[i], ph = MOTION[i][2], n = g.leaves.length, cx = vw / 2, cy = vh / 2;
+      var sway = sw ? g.sway * 1.2 * Math.PI / 180 * Math.sin(6.2831853 * s.p1 + ph) : 0;
+      var dx = sw ? g.sway * 12 * Math.sin(6.2831853 * s.p2 + ph) : 0, dy = sw ? g.sway * 5 * Math.cos(6.2831853 * s.p2 + ph * 1.7) : 0;
+      if (n) { cx = cy = 0; g.leaves.forEach(function (lf) { cx += lf.x / 100 * vw / n; cy += lf.y / 100 * vh / n; }); }
+      UA.set([cx, cy + .3 * baseWidth() * g.size / 100, 0, sway], i * 4);   // sways about a point just below its leaves
+      UB.set([dx, dy, s.W, s.H], i * 4);
+      UC.set([n ? g.op : 0, g.area * .41 + i * 7.3, g.area * .27 + i * 13.1, MARGIN], i * 4);
+    });
+    gl.uniform2f(U.uView, vw, vh); gl.uniform1f(U.uScale, cv.width / vw);
+    gl.uniform1f(U.uTime, tm); gl.uniform1f(U.uStrength, cfg.strength); gl.uniform1f(U.uCell, cfg.cell);
+    gl.uniform1f(U.uHole, cfg.hole); gl.uniform1f(U.uMstr, cfg.mask); gl.uniform1f(U.uSoft, cfg.soft);
+    gl.uniform4fv(U.uA, UA); gl.uniform4fv(U.uB, UB); gl.uniform4fv(U.uC, UC);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function active() { return !!(cfg && cfg.on && root.getAttribute('data-theme') !== 'dark' && !mq('(prefers-contrast: more)') && !mq('(forced-colors: active)')); }
+  /* Runs while motion is on, at --shade-fps (and not at all while the tab is hidden). With motion reduced it draws once per change: a still frame.
+     The timer sleeps between frames (at 10 fps the page is not woken 60 times a second). The shadows keep animating while the page scrolls; with --shade-scroll-pause: 1
+     nothing is drawn during a scroll (the browser already keeps the finished fixed canvas in place) and they carry on a moment after it stops, from where they were. */
+  var timer = 0, scrolling = false, scrollT = 0;
+  function schedule() { clearTimeout(timer); timer = setTimeout(function () { timer = 0; if (!raf) raf = requestAnimationFrame(tick); }, Math.max(0, 1000 / cfg.fps - 12)); }
+  function tick(now) {
+    raf = 0;
+    if (!active()) return;
+    if (motionOn()) {
+      if (scrolling && cfg.pauseScroll) { last = 0; return; }    // only with --shade-scroll-pause: asleep until the scroll ends (see below)
+      if (!last) last = now;                                    // first frame after a pause: no time has passed
+      if (now - last < 1000 / cfg.fps - 4) { raf = requestAnimationFrame(tick); return; }
+      var dt = Math.min(.5, (now - last) / 1000 || 0); last = now;
+      tm += dt * cfg.mspeed;
+      st.forEach(function (s, i) { s.p1 += dt * cfg.groups[i].speed / MOTION[i][0]; s.p2 += dt * cfg.groups[i].speed / MOTION[i][1]; });
+      draw(); schedule();
+    } else draw();
+  }
+  function requestDraw() { if (!raf && !timer) raf = requestAnimationFrame(tick); }
+  addEventListener('scroll', function () {
+    if (!cfg || !cfg.pauseScroll) return;                       // by default scrolling changes nothing here
+    scrolling = true; clearTimeout(scrollT);
+    scrollT = setTimeout(function () { scrolling = false; last = 0; requestDraw(); }, 200);
+  }, { passive: true });
+
+  /* Read the tokens again and bring everything in step. Called on load, on resize, when the theme or motion setting changes, and by the page editor after a change. */
+  function refresh() {
+    cfg = readConfig();
+    var on = active(); cv.style.display = on ? '' : 'none';
+    if (!on) return;
+    if (!gl && !initGL()) { cv.style.display = 'none'; return; }
+    var v = viewW() + 'x' + viewH();
+    if (v !== vsig) { vsig = v; sizeCanvas(); }
+    bakeChanged(); last = 0; requestDraw();
+  }
+  var rt = 0;
+  addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(refresh, 150); });
+  new MutationObserver(function () { refresh(); }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-motion'] });
+  window.ct907Shadows = { refresh: refresh };
+  refresh();
+})();
 </script>
+
 <!-- ===== editor decor: start (managed by /editor/; safe to hand-edit) ===== -->
 <img class="ed-deco ed-deco-afkx" src="assets/images/slow-food-album-cover-bba95e18.webp" alt="" aria-hidden="true" width="1200" height="1200">
 <!-- ===== editor decor: end ===== -->
