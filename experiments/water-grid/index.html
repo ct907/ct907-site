@@ -93,6 +93,10 @@
     <label><span>Calm down <b id="o-damp"></b></span> <input id="p-damp" type="range" min=".95" max=".998" step=".001" value=".974"></label>
     <label><span>Water layer opacity <b id="o-op"></b></span> <input id="p-op" type="range" min="0" max="1" step=".05" value="1"></label>
     <label title="How far the cursor must travel before it disturbs the surface again. Larger = calmer."><span>Skip distance <b id="o-skip"></b></span> <input id="p-skip" type="range" min="20" max="1500" step="10" value="20"></label>
+    <label title="Limit the water to a strip on one side of the screen"><span>Water area width <b id="o-wid"></b></span> <input id="p-wid" type="range" min="10" max="100" step="5" value="100"></label>
+    <label><span>Which side</span> <select id="p-side"><option value="right">Right</option><option value="left">Left</option></select></label>
+    <label title="How far the water fades out past the edge of its area"><span>Edge softness <b id="o-soft"></b></span> <input id="p-soft" type="range" min="0" max="50" step="5" value="15"></label>
+    <label title="1 = images move exactly like the grid. Higher = they bend more (parallax), which some people find harder to watch."><span>Image depth <b id="o-depth"></b></span> <input id="p-depth" type="range" min="1" max="2" step=".05" value="1.4"></label>
     <button id="p-motion" type="button" aria-pressed="false">Reduce motion</button>
 
     <hr>
@@ -111,17 +115,16 @@
   'use strict';
   var root = document.documentElement, cv = document.getElementById('water');
   var status = document.getElementById('p-status');
-  var P = { disp: 9, caus: .15, damp: .974, op: 1, skip: 20 };
+  var P = { disp: 9, caus: .15, damp: .974, op: 1, skip: 20, wid: 100, soft: 15, side: 'right', depth: 1.4 };
   var SC = 4;                       // CSS px per simulation cell
-  var DEPTH = 1.4;                  // water images bend 1.4x as much as the grid: they sit "deeper", which sells the depth
-  var gl = null, prog, tex, dtex, U = {};
+    var gl = null, prog, tex, dtex, U = {};
   var W = 0, H = 0, h, hp, buf, raf = 0, last = 0, acc = 0, frames = 0, awake = false;
   var STEP = 1000 / 60;
   var items = [], pageW = 1, pageH = 1;
 
   var VS = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}';
   var FS = '#version 300 es\nprecision highp float;\n' +
-    'uniform sampler2D uWave,uDecor; uniform vec2 uView,uPage; uniform float uDpr,uScroll,uCell,uLv,uLc,uDisp,uCaus,uHasDecor,uDepth;\n' +
+    'uniform sampler2D uWave,uDecor; uniform vec2 uView,uPage; uniform vec3 uRegion; uniform float uDpr,uScroll,uCell,uLv,uLc,uDisp,uCaus,uHasDecor,uDepth;\n' +
     'out vec4 o;\n' +
     // coverage of a printed line [0,w) repeating every uCell, antialiased by how fast q changes per pixel
     'float line(float q,float w){float d=mod(q,uCell);float aa=max(fwidth(q),1e-4);\n' +
@@ -130,7 +133,9 @@
     'void main(){\n' +
     '  vec2 f=vec2(gl_FragCoord.x,uView.y*uDpr-gl_FragCoord.y)/uDpr;\n' +
     '  vec4 s=texture(uWave,f/uView);\n' +
-    '  vec2 g=s.rg*2.-1.; float L=s.b*2.-1.;\n' +
+    '  float fx=f.x/uView.x, m=1.;\n' +
+    '  if(uRegion.y<.999){float e=uRegion.x>0.?fx-(1.-uRegion.y):uRegion.y-fx; m=smoothstep(-max(uRegion.z,.001),0.,e);}\n' +
+    '  vec2 g=(s.rg*2.-1.)*m; float L=(s.b*2.-1.)*m;\n' +
     '  vec2 pg=f+vec2(0.,uScroll);\n' +
     '  vec2 p=pg+g*uDisp;\n' +
     '  vec3 paper=vec3(1.,.992,.973), inkC=vec3(.902,.984,1.), inkM=vec3(.984,.965,.980);\n' +
@@ -180,7 +185,7 @@
       gl.linkProgram(prog);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
       gl.useProgram(prog);
-      ['uWave', 'uDecor', 'uView', 'uPage', 'uDpr', 'uScroll', 'uCell', 'uLv', 'uLc', 'uDisp', 'uCaus', 'uHasDecor', 'uDepth'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+      ['uWave', 'uDecor', 'uView', 'uPage', 'uDpr', 'uScroll', 'uCell', 'uLv', 'uLc', 'uDisp', 'uCaus', 'uHasDecor', 'uDepth', 'uRegion'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
       dtex = newTex(1);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
       tex = newTex(0);
@@ -243,7 +248,8 @@
     gl.uniform1f(U.uCell, 2.25 * rem);
     gl.uniform1f(U.uLv, 1); gl.uniform1f(U.uLc, 2);
     gl.uniform1f(U.uDisp, P.disp); gl.uniform1f(U.uCaus, P.caus);
-    gl.uniform1f(U.uHasDecor, items.length ? 1 : 0); gl.uniform1f(U.uDepth, DEPTH);
+    gl.uniform1f(U.uHasDecor, items.length ? 1 : 0); gl.uniform1f(U.uDepth, P.depth);
+    gl.uniform3f(U.uRegion, P.side === 'left' ? -1 : 1, P.wid / 100, P.soft / 100);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     frames++;
   }
@@ -260,8 +266,14 @@
 
   function wake() { if (!raf && gl && motionOn()) { awake = true; last = 0; raf = requestAnimationFrame(frame); } }
 
+  /* 1 inside the water area, falling to 0 past its soft edge (the same rule as the shader). */
+  function regionMask(cx) {
+    if (P.wid >= 99.9) return 1;
+    var w = P.wid / 100, fx = cx / innerWidth, e = P.side === 'left' ? w - fx : fx - (1 - w), z = Math.max(P.soft / 100, .001);
+    var t = Math.max(0, Math.min(1, (e + z) / z)); return t * t * (3 - 2 * t);
+  }
   function splash(cx, cy, amp, r) {
-    if (!gl || !motionOn()) return;
+    if (!gl || !motionOn() || regionMask(cx) < .05) return;
     var gx = cx / SC + 1, gy = cy / SC + 1, R = Math.ceil(r * 2.2), x, y, d2, i;
     for (y = Math.max(1, Math.floor(gy - R)); y <= Math.min(H - 2, Math.ceil(gy + R)); y++)
       for (x = Math.max(1, Math.floor(gx - R)); x <= Math.min(W - 2, Math.ceil(gx + R)); x++) {
@@ -399,7 +411,7 @@
     try { localStorage.setItem('ct907-motion', next); } catch (e) {}
     sync();
   });
-  [['disp', '', 'o-disp'], ['caus', '', 'o-caus'], ['damp', '', 'o-damp'], ['op', '', 'o-op'], ['skip', ' px', 'o-skip']].forEach(function (c) {
+  [['disp', '', 'o-disp'], ['caus', '', 'o-caus'], ['damp', '', 'o-damp'], ['op', '', 'o-op'], ['skip', ' px', 'o-skip'], ['wid', ' %', 'o-wid'], ['soft', ' %', 'o-soft'], ['depth', '', 'o-depth']].forEach(function (c) {
     var el = document.getElementById('p-' + c[0]), out = document.getElementById(c[2]);
     function apply() {
       P[c[0]] = parseFloat(el.value); out.textContent = ' ' + el.value + c[1];
@@ -408,6 +420,8 @@
     }
     el.addEventListener('input', apply); apply();
   });
+
+  document.getElementById('p-side').addEventListener('change', function (e) { P.side = e.target.value; draw(); });
 
   window.__water = { splash: splash, P: P, step: step, sampleLeaves: sampleLeaves, frames: function () { return frames; }, awake: function () { return awake; }, wake: wake };
   sync();
