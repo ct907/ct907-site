@@ -118,8 +118,23 @@
         m = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
       }
       d.setAttribute('data-motion', m);
-      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)'), set = function () { d.setAttribute('data-theme', q && q.matches ? 'dark' : 'light'); };
-      set(); if (q && q.addEventListener) q.addEventListener('change', set);   // follows the OS setting, also while the page is open
+      /* Colour theme: the visitor's saved choice (the Dark Mode toggle, key ct907-theme), else the OS setting, which it keeps following while the page is open.
+         <html data-theme-chosen> marks a choice, so an OS change no longer overrides it. The browser's theme-color tags follow the OS, so a manual choice rewrites them. */
+      var T = null; try { T = localStorage.getItem('ct907-theme'); } catch (e) {}
+      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      function paint(mode) {
+        d.setAttribute('data-theme', mode);
+        if (!d.hasAttribute('data-theme-chosen')) return;
+        var ms = document.querySelectorAll('meta[name="theme-color"]');
+        for (var i = 0; i < ms.length; i++) { ms[i].removeAttribute('media'); ms[i].setAttribute('content', mode === 'dark' ? '#13100e' : '#f2eeea'); }
+      }
+      window.ct907SetTheme = function (mode, remember) {
+        d.setAttribute('data-theme-chosen', '');
+        if (remember) { try { localStorage.setItem('ct907-theme', mode); } catch (e) {} }
+        paint(mode);
+      };
+      if (T === 'light' || T === 'dark') window.ct907SetTheme(T, false); else paint(q && q.matches ? 'dark' : 'light');
+      if (q && q.addEventListener) q.addEventListener('change', function () { if (!d.hasAttribute('data-theme-chosen')) paint(q.matches ? 'dark' : 'light'); });
     })();
   </script>
 
@@ -509,9 +524,14 @@
 
     /* ---------- reduce-motion toggle (top right of the page) ----------
        First thing in the tab order, so someone who needs it can reach it before anything moves. */
+    /* The two toggles (Reduce Motion first, so it stays first in the tab order, then Dark Mode) sit in one flex row at the top right. Both are .motion-toggle plates. */
+    .toggles {
+      position: absolute; top: .9rem; right: max(.9rem, calc(var(--pad) * .5)); z-index: 3;
+      display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .5rem;
+    }
+    :root:not(.js) .toggles { display: none; }
     .motion-toggle {
       --gx: .9em; --gy: .55em; --gr: 999px;
-      position: absolute; top: .9rem; right: max(.9rem, calc(var(--pad) * .5)); z-index: 3;
       display: inline-flex; align-items: center; gap: .6em;
       border: 0; margin: 0; font: 500 .8rem/1 var(--text); color: var(--c-ink); cursor: pointer;
     }
@@ -954,7 +974,8 @@
       #ux-portfolio { --blur: 2px !important; translate: 0rem -5.6631rem !important; }
       #ux-h { translate: 0rem -0.8253rem !important; --riso-yellow-x: -2px !important; --riso-yellow-y: -1px !important; --riso-magenta-a: 0.4 !important; --riso-magenta-x: 2px !important; --riso-magenta-y: 2.5px !important; --riso-yellow-a: 1 !important; }
       #between-h { translate: 0.0345rem 3.5693rem !important; --riso-yellow-x: -3px !important; --riso-yellow-y: -3px !important; --riso-magenta-a: 0.6 !important; --riso-yellow-a: 1 !important; --riso-magenta-y: 2px !important; --riso-ink: #3738b2 !important; }
-      #motion-toggle { translate: -5.6145rem 1.3213rem !important; font-family: "Merriweather", serif !important; }
+      .toggles { translate: -5.6145rem 1.3213rem !important; }
+      .toggles > button { font-family: "Merriweather", serif !important; }
       body { height: 291.2765rem !important; }
       .projects { translate: 0rem 1.1584rem !important; }
       p.hello.glass { translate: 0rem 1.6802rem !important; font-family: "Merriweather", serif !important; font-size: 1.0204rem !important; }
@@ -1024,9 +1045,14 @@
 </head>
 <body>
 
-<button type="button" id="motion-toggle" class="glass motion-toggle" aria-pressed="false">
-  <span class="sw" aria-hidden="true"></span>Reduce Motion
-</button>
+<div class="toggles">
+  <button type="button" id="motion-toggle" class="glass motion-toggle" aria-pressed="false">
+    <span class="sw" aria-hidden="true"></span>Reduce Motion
+  </button>
+  <button type="button" id="theme-toggle" class="glass motion-toggle" aria-pressed="false">
+    <span class="sw" aria-hidden="true"></span>Dark Mode
+  </button>
+</div>
 
 <header class="wrap hero">
   <p class="hello glass">Hello there, I'm&nbsp;<span class="wave" aria-hidden="true">👋</span></p>
@@ -1497,6 +1523,18 @@
     listen(fine, sync);
     listen(calm, sync);
     sync();
+  })();
+
+  /* ---------- colour theme toggle (Dark Mode, next to Reduce Motion) ----------
+     Flips <html data-theme> through ct907SetTheme (defined in <head>), which remembers the choice (key ct907-theme). aria-pressed means "dark".
+     Until the visitor has chosen, the theme follows the OS; the button also follows any other change of data-theme (the OS, the page editor's preview). */
+  (function () {
+    var root = document.documentElement, btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    function sync() { btn.setAttribute('aria-pressed', root.getAttribute('data-theme') === 'dark' ? 'true' : 'false'); }
+    sync();
+    btn.addEventListener('click', function () { if (window.ct907SetTheme) window.ct907SetTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); sync(); });
+    if (window.MutationObserver) new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   })();
 
   /* ---------- soft glass edges ----------

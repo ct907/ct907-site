@@ -283,6 +283,12 @@ editor for it (see `editor/README.md`).
 
 ## Frosted glass and the title animation
 
+- **Two toggles in one flex row (homepage and portfolio).** `.toggles` (absolute, top right) holds **Reduce Motion** then **Dark Mode**, both `.motion-toggle` plates (the class is kept; it
+  styles the switch). Reduce Motion stays first so it is still first in the tab order. The row, not the button, is the positioned element, so the editor's saved `translate` for the
+  old single button now sits on `.toggles` (and the Merriweather font on `.toggles > button`). **Dark Mode** is `aria-pressed` when dark. The choice is saved under `ct907-theme`
+  (`light`/`dark`; the motion toggle uses `ct907-motion`, same idea: shared between the two pages); until the visitor has chosen, the theme follows the OS. The head script owns
+  it: `window.ct907SetTheme(mode, remember)` sets `<html data-theme>` and `data-theme-chosen` (which stops an OS change overriding a choice) and rewrites the two `theme-color`
+  meta tags, which otherwise follow the OS only. The button watches `data-theme` (MutationObserver), so it also reflects an OS change and the page editor's Light/Dark preview.
 - **Link pills (`.arrow-link`) have no arrow any more, and are framed like the grid is printed.** The orange arrow (an `::before` mask) was removed on the homepage and
   the portfolio, so each label starts where the arrow was. The frame is two 1px rings: the border is the cyan plate (`--btn-ink-c`), and `::after` is the magenta plate
   (`--btn-ink-m`) registered 1px above it with `mix-blend-mode: multiply`, so the top and bottom split into a magenta line over a cyan one and the sides overlap into
