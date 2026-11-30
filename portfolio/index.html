@@ -125,14 +125,15 @@
       --riso-mask: url("/assets/images/paper-texture.webp");
       --riso-grain-size: 680px;
 
-      /* Dark mode DUOTONE for the headings (replaces the yellow / magenta hue shift there; light mode is untouched). In dark the heading text is the dark base ink
-         --riso-duo-ink and ONE plate behind it is the light shadow --riso-duo-shadow, offset by --riso-duo-x / -y at --riso-duo-a opacity, with the paper grain on it:
-         a dark print with a light shadow. Plain colours, only used in dark mode; --riso-duo-blur (unset = none) softens the shadow. */
-      --riso-duo-ink: #7d786b;
-      --riso-duo-shadow: #efe9d8;
-      --riso-duo-x: 2px;
-      --riso-duo-y: 2px;
-      --riso-duo-a: 1;
+      /* Dark mode MONOTONE for the headings (replaces the yellow / magenta hue shift there; light mode is untouched). In dark the heading text is ONE ink
+         --riso-duo-ink and ONE blurred plate behind it (--riso-duo-shadow, the same colour by default, offset --riso-duo-x / -y, opacity --riso-duo-a, blur --riso-duo-blur, with the paper grain on it):
+         a single-ink print with a soft bleed, no hue shift. Set the shadow to another colour and offsets for a duotone. Plain colours, only used in dark mode. */
+      --riso-duo-ink: #e6dcc0;
+      --riso-duo-shadow: #e6dcc0;
+      --riso-duo-x: 0px;
+      --riso-duo-y: 0px;
+      --riso-duo-a: .75;
+      --riso-duo-blur: 3px;
       /* Ink bleed: a small blur on the yellow and magenta plates only (the text stays sharp). Leave unset for none. */
       --riso-yellow-blur: .5px;
       --riso-magenta-blur: .8px;
