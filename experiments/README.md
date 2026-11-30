@@ -4,7 +4,7 @@ Standalone test pages. None is linked from the site, and each has `noindex`. The
 
 | Folder | What it is |
 | --- | --- |
-| `sticky-shadows-mask/` | **The one to look at.** Three groups of leaf shadows on the grid, each group a different blur, opacity and sway. A slowly changing cell pattern hides parts of the leaves. Leaves can be placed anywhere on the screen (drag them with "Move leaves on the page"). Drawn at 10 fps by default. |
+| `sticky-shadows-mask/` | **The one that shipped:** it is now on the homepage (see "Leaf shadows" in `CLAUDE.md`); this page is the standalone test bench. Three groups of leaf shadows on the grid, each group a different blur, opacity and sway. A slowly changing cell pattern hides parts of the leaves. Leaves can be placed anywhere on the screen (drag them with "Move leaves on the page"). Drawn at 10 fps by default. |
 | `sticky-shadows/` | An earlier, all-DOM version (one canvas per layer, CSS sway). Shadows can stay on screen or scroll with the page. |
 | `water-grid/` | The first idea: the grid distorted by the cursor like water. It made at least one tester feel nauseous when scrolling, so it is kept only for reference. |
 
