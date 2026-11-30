@@ -300,6 +300,37 @@ editor for it (see `editor/README.md`).
 - To check: at several widths, compare `document.body.getBoundingClientRect().height` with the footer's bottom (`footer.getBoundingClientRect().bottom + scrollY`); body should be
   a little taller, never shorter.
 
+## Leaf shadows ("sticky shadows", homepage only)
+
+- **What it is.** Three groups of leaf shadows (nearest sharpest, farthest largest and blurriest), each swaying a few pixels over 17-41 second cycles, partly hidden by a slowly
+  changing cell (Voronoi) mask. Lives on `index.html` only (it is decor, like the embeds: not copied to `portfolio/`). Reviewed first as `experiments/sticky-shadows-mask/`
+  (see `experiments/README.md`); the other two experiment pages are kept for reference. Picture: `assets/images/leaf-shadow.webp` (800px WebP with transparency, ~78KB).
+- **How it works.** The script at the end of `index.html` (before the editor decor block) adds `<canvas id="shades">` to `body` itself, so the static markup (and the editor's
+  position-keyed rules) never change. It bakes each group once (every leaf drawn at its own place, black silhouette, blurred, on a canvas the size of the screen plus a 150px margin),
+  uploads it as a texture, and one fixed WebGL2 canvas, drawn at half resolution at `--shade-fps` (default **10**), moves each group a little (sway) and hides parts with the cell mask
+  computed per pixel. Black at low alpha over the grid is a shadow (no blend mode). It sits at `z-index: -1` after `body::before` (the grid) and before `#fx` (the liquid layer), so it is
+  above the grid and below everything else; the grain stays on top. It is never redrawn for scrolling (so it cannot lag behind the page), and takes no clicks.
+- **Every number is a token** on `:root` (`--shade-on`, `-fps`, `-strength`, `-cell`, `-hole`, `-mask`, `-soft`, `-mask-speed`, `-image`; per group `--shade-gN-size|blur|op|sway|speed|area|image`;
+  per leaf slot `--shade-gN-lM-x|y|rot|scale`, with N = 1..3 groups and M = 1..4 slots; scale 0 = no leaf). x and y are % of the screen. The script re-reads them with
+  `window.ct907Shadows.refresh()` (on load, resize, a theme or motion change, and whenever the editor calls it from `renderLive`), and re-bakes only the groups whose size, blur,
+  image or leaves changed. Edit them in the editor (Page & background > Leaf shadows) or in the `:root` block; the editor keeps them out of its Design tokens list.
+- **Strength ships at .65, not 1.** The homepage's lightest text colour is the link colour #565028: with all three groups overlapping and nothing masked, strength 1 darkens the page
+  34% and that falls to 3.4:1; .65 is 24% darker and 4.6:1 (body text 5.5:1, labels 4.7:1). The editor shows this worst case live, against the page's own colours. Re-check it after
+  changing text colours, a group's opacity or the number of groups.
+- **Off when it should be.** Hidden in dark mode (a shadow on dark paper means nothing; the loop stops), for `prefers-contrast: more`, forced colours and print. Reduced motion (the toggle
+  or the OS) draws one still frame (no sway, mask frozen); the editor's preview is always in that state, so judge motion on the real page.
+- **The editor** (`shadowControls`, `showShadeHandles` in `editor/index.html`): sliders for every token, a contrast note, and **Place leaves on the page**, which injects numbered circles
+  into the preview (`#__ed_shade`, on `<html>` so body paths are untouched; the editor's own pointer and key handlers skip it via `inShade`). Dragging writes the leaf's x and y tokens
+  (rounded to .1%), rAF-coalesced. `#shades` is skipped in the editor's child lists like `#fx`.
+- **Image rules.** A PNG/WebP with real transparency is used as it is (its alpha is the shadow); an opaque picture is keyed against its border colour, so a leaf on plain white or
+  black also works (a textured background does not). The image must be same-origin (`getImageData`, and WebGL, refuse a tainted one). Every group uses `--shade-image` unless it sets its own.
+- **Cell mask notes.** Values are blended with soft-minimum weights over a **5x5** cell search (a 3x3 search cut straight edges along cell boundaries when seeds were fading). Higher
+  `--shade-soft` blends more and lowers the contrast of the pattern: raise `--shade-hole` or `--shade-mask` to compensate.
+- **Not measured:** a real GPU or phone (the headless run is software rendering, so its frame rate means nothing), Firefox, Safari (no canvas blur before 18-ish: a cruder shrink-and-enlarge
+  blur is the fallback). The shader costs 75 hash evaluations per pixel at half resolution; if a mid-range phone struggles, lower `--shade-fps` first, then the render scale (`RENDER`).
+- **Phones.** A leaf at 100% is `max(.9 x min(width, height), 380px)` wide, so on a phone leaves are about screen-width. Tokens can be set per width range in the editor if a phone needs fewer
+  or smaller leaves.
+
 ## Frosted glass and the title animation
 
 - **Two toggles in one flex row (homepage and portfolio).** `.toggles` (absolute, top right) holds **Reduce Motion** then **Dark Mode**, both `.motion-toggle` plates (the class is kept; it
