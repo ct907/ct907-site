@@ -459,23 +459,35 @@
       .arrow-link::after { display: none; }
     }
 
-    /* The words after a link drift in (from slightly lower-right and tilted) on hover/focus
-       and drift out again on leave. On touch screens they are simply always shown. */
-    .aside {
-      --gx: .8em; --gy: .3em; --gr: 999px;
-      display: inline-block; color: var(--c-ink);
-      opacity: 0; transform: translate(.9rem, .6rem) rotate(-8deg); transform-origin: left center;
-      transition: opacity .25s ease-in, transform .25s ease-in;
-      pointer-events: none;
+    /* The hero links are ONE pill that grows into a phrase. At rest the pill is orange (the button token --btn-rest). On hover or keyboard focus it extends to
+       take in the words that follow ("Design" becomes "Design by day,"), in normal word spacing, and the new part fades from the pill's orange to off-white, so it
+       reads as a word forming into a phrase, not as two boxes. Pressed, the whole pill turns blue (--glass-press). Tablet and phone (no hover) start in the hovered
+       state. The words are a span INSIDE the link, so the pill, its riso ring, the click target and the press colour are one element; the span is collapsed
+       (max-width 0) at rest and stretches to the pill's edge when open (negative margin + padding cover the pill's own padding). The span is not a .glass plate and
+       the liquid cursor layer ignores these links (see pick() in the script): it would pour a second orange tint over the gradient. */
+    .arrows .aside {
+      display: inline-block; white-space: nowrap; overflow: hidden;
+      --open: 6.5em;   /* the open width: just over each row's own text (set per row below), so the growth is spread over the whole transition */
+      max-width: 0; opacity: 0; padding: var(--gy) 0; margin: calc(-1 * var(--gy)) 0;
+      border-radius: 0 999px 999px 0;
+      background: linear-gradient(to right, transparent 0, var(--btn-hover) 88%);   /* --btn-hover: the themed off-white */
+      transition: max-width .6s cubic-bezier(.3, .1, .2, 1), padding .6s cubic-bezier(.3, .1, .2, 1), margin .6s cubic-bezier(.3, .1, .2, 1), opacity .35s ease;
     }
-    .arrows li:hover .aside, .arrows li:focus-within .aside {
-      opacity: 1; transform: none; transition: opacity .22s ease-out, transform .22s ease-out;
+    .arrows .arrow-link:is(:hover, :focus-visible) .aside, :root[data-editing] .arrows .aside {   /* data-editing: the page editor's preview shows the open state */
+      max-width: var(--open); opacity: 1; padding-left: .3em; padding-right: var(--gx); margin-right: calc(-1 * var(--gx));
     }
-    @media (hover: none) { .aside { opacity: 1; transform: none; } }
-    :root[data-motion="reduced"] .aside { transform: none; transition: opacity .15s; }
-    @media (prefers-reduced-motion: reduce) {
-      :root:not(.js) .aside { transform: none; transition: opacity .15s; }
+    @media (hover: none) {
+      .arrows .aside { max-width: var(--open); opacity: 1; padding-left: .3em; padding-right: var(--gx); margin-right: calc(-1 * var(--gx)); }
     }
+    .arrows li:nth-child(1) .aside { --open: 4.55em; }
+    .arrows li:nth-child(2) .aside { --open: 5.3em; }
+    .arrows li:nth-child(3) .aside { --open: 6.5em; }
+    /* The global button rules (below, and later in the file) turn a hovered plate off-white, or transparent with the liquid cursor running. These links keep their
+       orange when hovered (only the extension fades to off-white) and turn blue when pressed: .glass in the selector makes them win over those rules whatever the order. */
+    :root .arrows a.arrow-link.glass:is(:hover, :focus-visible) { --fill: var(--btn-rest); }
+    :root .arrows a.arrow-link.glass:active { --fill: var(--glass-press); }
+    :root .arrows a.arrow-link.glass:active .aside { background: none; }
+    :root[data-motion="reduced"] .arrows .aside { transition: opacity .15s; }
 
     .portrait {
       --gx: .5rem; --gy: .5rem; --gr: 1.5rem;
@@ -881,10 +893,7 @@
       #quick-answers { translate: 0rem -0.9283rem !important; }
       .ed-image-yu7y { width: 18.9643rem !important; height: 17.7rem !important; translate: 0.0357rem 1.0357rem !important; }
       [data-ed="glass-78zx"] { font-size: 16px !important; }
-      [data-ed="aside-hb3n"] { translate: -0.9282rem 0rem !important; font-size: 16px !important; }
-      [data-ed="aside-9am6"] { translate: -1.5708rem 0rem !important; font-size: 16px !important; }
       [data-ed="glass-b61h"] { font-size: 16px !important; }
-      [data-ed="aside-4o20"] { font-size: 16px !important; translate: -1.5708rem 0rem !important; }
       [data-ed="glass-o4vf"] { font-size: 16px !important; }
       [data-ed="glass-m26p"] { font-size: 16px !important; }
       [data-ed="glass-0r68"] { font-size: 16px !important; }
@@ -919,12 +928,9 @@
       #projects-h { translate: 0rem -2.3528rem !important; }
       #qa-h { translate: 0rem -1.384rem !important; }
       .ed-image-yu7y { translate: 33.4948rem -22.8373rem !important; width: 18.4706rem !important; height: 17.2964rem !important; }
-      [data-ed="aside-hb3n"] { translate: -1.4532rem -0.2768rem !important; font-size: 1.1073rem !important; }
       [data-ed="glass-78zx"] { translate: 0rem -0.2768rem !important; font-size: 1.1073rem !important; }
       [data-ed="glass-b61h"] { font-size: 1.1073rem !important; }
       [data-ed="glass-o4vf"] { font-size: 1.1073rem !important; }
-      [data-ed="aside-4o20"] { font-size: 1.1073rem !important; translate: -1.5224rem 0rem !important; }
-      [data-ed="aside-9am6"] { font-size: 1.1073rem !important; translate: -1.5224rem 0rem !important; }
       [data-ed="glass-0r68"] { font-size: 1.1073rem !important; translate: 0rem 2.9758rem !important; }
       [data-ed="glass-m26p"] { font-size: 1.1073rem !important; translate: 0rem 2.9758rem !important; }
       [data-ed="small-8d0s"] { font-size: 1.1073rem !important; translate: 0rem -1.038rem !important; }
@@ -974,9 +980,6 @@
       [data-ed="img-j8or"] { --riso-photo: url(#riso-photo) !important; }
       [data-ed="img-3ueb"] { --riso-photo: url(#riso-photo) !important; }
       [data-ed="img-orbt"] { --riso-photo: url(#riso-photo) !important; }
-      [data-ed="aside-hb3n"] { translate: -1.581rem 0.051rem !important; }
-      [data-ed="aside-9am6"] { translate: -1.581rem 0.051rem !important; }
-      [data-ed="aside-4o20"] { translate: -1.581rem 0.051rem !important; }
       [data-ed="aka-t7lm"] { translate: 0rem 1.8572rem !important; }
       [data-ed="qa-1zjk"] { width: 43.591rem !important; max-width: none !important; height: 25.2976rem !important; }
       [data-ed="nav-fm5l"] { font-family: "Merriweather", serif !important; translate: 0rem -7.4997rem !important; }
@@ -1031,9 +1034,9 @@
   <p class="lede glass" data-ed="lede-akwa">Someone who does:</p>
 
   <ul class="arrows" data-ed="arrows-yr76">
-    <li><a class="glass arrow-link" href="#ux-portfolio" data-ed="glass-o4vf">Design</a><span class="aside glass" data-ed="aside-4o20">by day,</span></li>
-    <li><a class="glass arrow-link" href="#music-projects" data-ed="glass-b61h">Music</a><span class="aside glass" data-ed="aside-9am6">by night,</span></li>
-    <li><a class="glass arrow-link" href="#in-between" data-ed="glass-78zx">and Everything</a><span class="aside glass" data-ed="aside-hb3n">in Between.</span></li>
+    <li><a class="glass arrow-link" href="#ux-portfolio" data-ed="glass-o4vf">Design<span class="aside"> by day,</span></a></li>
+    <li><a class="glass arrow-link" href="#music-projects" data-ed="glass-b61h">Music<span class="aside"> by night,</span></a></li>
+    <li><a class="glass arrow-link" href="#in-between" data-ed="glass-78zx">and Everything<span class="aside"> in Between.</span></a></li>
   </ul>
 
   <div class="portrait glass" data-ed="portrait-v50x">
@@ -1362,7 +1365,7 @@
       var t = document.elementFromPoint(px, py);
       var g = t && t.closest ? t.closest('.glass') : null;
       if (g && getComputedStyle(g).opacity === '0') g = null;    // not revealed yet
-      if (g && isClickable(g)) el = g;                           // clickable: the orange/blue liquid
+      if (g && isClickable(g) && !g.closest('.arrows')) el = g;   // clickable: the orange/blue liquid (not the hero links: they tint themselves)
     }
 
     function measure(g) {   // the plate's shape in viewport px, including any rotation/scale

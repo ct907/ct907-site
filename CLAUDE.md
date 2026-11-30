@@ -289,6 +289,17 @@ editor for it (see `editor/README.md`).
   blue, exactly as the grid does. The multiply stays inside the plate (`.glass` forms its own stacking context). The inks sit between the grid's shipped pale inks and the
   full-strength reference. Increased contrast, forced colours and print get one solid `--rule` ring instead. The class keeps its old name because the editor's saved tweaks
   are keyed on `a.glass.arrow-link`. A plate with a border keeps a crisp edge (the soft-edge script skips it), which is what makes the frame show.
+- **Hero links are one pill that grows into a phrase (homepage).** At rest each pill is orange (`--fill: var(--glass-hover)`, the button token). On hover or keyboard focus it
+  extends to take in the words after it ("Design" becomes "Design by day,", normal word spacing) and the new part fades from the orange to off-white (a gradient on
+  `.aside`); pressed, the whole pill turns blue (`--glass-press`); tablet and phone (`hover: none`) start in the open state. The words are a `<span class="aside">` **inside** the
+  `<a>` (so pill, riso ring, click target and press colour are one element; the link's accessible name is "Design by day,"); at rest it is collapsed (`max-width: 0`) and
+  it stretches to the pill's edge when open (negative margin and padding cover the pill's own padding). It is not a `.glass` plate on purpose, and the liquid cursor layer
+  skips links inside `.arrows` (`pick()`), because its flat orange would pour over the gradient. `:root .arrows a.arrow-link:active` sets the blue so it works with the cursor
+  effect running. The page editor sets `data-editing` on the preview's `<html>` so its preview shows the open state (the page CSS keys on it). The old tweaks that moved the
+  sibling aside (`li:nth-child(n) > span.aside.glass { translate }`) were removed: they no longer match.
+  Each row's open width (`--open`, set per `li:nth-child` just above that row's text width: 4.55 / 5.3 / 6.5em) is what spreads the growth over the whole .6s transition; a
+  `max-width` far larger than the text finishes visibly early. **If you change an aside's words, re-measure it** (border-box width of the open span in em). Mid-transition the
+  aside's rounded end sits a few px inside the pill's end (its padding and margin grow with the width), so a thin peach rim shows for a moment; the end state is clean.
 - **Blur has two tokens.** `--blur` (4px) is for *clickable* plates (links and buttons) and `--blur-static` (24px) for
   every other frosted plate (headings, paragraphs, labels, the footer name…). One rule does it:
   `.glass:not(a, button) { --blur: var(--blur-static) }`, set on the plate itself so it also beats a `--blur`

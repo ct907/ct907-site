@@ -1142,7 +1142,7 @@ function onFrameLoad() {
   win = frame.contentWindow; doc = win.document; root = doc.documentElement;
   q('#empty').style.display = 'none';
   // Make the page a calm, static canvas: its own cursor effects, reveal-on-scroll and animations get in the way of editing.
-  root.setAttribute('data-motion', 'reduced'); root.classList.remove('fx'); applyTheme();
+  root.setAttribute('data-motion', 'reduced'); root.classList.remove('fx'); root.setAttribute('data-editing', ''); applyTheme();   // data-editing: the page shows the hero links open (see .arrows .aside)
   doc.querySelectorAll('.reveal').forEach((e) => e.classList.add('in'));
   const css = doc.createElement('style'); css.id = '__ed_css';
   css.textContent = '*,*::before,*::after{transition:none!important} html .ed-deco{pointer-events:auto!important} html [data-ed-gone],html [data-ed-del]{display:none!important} #fx{display:none!important} html{scroll-behavior:auto!important} .aside{opacity:1!important;transform:none!important;pointer-events:auto!important;transition:none!important}';
