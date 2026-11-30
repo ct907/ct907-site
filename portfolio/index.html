@@ -147,6 +147,37 @@
       --riso-photo-shift: 1px;
       --riso-photo-strength: .3;
 
+      /* Leaf shadows (the "sticky shadows"): three groups of leaf shadows on the grid, drawn by the script at the end of the page. All numbers are tokens so the editor can
+         change them (Page & background > Leaf shadows). Each group has a size (% of the leaf's base width), blur (px), opacity, sway strength and speed, and which part of the
+         cell mask it sees; each group holds four leaf slots with a position on the screen (x, y in % of the screen), rotation and size (%, 0 = no leaf in that slot).
+         --shade-strength multiplies every group's opacity: at 1 the three groups overlapping fully darken the page by 34% and the lighter link colour falls to 3.4:1,
+         so the page ships at .65 (about 24% darker at worst, 4.6:1). */
+      --shade-on: 1;                 /* 1 = on, 0 = off */
+      --shade-fps: 10;               /* redraws per second: low is calmer, cheaper, and looks hand-animated under the grain */
+      --shade-scroll-pause: 0;       /* 1 = hold the shadows still while the page scrolls (saves work on a weak phone); 0 = keep animating */
+      --shade-strength: .35;   /* the homepage runs at .7 (its editor block): this page is half as strong */
+      --shade-cell: 240;             /* the cell mask: cell size (px), how much is cut away (0-1), how completely (0-1), how soft the cell edges are (0-1), how fast it changes */
+      --shade-hole: .35;
+      --shade-mask: .85;
+      --shade-soft: .75;
+      --shade-mask-speed: .6;
+      --shade-image: "assets/images/leaf-shadow.webp";   /* a PNG or WebP with transparency (or a leaf on a plain background); --shade-gN-image overrides it per group */
+      --shade-g1-size: 100; --shade-g1-blur: 3; --shade-g1-op: 0.16; --shade-g1-sway: 1; --shade-g1-speed: 1; --shade-g1-area: 0;
+      --shade-g1-l1-x: 53.8; --shade-g1-l1-y: 30.6; --shade-g1-l1-rot: -8; --shade-g1-l1-scale: 100;
+      --shade-g1-l2-x: 86.2; --shade-g1-l2-y: 63; --shade-g1-l2-rot: 5; --shade-g1-l2-scale: 92;
+      --shade-g1-l3-x: 70; --shade-g1-l3-y: 92.1; --shade-g1-l3-rot: -2; --shade-g1-l3-scale: 85;
+      --shade-g1-l4-x: 62; --shade-g1-l4-y: 60; --shade-g1-l4-rot: 0; --shade-g1-l4-scale: 0;
+      --shade-g2-size: 105; --shade-g2-blur: 7; --shade-g2-op: 0.13; --shade-g2-sway: 1; --shade-g2-speed: 1; --shade-g2-area: 33;
+      --shade-g2-l1-x: 57.9; --shade-g2-l1-y: 22.8; --shade-g2-l1-rot: 10; --shade-g2-l1-scale: 100;
+      --shade-g2-l2-x: 90.2; --shade-g2-l2-y: 55.2; --shade-g2-l2-rot: -2; --shade-g2-l2-scale: 95;
+      --shade-g2-l3-x: 55.8; --shade-g2-l3-y: 90.9; --shade-g2-l3-rot: 6; --shade-g2-l3-scale: 88;
+      --shade-g2-l4-x: 50; --shade-g2-l4-y: 50; --shade-g2-l4-rot: 0; --shade-g2-l4-scale: 0;
+      --shade-g3-size: 110; --shade-g3-blur: 14; --shade-g3-op: 0.1; --shade-g3-sway: 1; --shade-g3-speed: 1; --shade-g3-area: 66;
+      --shade-g3-l1-x: 47.8; --shade-g3-l1-y: 38.3; --shade-g3-l1-rot: -1; --shade-g3-l1-scale: 104;
+      --shade-g3-l2-x: 78.1; --shade-g3-l2-y: 22.1; --shade-g3-l2-rot: -7; --shade-g3-l2-scale: 96;
+      --shade-g3-l3-x: 74.1; --shade-g3-l3-y: 83.6; --shade-g3-l3-rot: 4; --shade-g3-l3-scale: 90;
+      --shade-g3-l4-x: 50; --shade-g3-l4-y: 50; --shade-g3-l4-rot: 0; --shade-g3-l4-scale: 0;
+
       /* Graph-paper grid: one cell is 2rem, so it scales with the text */
       --cell: 2rem;
       --lv: 1px;
@@ -292,6 +323,17 @@
       background-image: url("/assets/images/paper-texture.webp");
       background-size: var(--grain-size) var(--grain-size);
     }
+    /* Leaf shadows: one fixed canvas the script adds, above the grid and under everything else (the grain stays on top). It is drawn at half resolution, never redrawn
+       for scrolling, and takes no clicks. Hidden in dark mode (a shadow on dark paper means nothing), for increased contrast, forced colours and print.
+       Its height is the LARGE viewport (100lvh), so scrolling a phone (address bar in or out) never resizes it and never makes the script redo its work. */
+    #shades { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; }   /* the large viewport: it does not change size when a phone's address bar slides away */
+    @media print, (forced-colors: active), (prefers-contrast: more) { #shades { display: none !important; } }
+    :root[data-theme="dark"] #shades { display: none !important; }
+    /* Leaf positions: the homepage's live values (its editor block), per width. Group opacities are the homepage's; --shade-strength above halves them. */
+    :root { --shade-g2-op: 0.2 ; --shade-g1-op: 0.19 ; --shade-g3-sway: 2.6 ; --shade-g3-area: 50 ; --shade-g2-speed: 1.65 ; --shade-g2-sway: 2.1 ; --shade-g1-sway: 1.5 ; --shade-g1-speed: 1.8 ; --shade-g1-area: 13 ; --shade-soft: 1 ; --shade-cell: 200 ; }
+    @media (max-width: 720px) { :root { --shade-g1-l1-x: 6.5 ; --shade-g1-l1-y: 76 ; --shade-g1-l3-x: 95.9 ; --shade-g1-l3-y: 70.1 ; --shade-g1-l2-x: 78.7 ; --shade-g1-l2-y: 90.2 ; --shade-g1-l2-rot: -27 ; --shade-g1-l3-rot: -20 ; --shade-g2-size: 85 ; --shade-g2-l1-x: 15.3 ; --shade-g2-l1-y: 86.7 ; --shade-g2-l2-x: 93.3 ; --shade-g2-l2-y: 87.4 ; --shade-g2-l3-x: 38.5 ; --shade-g2-l3-y: 91.3 ; --shade-g2-l2-rot: -42 ; --shade-g3-l3-x: 51.2 ; --shade-g3-l3-y: 86.8 ; --shade-g3-l2-x: 24.6 ; --shade-g3-l2-y: 92.4 ; --shade-g3-l1-x: 71.9 ; --shade-g3-l1-y: 97.1 ; } }
+    @media (min-width: 721px) and (max-width: 1099px) { :root { --shade-g2-l1-x: 14.8 ; --shade-g2-l1-y: 90.3 ; --shade-g1-size: 65 ; --shade-g1-l1-x: 76.7 ; --shade-g1-l1-y: 96.9 ; --shade-g1-l2-x: 92.1 ; --shade-g1-l2-y: 90.6 ; --shade-g2-l2-x: 86.3 ; --shade-g2-l2-y: 91.2 ; --shade-g1-l3-x: 3.9 ; --shade-g1-l3-y: 89.1 ; --shade-g2-size: 65 ; --shade-g2-l3-x: 26.9 ; --shade-g2-l3-y: 95.2 ; --shade-g3-size: 60 ; --shade-g3-l2-x: 85.2 ; --shade-g3-l2-y: 89.9 ; --shade-g3-l1-x: 33.2 ; --shade-g3-l1-y: 95 ; --shade-g3-l3-x: 81.5 ; --shade-g3-l3-y: 93 ; --shade-g1-l1-rot: -32 ; } }
+    @media (min-width: 1100px) { :root { --shade-g1-l1-x: 2.7 ; --shade-g1-l1-y: 85.9 ; --shade-g1-l1-scale: 71 ; --shade-g1-l1-rot: 5 ; --shade-g1-l2-x: 99.3 ; --shade-g1-l2-y: 72.8 ; --shade-g1-l2-rot: 5 ; --shade-g1-l2-scale: 88 ; --shade-g1-l3-x: 68.1 ; --shade-g1-l3-y: 92.9 ; --shade-g1-l3-scale: 77 ; --shade-g1-l3-rot: 15 ; --shade-g2-size: 80 ; --shade-g2-l1-scale: 73 ; --shade-g2-l1-x: 83 ; --shade-g2-l1-y: 91.1 ; --shade-g2-l1-rot: 5 ; --shade-g2-l2-scale: 81 ; --shade-g2-l2-x: 15 ; --shade-g2-l2-y: 89.1 ; --shade-g2-l2-rot: -20 ; --shade-g2-l3-scale: 71 ; --shade-g2-l3-x: 25.9 ; --shade-g2-l3-y: 94.2 ; --shade-g2-l3-rot: 39 ; --shade-g3-l1-x: 30 ; --shade-g3-l1-y: 88.2 ; --shade-g3-l1-scale: 73 ; --shade-g3-l2-x: 89.2 ; --shade-g3-l2-y: 83.7 ; --shade-g3-l2-scale: 74 ; --shade-g3-l2-rot: -2 ; --shade-g3-l3-x: 60.9 ; --shade-g3-l3-y: 83.7 ; --shade-g3-l3-scale: 51 ; } }
     /* Riso shift on headings: a yellow and a magenta ghost of the text, off-register in opposite directions and carrying
        the paper grain. The script at the bottom writes each heading's text into data-riso and measures --riso-dy.
        Browsers without the CSS the ghosts need (and no-JS) keep flat text-shadow plates instead. */
@@ -428,16 +470,10 @@
 
     /* ---------- sections ---------- */
     .block { padding-block: 2.6rem 3.4rem; }
-    /* A small riso shape above each heading, at every width (the homepage's decor shapes; its grey badge squares are gone). Pale at desktop,
-       full strength and a little smaller on tablets and phones, as there. */
-    .deco { display: block; height: auto; opacity: 1; pointer-events: none; user-select: none; }
-    #experience .deco { width: 4.8rem; }
-    #contact .deco { width: 6rem; }
-    @media (min-width: 1100px) {
-      .deco { opacity: .4; }
-      #experience .deco { width: 5.4rem; }
-      #contact .deco { width: 6.1rem; }
-    }
+    /* Section markers, as on the homepage: three abstract shapes in a row above each section heading (in the flow; net height zero, the negative top margin pulls the row
+       up into the section's own top padding). Faded to 40% at desktop width, full strength on tablets and phones. */
+    .section-mark { display: block; height: 2.4rem; width: auto; max-width: 100%; margin: -2.8rem 0 .4rem; pointer-events: none; user-select: none; }
+    @media (min-width: 1100px) { .section-mark { opacity: .4; } }
     h2 {
       --gx: .4em; --gy: .1em; --gr: .3em;
       font: 400 clamp(2.2rem, 7vw, 3rem)/1.25 var(--display);
@@ -578,6 +614,32 @@
       .glass { -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; }
       a.glass:hover, a.glass:focus-visible { outline: 2px solid Highlight; }
     }
+    /* Type scale of the homepage, in the same rem sizes it resolves to at each width (the root size is the same fluid value on both pages), so the two pages read alike:
+       title, sub-headline, body text, list items, links and labels. Section headings (h2) already matched. The body FACE is not touched: this page follows the typography
+       rule (Lora below 1100px), where the homepage's editor tweaks use Merriweather at every width. */
+    @media (max-width: 720px) {
+      h1 { font-size: 4.571rem; line-height: 1.1; }
+      .hero .lede { font-size: 1.714rem; line-height: 1.2; }
+      main p:not(.kicker):not(.label):not(.aka) { font-size: 1.143rem; line-height: 1.6; }
+      main .plain li, main .glance li { font-size: 1.143rem; line-height: 1.6; }
+      main p a, main li a { font-size: 1.143rem; }
+      .copy .kicker, .label { font-size: .918rem; line-height: 1; font-weight: 700; }
+    }
+    @media (min-width: 721px) and (max-width: 1099px) {
+      h1 { font-size: 5.81rem; line-height: 1.1; }
+      .hero .lede { font-size: 2.768rem; line-height: 1.2; }
+      main p:not(.kicker):not(.label):not(.aka) { font-size: 1.107rem; line-height: 1.6; }
+      main .plain li, main .glance li { font-size: 1.107rem; line-height: 1.6; }
+      main p a, main li a { font-size: 1.107rem; }
+      .copy .kicker, .label { font-size: .918rem; line-height: 1; font-weight: 700; }
+    }
+    @media (min-width: 1100px) {
+      .hero .lede { font-size: 1.837rem; line-height: 1.2; }
+      main p:not(.kicker):not(.label):not(.aka) { font-size: 1rem; line-height: 1.6; }
+      main .plain li, main .glance li { font-size: 1rem; line-height: 1.6; }
+      main p a, main li a { font-size: 1.2245rem; font-weight: 600; }
+      .copy .kicker, .label { font-size: .918rem; line-height: 1; font-weight: 700; }
+    }
   </style>
 </head>
 <body>
@@ -614,7 +676,7 @@
 
 <main>
   <section id="experience" class="block wrap reveal roles" aria-labelledby="exp-h">
-    <img class="deco" src="/assets/images/riso-shapes-deco-copy-4-3a9ac58e.webp" alt="" aria-hidden="true" width="495" height="111" loading="lazy">
+    <img class="section-mark" src="/assets/images/riso-shapes-deco-copy-4-3a9ac58e.webp" alt="" aria-hidden="true" width="495" height="111" loading="lazy">
     <h2 id="exp-h" class="glass">Experience</h2>
 
     <article class="role">
@@ -677,6 +739,7 @@
 
 
   <section id="about" class="block wrap reveal" aria-labelledby="about-h">
+    <img class="section-mark" src="/assets/images/riso-shapes-deco-copy-2-da6dac41.webp" alt="" aria-hidden="true" width="562" height="111" loading="lazy">
     <h2 id="about-h" class="glass">In more detail</h2>
     <div class="panel glass">
       <p>I'm a product and UX designer working on Singapore government digital services. Since January 2022 I have defined requirements and designed websites and web apps for government and public-sector clients, and since 2023 I have governed design systems and reviewed builds for usability, accessibility and search performance. At the National Heritage Board (NHB) I lead design and business analysis for a reusable gamification platform, and I am NHB's agency representative for GovTech's WISE suite. Before UX design I was a UX researcher at Nanyang Technological University (2018–2021), studying how passengers interact with AI in driverless vehicles.</p>
@@ -685,6 +748,7 @@
 
 
   <section id="how-i-work" class="block wrap reveal" aria-labelledby="how-h">
+    <img class="section-mark" src="/assets/images/riso-shapes-deco-copy-3-311b1aff.webp" alt="" aria-hidden="true" width="581" height="111" loading="lazy">
     <h2 id="how-h" class="glass">How I work</h2>
     <div class="panel glass">
       <ul class="plain">
@@ -699,6 +763,7 @@
 
 
   <section id="skills" class="block wrap reveal" aria-labelledby="skills-h">
+    <img class="section-mark" src="/assets/images/riso-shapes-deco-copy-4-3a9ac58e.webp" alt="" aria-hidden="true" width="495" height="111" loading="lazy">
     <h2 id="skills-h" class="glass">Skills and platforms</h2>
     <dl class="skills panel glass">
       <dt>Government platforms</dt>
@@ -716,6 +781,7 @@
 
 
   <section id="publications" class="block wrap reveal" aria-labelledby="pub-h">
+    <img class="section-mark" src="/assets/images/riso-shapes-deco-copy-2-da6dac41.webp" alt="" aria-hidden="true" width="562" height="111" loading="lazy">
     <h2 id="pub-h" class="glass">Publications from the research years</h2>
     <div class="panel glass">
       <ul class="plain refs">
@@ -727,13 +793,14 @@
 
 
   <section id="education" class="block wrap reveal" aria-labelledby="edu-h">
+    <img class="section-mark" src="/assets/images/riso-shapes-deco-copy-3-311b1aff.webp" alt="" aria-hidden="true" width="581" height="111" loading="lazy">
     <h2 id="edu-h" class="glass">Education</h2>
     <p class="note glass">Bachelor of Fine Arts in Product Design, Nanyang Technological University, 2014–2018.</p>
   </section>
 
 
   <section id="contact" class="block wrap reveal" aria-labelledby="contact-h">
-    <img class="deco" src="/assets/images/riso-shapes-deco-copy-2-da6dac41.webp" alt="" aria-hidden="true" width="562" height="111" loading="lazy">
+    <img class="section-mark" src="/assets/images/riso-shapes-deco-copy-4-3a9ac58e.webp" alt="" aria-hidden="true" width="495" height="111" loading="lazy">
     <h2 id="contact-h" class="glass">Contact</h2>
     <p class="note glass">I'm Tan Guan Yi, but please call me Chris.</p>
     <!-- The address stays out of the visible text on purpose: it is a button, not printed. TODO: add a LinkedIn link here once you have the URL. -->
@@ -956,6 +1023,763 @@
     window.ct907RisoInks = INKS; window.ct907RisoPhoto = apply;
     apply();
   })();
+</script>
+<script>
+  (function () {
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.12 });
+    els.forEach(function (e) { io.observe(e); });
+  })();
+
+  /* ---------- motion setting + cursor effects ----------
+     1. The "Reduce motion" toggle flips <html data-motion>, remembers the choice, and follows
+        the OS preference until the visitor has chosen.
+     2. With full motion on a mouse-type device, a frosted lens follows the cursor and hovering a
+        plate pours a tint out of the cursor that fills the plate like liquid (metaball).
+        Clickable plates: orange (hover) / blue (press), poured out of the cursor. Plates that
+        aren't clickable do nothing on hover. Reduced motion, touch, contrast modes: the plain
+        CSS tints are used instead. */
+  (function () {
+    var root = document.documentElement;
+    var KEY = 'ct907-motion';
+    var btn = document.getElementById('motion-toggle');
+    var stored = null;
+    try { stored = localStorage.getItem(KEY); } catch (e) {}
+
+    function mq(q) { return window.matchMedia ? window.matchMedia(q) : { matches: false }; }
+    function listen(m, fn) { if (m.addEventListener) m.addEventListener('change', fn); else if (m.addListener) m.addListener(fn); }
+    var osReduce = mq('(prefers-reduced-motion: reduce)');
+    var fine = mq('(hover: hover) and (pointer: fine)');
+    var calm = mq('(prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active)');
+    function reduced() { return root.getAttribute('data-motion') === 'reduced'; }
+
+    /* ----- tiny spring + helpers ----- */
+    function spring(v) { return { x: v, v: 0, t: v }; }
+    function step(s, h, k, c) { s.v += (k * (s.t - s.x) - c * s.v) * h; s.x += s.v * h; }
+    function rest(s, e) { return Math.abs(s.t - s.x) < e && Math.abs(s.v) < e; }
+    function n2(v) { return Math.round(v * 100) / 100; }
+    function put(node, key, val) { var c = node._c || (node._c = {}); if (c[key] === val) return; c[key] = val; node.setAttribute(key, val); }
+
+    /* ----- liquid cursor ----- */
+    var HOVER = { r: 255, g: 255, b: 255, a: 0.9 }, hoverTheme = null;   // off-white hover, clickable; read from --btn-hover-rgb / -a so the dark theme gets its own
+    function hoverCol() {
+      var k = root.getAttribute('data-theme') || 'light';
+      if (k !== hoverTheme) {
+        hoverTheme = k;
+        var cs = getComputedStyle(root), p = cs.getPropertyValue('--btn-hover-rgb').trim().split(/\s+/).map(Number), a = parseFloat(cs.getPropertyValue('--btn-hover-a'));
+        if (p.length === 3 && p.every(isFinite)) HOVER = { r: p[0], g: p[1], b: p[2], a: isFinite(a) ? a : 0.9 };
+      }
+      return HOVER;
+    }
+    var BLUE   = { r: 0, g: 180, b: 255, a: 0.2 };    // #00B4FF @ 20%  press, clickable
+    var layer, lens, svg, region, blurNode, flood, rect, dot;
+    var active = false, raf = 0, lastT = 0, pickAt = 0, bound = false;
+    var px = 0, py = 0, seen = false, pressed = false, needPick = false, el = null, R = 20, PAD = 36;
+    var cx = spring(0), cy = spring(0);                                   // the cursor puck
+    var bx = spring(0), by = spring(0), bw = spring(0), bh = spring(0), br = spring(0), ba = spring(0);   // the tint shape
+    var col = { r: 255, g: 255, b: 255, a: 0 }, colT = { r: 255, g: 255, b: 255, a: 0 };
+
+    function build() {
+      layer = document.createElement('div');
+      layer.id = 'fx';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.innerHTML =
+        '<div class="fx-lens"></div>' +
+        '<svg class="fx-goo" focusable="false"><defs>' +
+          '<filter id="fx-filter" filterUnits="userSpaceOnUse" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">' +
+            '<feGaussianBlur id="fx-blur" in="SourceGraphic" stdDeviation="8" result="b"/>' +
+            // alpha threshold: this is what makes nearby shapes fuse into one liquid blob
+            '<feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -14.5" result="m"/>' +
+            '<feFlood id="fx-flood" flood-color="#ffffff" flood-opacity="0" result="f"/>' +
+            '<feComposite in="f" in2="m" operator="in"/>' +
+          '</filter></defs>' +
+          '<g filter="url(#fx-filter)"><rect id="fx-rect" fill="#000"/><circle id="fx-dot" fill="#000"/></g>' +
+        '</svg>';
+      document.body.appendChild(layer);
+      lens = layer.querySelector('.fx-lens');
+      svg = layer.querySelector('svg');
+      region = document.getElementById('fx-filter');
+      blurNode = document.getElementById('fx-blur');
+      flood = document.getElementById('fx-flood');
+      rect = document.getElementById('fx-rect');
+      dot = document.getElementById('fx-dot');
+    }
+
+    function size() {
+      R = n2(parseFloat(getComputedStyle(root).fontSize) * 1.25);   // puck radius scales with the text
+      PAD = R * 1.8;
+      put(blurNode, 'stdDeviation', n2(R * 0.4));
+      lens.style.width = lens.style.height = (R * 2) + 'px';
+    }
+
+    function snap() {   // first sighting of the pointer: start there rather than flying in
+      cx.x = cx.t = bx.x = bx.t = px; cy.x = cy.t = by.x = by.t = py;
+      bw.x = bw.t = bh.x = bh.t = R * 2; br.x = br.t = R; ba.x = ba.t = 0;
+      cx.v = cy.v = bx.v = by.v = bw.v = bh.v = br.v = ba.v = 0;
+      col.a = 0;
+    }
+
+    function isClickable(g) { return g.matches('a, button'); }
+
+    function pick() {   // is the pointer on a clickable plate?
+      needPick = false; el = null;
+      if (!seen) return;
+      var t = document.elementFromPoint(px, py);
+      var g = t && t.closest ? t.closest('.glass') : null;
+      if (g && getComputedStyle(g).opacity === '0') g = null;    // not revealed yet
+      if (g && isClickable(g) && !g.closest('.arrows')) el = g;   // clickable: the orange/blue liquid (not the hero links: they tint themselves)
+    }
+
+    function measure(g) {   // the plate's shape in viewport px, including any rotation/scale
+      var r = g.getBoundingClientRect(), cs = getComputedStyle(g), a = 0, w = r.width, h = r.height;
+      if (cs.transform !== 'none') {
+        try {
+          var m = new DOMMatrixReadOnly(cs.transform);
+          a = Math.atan2(m.b, m.a);
+          if (Math.abs(a) > 0.0001) { var sc = Math.hypot(m.a, m.b); w = g.offsetWidth * sc; h = g.offsetHeight * sc; }
+        } catch (e) { a = 0; }
+      }
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: w, h: h, a: a,
+               r: parseFloat(cs.borderTopLeftRadius) || 0, click: g.matches('a, button') };
+    }
+
+    function draw() {
+      var w = Math.max(bw.x, 0), h = Math.max(bh.x, 0), r = Math.max(0, Math.min(br.x, w / 2, h / 2));
+      var x = bx.x, y = by.x;
+      put(rect, 'x', n2(x - w / 2)); put(rect, 'y', n2(y - h / 2));
+      put(rect, 'width', n2(w)); put(rect, 'height', n2(h)); put(rect, 'rx', n2(r));
+      put(rect, 'transform', 'rotate(' + n2(ba.x * 57.29578) + ' ' + n2(x) + ' ' + n2(y) + ')');
+      put(dot, 'cx', n2(cx.x)); put(dot, 'cy', n2(cy.x)); put(dot, 'r', R);
+      // only filter the area that matters (the shapes plus room for the blur)
+      var c = Math.abs(Math.cos(ba.x)), s = Math.abs(Math.sin(ba.x));
+      var hw = (w * c + h * s) / 2, hh = (w * s + h * c) / 2;
+      var x0 = Math.min(x - hw, cx.x - R) - PAD, y0 = Math.min(y - hh, cy.x - R) - PAD;
+      var x1 = Math.max(x + hw, cx.x + R) + PAD, y1 = Math.max(y + hh, cy.x + R) + PAD;
+      put(region, 'x', n2(x0)); put(region, 'y', n2(y0)); put(region, 'width', n2(x1 - x0)); put(region, 'height', n2(y1 - y0));
+      put(flood, 'flood-color', 'rgb(' + Math.round(col.r) + ',' + Math.round(col.g) + ',' + Math.round(col.b) + ')');
+      put(flood, 'flood-opacity', col.a.toFixed(3));
+      lens.style.transform = 'translate3d(' + n2(cx.x - R) + 'px,' + n2(cy.x - R) + 'px,0)';
+      svg.style.visibility = col.a < 0.002 ? 'hidden' : 'visible';
+    }
+
+    function frame(now) {
+      raf = 0;
+      if (!active) return;
+      var dt = Math.min(Math.max((now - lastT) / 1000, 0.001), 1 / 30); lastT = now;
+      if (needPick || now - pickAt > 120) { pickAt = now; pick(); }
+
+      var t = el ? measure(el) : null;
+      cx.t = px; cy.t = py;
+      if (t) {   // hovering a clickable plate: the tint shape springs out to fill it
+        var sq = pressed ? 0.965 : 1;                       // a little squish when pressed
+        bx.t = t.x; by.t = t.y; bw.t = t.w * sq; bh.t = t.h * sq;
+        br.t = Math.min(t.r, bw.t / 2, bh.t / 2); ba.t = t.a;
+        colT = pressed ? BLUE : hoverCol();
+      } else {   // nothing hovered: it pulls back into the cursor and fades out
+        bx.t = cx.x; by.t = cy.x; bw.t = bh.t = R * 2; br.t = R; ba.t = 0;
+        colT = { r: col.r, g: col.g, b: col.b, a: 0 };
+      }
+      if (col.a < 0.01 && colT.a > 0) { col.r = colT.r; col.g = colT.g; col.b = colT.b; }
+
+      // Springs: snappy and slightly elastic when filling a plate, softer and slower when it
+      // pulls back into the cursor, so the liquid visibly stretches before it lets go.
+      var K = t ? 200 : 110, C = t ? 19 : 14;
+      var n = Math.ceil(dt * 120), h = dt / n, i;   // fixed small sub-steps keep the springs stable
+      for (i = 0; i < n; i++) {
+        step(cx, h, 260, 26); step(cy, h, 260, 26);                    // puck: slightly lagging
+        step(bx, h, K, C); step(by, h, K, C); step(bw, h, K, C);
+        step(bh, h, K, C); step(br, h, K, C); step(ba, h, K, C);       // tint shape
+      }
+      var f = 1 - Math.exp(-dt * (t ? 14 : 6));
+      col.r += (colT.r - col.r) * f; col.g += (colT.g - col.g) * f;
+      col.b += (colT.b - col.b) * f; col.a += (colT.a - col.a) * f;
+      draw();
+
+      var still = rest(cx, 0.05) && rest(cy, 0.05) && rest(bx, 0.05) && rest(by, 0.05) && rest(bw, 0.05) &&
+                  rest(bh, 0.05) && rest(br, 0.05) && rest(ba, 0.0005) && Math.abs(col.a - colT.a) < 0.002;
+      if (!still || el) raf = requestAnimationFrame(frame);   // while on a clickable plate, keep following it
+    }
+    function kick() { if (active && !raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); } }
+
+    function onMove(e) {
+      if (!active || e.pointerType === 'touch') return;
+      px = e.clientX; py = e.clientY;
+      if (!seen) { seen = true; snap(); lens.classList.add('on'); }
+      needPick = true; kick();
+    }
+    function onDown(e) { if (active && e.button === 0 && e.pointerType !== 'touch') { pressed = true; kick(); } }
+    function onUp() { if (active && pressed) { pressed = false; kick(); } }
+    function onScroll() { if (active && seen) { needPick = true; kick(); } }
+    function onResize() { if (active) { size(); kick(); } }
+    function onLeave() { if (active) { seen = false; el = null; pressed = false; lens.classList.remove('on'); kick(); } }
+
+    function allowed() { return !reduced() && fine.matches && !calm.matches; }
+    function sync() {
+      var want = allowed();
+      if (want === active) return;
+      active = want;
+      if (want) {
+        if (!layer) build();
+        if (!bound) {
+          bound = true;
+          window.addEventListener('pointermove', onMove, { passive: true });
+          window.addEventListener('pointerdown', onDown, { passive: true });
+          window.addEventListener('pointerup', onUp, { passive: true });
+          window.addEventListener('pointercancel', onUp, { passive: true });
+          window.addEventListener('blur', onUp);
+          window.addEventListener('scroll', onScroll, { passive: true });
+          window.addEventListener('resize', onResize);
+          document.addEventListener('mouseout', function (e) { if (!e.relatedTarget) onLeave(); });
+        }
+        layer.style.display = '';
+        size();
+        root.classList.add('fx');
+      } else {
+        root.classList.remove('fx');
+        if (layer) layer.style.display = 'none';
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0; el = null; seen = false; pressed = false;
+        if (lens) lens.classList.remove('on');
+      }
+    }
+
+    /* ----- the toggle ----- */
+    function setMode(mode, remember) {
+      root.setAttribute('data-motion', mode);
+      if (btn) btn.setAttribute('aria-pressed', mode === 'reduced' ? 'true' : 'false');
+      if (remember) { stored = mode; try { localStorage.setItem(KEY, mode); } catch (e) {} }
+      sync();
+    }
+    if (btn) {
+      btn.setAttribute('aria-pressed', reduced() ? 'true' : 'false');
+      btn.addEventListener('click', function () { setMode(reduced() ? 'full' : 'reduced', true); });
+    }
+    // Until the visitor has chosen, keep following the OS setting if it changes.
+    listen(osReduce, function (e) { if (stored !== 'full' && stored !== 'reduced') setMode(e.matches ? 'reduced' : 'full', false); });
+    listen(fine, sync);
+    listen(calm, sync);
+    sync();
+  })();
+
+  /* ---------- colour theme toggle (Dark Mode, next to Reduce Motion) ----------
+     Flips <html data-theme> through ct907SetTheme (defined in <head>), which remembers the choice (key ct907-theme). aria-pressed means "dark".
+     Until the visitor has chosen, the theme follows the OS; the button also follows any other change of data-theme (the OS, the page editor's preview). */
+  (function () {
+    var root = document.documentElement, btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    function sync() { btn.setAttribute('aria-pressed', root.getAttribute('data-theme') === 'dark' ? 'true' : 'false'); }
+    sync();
+    btn.addEventListener('click', function () { if (window.ct907SetTheme) window.ct907SetTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); sync(); });
+    if (window.MutationObserver) new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  })();
+
+  /* ---------- soft glass edges ----------
+     The blur of each frosted plate fades from full strength to none across the last --edge (4px) of its
+     border. CSS can't feather along rounded corners and pill-shaped ends, so the plate's own outline is drawn as
+     an SVG (its exact size and corner radius, inset by half the edge and blurred by a quarter of it, so the
+     opacity runs from ~0% at the border to ~100% 4px in) and used as a mask-image, which fades both the
+     backdrop blur and the plate's fill. Plates with a visible border (the album card, the Artist Pages button)
+     keep their crisp edge; pictures that aren't links have no blur. Without script, or in contrast modes, plates keep a hard edge. */
+  (function () {
+    var root = document.documentElement;
+    if (!('maskImage' in root.style || 'webkitMaskImage' in root.style)) return;
+    var ro = window.ResizeObserver ? new ResizeObserver(function (list) { list.forEach(function (e) { paint(e.target); }); }) : null;
+    /* A plate whose size drifts a little (the title's weight cycle makes its text a few pixels wider and narrower, many times a
+       second) must NOT get a new mask image each time: a new data: image URL is decoded again, and Firefox shows the element
+       unmasked or blank until it has loaded, which flashes. So a mask is kept while the plate stays within 6% of the size it was
+       drawn for (it is stretched by mask-size: 100% 100%, which moves the 4px fade by about a tenth of a pixel), and a plate that
+       has stopped changing and isn't in an endless animation gets one exact repaint after 250ms. Anything that asks for a repaint on purpose
+       (paintAll: load, fonts, the editor) is always exact. */
+    function endless(g) {   // is something animating this plate for ever (the title's weight cycle)? a one-off animation, like the reveal, isn't
+      var a = g.getAnimations ? g.getAnimations() : [];
+      for (var i = 0; i < a.length; i++) { var t = a[i].effect && a[i].effect.getTiming && a[i].effect.getTiming(); if (t && t.iterations === Infinity) return true; }
+      return false;
+    }
+    function paint(g, exact) {
+      var cs = getComputedStyle(g), E = parseFloat(cs.getPropertyValue('--edge')) || 0;
+      var blur = cs.backdropFilter || cs.webkitBackdropFilter || 'none';
+      var border = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderRightWidth) + parseFloat(cs.borderBottomWidth) + parseFloat(cs.borderLeftWidth);
+      var w = g.offsetWidth, h = g.offsetHeight;
+      if (E <= 0 || blur === 'none' || border > 0 || w < 2 * E + 2 || h < 2 * E + 2) { if (g.style.getPropertyValue('--edge-mask')) g.style.removeProperty('--edge-mask'); return; }
+      var drawn = g.__edge;
+      if (!exact && drawn && g.style.getPropertyValue('--edge-mask') && Math.abs(w - drawn.w) <= .06 * drawn.w && Math.abs(h - drawn.h) <= .06 * drawn.h) {
+        clearTimeout(g.__edgeT);
+        if (!endless(g)) g.__edgeT = setTimeout(function () { paint(g, true); }, 250);
+        return;
+      }
+      var R = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, w / 2, h / 2), inset = E / 2;
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+        '<filter id="f" filterUnits="userSpaceOnUse" x="0" y="0" width="' + w + '" height="' + h + '"><feGaussianBlur stdDeviation="' + (E / 4) + '"/></filter>' +
+        '<rect x="' + inset + '" y="' + inset + '" width="' + (w - E) + '" height="' + (h - E) + '" rx="' + Math.max(R - inset, 0) + '" fill="#000" filter="url(#f)"/></svg>';
+      var url = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+      g.__edge = { w: w, h: h };
+      if (g.style.getPropertyValue('--edge-mask') !== url) g.style.setProperty('--edge-mask', url);   // only touch the DOM when the shape changed
+    }
+    function paintAll() {
+      var list = document.querySelectorAll('.glass');
+      for (var i = 0; i < list.length; i++) { paint(list[i], true); if (ro) ro.observe(list[i]); }
+    }
+    window.ct907Feather = paintAll;   // call again after plates are added or --edge / --blur change (the page editor does)
+    paintAll();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(paintAll);
+    window.addEventListener('load', paintAll);
+  })();
+
+  /* ---------- riso plates on headings ----------
+     The yellow and magenta ghosts of h1, h2 and the sub-headline are pseudo-elements that print a copy of the heading's text
+     (content: attr(data-riso)), so the copy has to be written down and kept current when the text changes (the page editor
+     retypes headings, and adds copies of them). Only done where the browser has the CSS the ghosts need; elsewhere the
+     headings keep flat text-shadow plates. The ghosts are laid out like a plain line of text, so where the real text sits lower
+     in its first line (the sub-headline's caret is raised and makes the line taller) the difference is measured and written
+     to --riso-dy. */
+  (function () {
+    if (!(window.CSS && CSS.supports && CSS.supports('color', 'rgb(from red r g b)') && (CSS.supports('mask-image', 'url(x)') || CSS.supports('-webkit-mask-image', 'url(x)')))) return;
+    var SEL = 'h1, h2, .lede', ro = window.ResizeObserver ? new ResizeObserver(function (l) { l.forEach(function (e) { nudge(e.target); }); }) : null;
+    function firstText(el) { var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.nodeValue.trim()) return w.currentNode; return null; }
+    function nudge(el) {
+      var tn = firstText(el); if (!tn || !el.isConnected) return;
+      var r = document.createRange(), i = tn.nodeValue.search(/\S/); r.setStart(tn, i); r.setEnd(tn, i + 1);
+      var rr = r.getClientRects()[0], hr = el.getBoundingClientRect(); if (!rr || !hr.height) return;
+      var cs = getComputedStyle(el), fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight); if (!(lh > 0)) lh = 1.2 * fs;
+      var dy = rr.top - (hr.top + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop) + (lh - rr.height) / 2);
+      var v = (Math.abs(dy) < .25 ? 0 : Math.round(dy * 100) / 100) + 'px';
+      if (el.style.getPropertyValue('--riso-dy') !== v) el.style.setProperty('--riso-dy', v);
+    }
+    function tag(el) {
+      var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!t) { if (el.hasAttribute('data-riso')) el.removeAttribute('data-riso'); return; }
+      if (el.getAttribute('data-riso') !== t) el.setAttribute('data-riso', t);
+      nudge(el); if (ro) ro.observe(el);
+    }
+    function tagAll(root) {
+      if (root.matches && root.matches(SEL)) tag(root);
+      var l = root.querySelectorAll ? root.querySelectorAll(SEL) : [];
+      for (var i = 0; i < l.length; i++) tag(l[i]);
+    }
+    tagAll(document);
+    function again() { var l = document.querySelectorAll('[data-riso]'); for (var i = 0; i < l.length; i++) nudge(l[i]); }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+    window.addEventListener('load', again);
+    if (!window.MutationObserver) return;
+    new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i], n = m.target, el = n.nodeType === 1 ? n : n.parentElement;
+        if (!el || (el.closest && el.closest('#fx'))) continue;
+        var h = el.closest && el.closest(SEL); if (h) tag(h);
+        for (var j = 0; j < m.addedNodes.length; j++) if (m.addedNodes[j].nodeType === 1) tagAll(m.addedNodes[j]);
+      }
+    }).observe(document.body, { childList: true, characterData: true, subtree: true });
+  })();
+
+  /* ---------- riso print on pictures ----------
+     The #riso-photo filter (below the footer) is a live version of the instantrisograph.com look, so pictures stay exactly as they are and the effect
+     can be switched on and tweaked in the editor (Page & background > Photo riso). It costs nothing while nothing uses it. This keeps the filter's
+     numbers in step with the --riso-photo-* tokens: the ink of each plate (names from the table, densities are that site's own), how far the plates
+     are shifted, and how much of the print is mixed with the original picture. The editor calls window.ct907RisoPhoto() after changing a token. */
+  (function () {
+    var INKS = {
+      fluorescent_pink: ['Fluorescent Pink', '#FF48B0', 0, 72, 31],
+      coral: ['Coral', '#FF8E91', 0, 44, 43],
+      fluorescent_orange: ['Fluorescent Orange', '#FF7477', 0, 55, 53],
+      red: ['Red', '#FF665E', 0, 60, 63],
+      orange: ['Orange', '#FF6C2F', 0, 58, 82],
+      sunflower: ['Sunflower', '#FFB511', 0, 29, 93],
+      yellow: ['Yellow', '#FFE800', 0, 9, 100],
+      light_lime: ['Light Lime', '#E3ED55', 10, 0, 60],
+      kelly_green: ['Kelly Green', '#67B346', 52, 0, 86],
+      seafoam: ['Seafoam', '#62C2B1', 53, 0, 33],
+      aqua: ['Aqua', '#5EC8E5', 49, 0, 11],
+      cornflower: ['Cornflower', '#62A8E5', 54, 10, 0],
+      blue: ['Blue', '#0078BF', 99, 22, 0],
+      flat_gold: ['Flat Gold', '#BB8B41', 6, 26, 97],
+      metallic_gold: ['Metallic Gold', '#AC936E', 22, 33, 68],
+      white: ['White', '#FFFFFF', 0, 0, 0],
+      black: ['Black', '#000000', 100, 100, 100]
+    };
+    var GAIN = { cyan: 1.1, magenta: 1.4, yellow: 1.1, black: .7 }, DIR = { cyan: [1, -1], magenta: [-1, -1], yellow: [1, 1], black: [-1, 1] };
+    var ID = { cyan: 'c', magenta: 'm', yellow: 'y', black: 'k' }, root = document.documentElement;
+    function put(id, name, v) { var e = document.getElementById(id); if (e && e.getAttribute(name) !== String(v)) e.setAttribute(name, v); }
+    function num(v) { return Math.round(v * 1e4) / 1e4; }
+    function apply() {
+      var cs = getComputedStyle(root), shift = parseFloat(cs.getPropertyValue('--riso-photo-shift')), mix = parseFloat(cs.getPropertyValue('--riso-photo-strength'));
+      if (!(shift >= 0)) shift = 2; if (!(mix >= 0)) mix = 1; mix = Math.min(1, mix);
+      for (var p in ID) {
+        var d = (INKS[cs.getPropertyValue('--riso-photo-' + p).trim()] || INKS.black).slice(2);
+        put('rp-m' + ID[p], 'values', d.map(function (v) { return num(-v * GAIN[p] / 100) + ' 0 0 0 1'; }).join(' ') + ' 0 0 0 0 1');
+        put('rp-o' + ID[p], 'dx', num(DIR[p][0] * shift)); put('rp-o' + ID[p], 'dy', num(DIR[p][1] * shift));
+      }
+      put('rp-mix', 'k2', num(1 - mix)); put('rp-mix', 'k3', num(mix));
+    }
+    window.ct907RisoInks = INKS; window.ct907RisoPhoto = apply;
+    apply();
+  })();
+
+  /* ---------- personal projects: the embeds ----------
+     Each <figure class="embed" data-embed="…"> already holds a working link card, so with no script (or no network) the visitor gets the card.
+     This only tops it up, from the one address in the card's own link:
+       github    a github.com/owner/repo link: language, stars, forks and last push are read from GitHub's public API in the visitor's browser
+                 (no token, so the API's 60 requests an hour per visitor IP apply: the answer is kept in localStorage for 6 hours and any
+                 failure just leaves the card as written). A description typed into the card wins; an empty one is filled from GitHub.
+       instagram an instagram.com/p/…, /reel/… or /tv/… link: a lazy iframe on that post's own embed page is laid over the card and fades in
+                 once loaded. Instagram draws everything inside it (header, picture, footer), so it can be sized, clipped, tilted and
+                 captioned from out here but not restyled; and it only loads when the browser is about to show it.
+     Anything else (a profile link, another site) stays a plain card.
+     Everything added here is marked (data-embed-live, data-filled, data-live) so it can be taken off again. The page editor uses two hooks:
+     ct907Embeds(root) hydrates the embeds in root (and does nothing to one it has already done; a changed link is done again), and
+     ct907EmbedClean(root) puts markup back as it was written, which is what the editor saves when it copies an embed or edits one. */
+  (function () {
+    var TTL = 6 * 3600 * 1000;
+    function words(el) { return (el && el.textContent || '').replace(/\s+/g, ' ').trim(); }
+    function compact(n) { return n >= 1000 ? (Math.round(n / 100) / 10) + 'k' : String(n); }
+
+    function clean(root) {
+      var i, l = root.querySelectorAll('iframe[data-embed-live]'), f = root.querySelectorAll('[data-filled]'), m = root.querySelectorAll('[data-gh][data-live]');
+      for (i = 0; i < l.length; i++) l[i].parentNode.removeChild(l[i]);
+      for (i = 0; i < f.length; i++) { f[i].textContent = ''; f[i].removeAttribute('data-filled'); }
+      for (i = 0; i < m.length; i++) { var n = m[i].querySelector('.n'); if (n) n.textContent = ''; m[i].setAttribute('hidden', ''); m[i].removeAttribute('data-live'); }
+    }
+
+    function instagram(fig, a) {
+      var m = /instagram\.com\/(?:[^\/?#]+\/)?(p|reels?|tv)\/([\w-]+)/i.exec(a.href), view = fig.querySelector('.embed-view');
+      if (!m || !view) return;
+      var f = document.createElement('iframe'), cap = words(fig.querySelector('.embed-cap'));
+      f.src = 'https://www.instagram.com/' + (/^reel/i.test(m[1]) ? 'reel' : m[1].toLowerCase()) + '/' + m[2] + '/embed/';
+      f.title = 'Instagram post' + (cap ? ': ' + cap : '');
+      f.loading = 'lazy'; f.allow = 'encrypted-media'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.setAttribute('scrolling', 'no'); f.setAttribute('data-embed-live', '');
+      f.addEventListener('load', function () { f.classList.add('on'); });
+      view.appendChild(f);
+    }
+
+    function fill(fig, d) {
+      function put(key, text) {
+        var box = fig.querySelector('[data-gh="' + key + '"]'), n = box && box.querySelector('.n');
+        if (!box || !n || text == null || text === '') return;
+        n.textContent = text; box.removeAttribute('hidden'); box.setAttribute('data-live', '');
+      }
+      var desc = fig.querySelector('[data-gh="desc"]');
+      if (desc && !words(desc) && d.description) { desc.textContent = d.description; desc.setAttribute('data-filled', ''); }
+      put('lang', d.language);
+      put('stars', d.stargazers_count > 0 ? compact(d.stargazers_count) : '');
+      put('forks', d.forks_count > 0 ? compact(d.forks_count) : '');
+      var when = d.pushed_at && new Date(d.pushed_at);
+      if (when && !isNaN(when)) put('updated', when.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }));
+    }
+
+    function github(fig, a, id) {
+      var m = /github\.com\/([\w.-]+)\/([\w.-]+)/i.exec(a.href);
+      if (!m) return;
+      var key = 'ct907-gh:' + m[1].toLowerCase() + '/' + m[2].toLowerCase(), hit = null;
+      try { hit = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+      if (hit && hit.d && Date.now() - hit.t < TTL) { fill(fig, hit.d); return; }
+      if (!window.fetch) return;
+      fetch('https://api.github.com/repos/' + m[1] + '/' + m[2], { headers: { Accept: 'application/vnd.github+json' } })
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (d) {
+          var keep = { description: d.description, language: d.language, stargazers_count: d.stargazers_count, forks_count: d.forks_count, pushed_at: d.pushed_at };
+          try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d: keep })); } catch (e) {}
+          if (fig.__embedKey === id) fill(fig, keep);   // not if the link was changed while this was on its way
+        })
+        .catch(function () {});
+    }
+
+    function hydrate(fig) {
+      var a = fig.querySelector('.embed-card[href]'), kind = fig.getAttribute('data-embed');
+      if (!a) return;
+      var id = kind + '|' + a.getAttribute('href');
+      if (fig.__embedKey === id) return;
+      if (fig.__embedKey) clean(fig);   // the link changed: take off what the old one added
+      fig.__embedKey = id;
+      if (kind === 'instagram') instagram(fig, a); else if (kind === 'github') github(fig, a, id);
+    }
+
+    function all(root) {
+      root = root || document;
+      if (root.matches && root.matches('.embed[data-embed]')) { hydrate(root); return; }
+      var figs = root.querySelectorAll('.embed[data-embed]');
+      for (var i = 0; i < figs.length; i++) hydrate(figs[i]);
+    }
+
+    window.ct907Embeds = all; window.ct907EmbedClean = clean;
+    all(document);
+  })();
+
+  /* ---------- Slow Food banner video ----------
+     Decorative, so it never needs to play: it starts when the banner is on screen and stops when it leaves, stays on its poster for reduced motion
+     and data saver, and the round button pauses or plays it (the visitor's choice wins over the automatic rules). Nothing downloads until it is
+     about to be seen (preload="none"). Without script it is just the poster. */
+  (function () {
+    var box = document.querySelector('.banner'); if (!box) return;
+    var v = box.querySelector('video'), btn = box.querySelector('.banner-pause'); if (!v || !btn) return;
+    var root = document.documentElement, seen = false, choice = '';   // choice: '' (automatic), 'on' or 'off' (the visitor's)
+    function calm() { return root.getAttribute('data-motion') === 'reduced' || (navigator.connection && navigator.connection.saveData) || document.hidden; }
+    function sync() {
+      var play = choice === 'off' ? false : seen && (choice === 'on' || !calm());
+      if (play && v.paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      else if (!play && !v.paused) v.pause();
+      box.toggleAttribute('data-paused', !play);   // an attribute, not a class: the editor keys its tweaks on classes and this state comes and goes. The button offers pause while it plays, play otherwise
+      btn.setAttribute('aria-label', play ? 'Pause the video' : 'Play the video');
+    }
+    btn.addEventListener('click', function () { choice = v.paused ? 'on' : 'off'; seen = true; sync(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; sync(); }, { threshold: 0.25 }).observe(box);
+    else { seen = true; sync(); }
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+    document.addEventListener('visibilitychange', sync);
+    sync();
+  })();
+</script>
+
+/* Leaf shadows ("sticky shadows"). Three groups of leaf shadows with different blur, opacity and sway, partly hidden by a slowly changing cell pattern.
+   Every number is a --shade-* token on :root (see the token block): the editor changes them and calls window.ct907Shadows.refresh().
+   How it works: each group's leaves are drawn once onto a canvas (black silhouette, blurred) and uploaded as a texture; one fixed WebGL canvas, drawn at half
+   resolution and at --shade-fps, moves each group a few pixels (sway), and hides parts of the leaves with the cell pattern, computed per pixel. Nothing is
+   redrawn for scrolling. Reduced motion (the toggle or the OS) draws one still frame; dark mode, increased contrast and forced colours draw nothing. */
+(function () {
+  'use strict';
+  var root = document.documentElement, cv = document.createElement('canvas');
+  cv.id = 'shades'; cv.setAttribute('aria-hidden', 'true'); cv.style.display = 'none'; document.body.appendChild(cv);
+  var NATIVE = 'filter' in CanvasRenderingContext2D.prototype, RENDER = .5, MARGIN = 150, NG = 3, NL = 4, STATIC_T = 9;
+  var MOTION = [[17, 23, 0], [23, 31, 2.1], [31, 41, 4.2]];   // per group: sway period, drift period (seconds), phase
+  var VS = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}';
+  var FS = '#version 300 es\nprecision highp float;\n' +
+    'uniform vec2 uView; uniform float uScale,uTime,uStrength,uCell,uHole,uMstr,uSoft;\n' +
+    'uniform sampler2D uT0,uT1,uT2; uniform vec4 uA[3],uB[3],uC[3];\n' +   // A: pivot x,y (px), unused, sway. B: drift x,y, texture width, height (px). C: opacity, mask x, mask y, texture margin (px)
+    'out vec4 o;\n' +
+    'vec2 h22(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}\n' +
+    'float h21(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}\n' +
+    // A cell pattern (Voronoi): every cell has a seed that wanders, a slow fade rhythm of its own, and a presence that comes and goes, so the number of
+    // seeds in play changes over time. Cell values are blended with weights that fall off smoothly with distance (a soft minimum), so there is no border
+    // to cut along; a fading seed's weight shrinks smoothly and its neighbours take over. The search covers 5x5 cells, wide enough that no cell outside
+    // it can matter (a narrower one cut straight edges along cell boundaries). uSoft sets how far the blending reaches.
+    'float cells(vec2 q,float t){\n' +
+    '  vec2 ip=floor(q),fp=fract(q); float D[25],V[25],A[25],dm=9.; int n=0;\n' +
+    '  for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){\n' +
+    '    vec2 g=vec2(float(i),float(j)),id=ip+g,r=h22(id); float ph=h21(id);\n' +
+    '    vec2 pos=.5+.35*sin(t*.4+6.2831*r);\n' +
+    '    float d=length(g+pos-fp);\n' +
+    '    A[n]=smoothstep(.25,.75,.5+.5*sin(t*.12+6.2831*ph));\n' +
+    '    D[n]=d; V[n]=.5+.5*sin(t*.5*(.6+ph)+6.2831*h21(id+7.7)); dm=min(dm,d); n++;\n' +
+    '  }\n' +
+    '  float k=4.+30.*pow(1.-uSoft,1.5),sw=0.,sv=0.;\n' +
+    '  for(int m=0;m<25;m++){float w=A[m]*exp(-k*(D[m]-dm)); sw+=w; sv+=w*V[m];}\n' +
+    '  float v=sw>1e-4?sv/sw:.5;\n' +
+    '  return clamp(.5+(v-.5)*mix(1.,2.2,uSoft),0.,1.);}\n' +
+    'float layer(sampler2D T,vec4 A,vec4 B,vec4 C,vec2 p){\n' +
+    '  vec2 u=p-B.xy-A.xy; float cs=cos(-A.w),ss=sin(-A.w); u=vec2(cs*u.x-ss*u.y,ss*u.x+cs*u.y); u+=A.xy;\n' +    // undo the drift, then the sway about the pivot
+    '  vec2 uv=(u+C.w)/B.zw; if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return 0.;\n' +                                // the texture is the screen plus a margin C.w
+    '  float a=texture(T,uv).a; if(a<.002)return 0.;\n' +
+    '  float v=cells(p/uCell+C.yz,uTime);\n' +
+    '  float hw=.05+.3*uSoft; float m=smoothstep(uHole-hw,uHole+hw,v);\n' +
+    '  return a*C.x*uStrength*mix(1.-uMstr,1.,m);}\n' +
+    'void main(){\n' +
+    '  vec2 p=vec2(gl_FragCoord.x,uView.y*uScale-gl_FragCoord.y)/uScale;\n' +
+    '  float t=1.;\n' +
+    '  t*=1.-clamp(layer(uT0,uA[0],uB[0],uC[0],p),0.,1.);\n' +
+    '  t*=1.-clamp(layer(uT1,uA[1],uB[1],uC[1],p),0.,1.);\n' +
+    '  t*=1.-clamp(layer(uT2,uA[2],uB[2],uC[2],p),0.,1.);\n' +
+    '  o=vec4(0.,0.,0.,1.-t);}\n';
+  var gl = null, U = {}, tex = [], cfg = null, sils = {}, st = [], tm = STATIC_T, raf = 0, last = 0, vsig = '';
+  for (var i = 0; i < NG; i++) st.push({ p1: 0, p2: 0, sig: '', W: 1, H: 1 });
+
+  function mq(q) { return !!(window.matchMedia && matchMedia(q).matches); }
+  function motionOn() { return root.getAttribute('data-motion') !== 'reduced'; }
+  function viewW() { return cv.clientWidth || innerWidth; }   // the canvas's own size (see the CSS): steady while a phone's address bar moves
+  function viewH() { return cv.clientHeight || innerHeight; }
+  function baseWidth() { return Math.max(.9 * Math.min(viewW(), viewH()), 380); }   // CSS px width of a leaf at 100%
+  function num(cs, n, d) { var v = parseFloat(cs.getPropertyValue(n)); return isFinite(v) ? v : d; }
+  function str(cs, n) { var v = cs.getPropertyValue(n).trim(); var m = v.match(/^(["'])(.*)\1$/); return m ? m[2] : v; }
+
+  function readConfig() {
+    var cs = getComputedStyle(root);
+    var c = { on: num(cs, '--shade-on', 1) > 0, fps: Math.max(1, Math.min(60, num(cs, '--shade-fps', 10))), strength: num(cs, '--shade-strength', .65),
+              pauseScroll: num(cs, '--shade-scroll-pause', 0) > 0, cell: Math.max(20, num(cs, '--shade-cell', 240)), hole: num(cs, '--shade-hole', .35), mask: num(cs, '--shade-mask', .85),
+              soft: Math.max(0, Math.min(1, num(cs, '--shade-soft', .75))), mspeed: num(cs, '--shade-mask-speed', .6), groups: [] };
+    var img = str(cs, '--shade-image');
+    for (var g = 1; g <= NG; g++) {
+      var p = '--shade-g' + g + '-', G = { size: num(cs, p + 'size', 100), blur: num(cs, p + 'blur', 0), op: num(cs, p + 'op', .1), sway: num(cs, p + 'sway', 1),
+        speed: Math.max(.05, num(cs, p + 'speed', 1)), area: num(cs, p + 'area', 0), image: str(cs, p + 'image') || img, leaves: [] };
+      for (var l = 1; l <= NL; l++) {
+        var q = p + 'l' + l + '-', sc = num(cs, q + 'scale', 0);
+        if (sc > 0) G.leaves.push({ x: num(cs, q + 'x', 50), y: num(cs, q + 'y', 50), rot: num(cs, q + 'rot', 0), scale: sc });
+      }
+      c.groups.push(G);
+    }
+    return c;
+  }
+
+  /* ---------- The shadow shape ---------- */
+  /* The picture's own transparency if it has any; otherwise everything that differs from the background colour (found from the picture's border), so a leaf on a
+     plain white or black background works too. Always pure black. */
+  function silhouette(img) {
+    var N = 900, ar = img.naturalHeight / img.naturalWidth;
+    var w = ar > 1 ? Math.max(1, Math.round(N / ar)) : N, h = ar > 1 ? N : Math.max(1, Math.round(N * ar));
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h), p = d.data, i, hasAlpha = false, br = 0, bg = 0, bb = 0;
+    for (i = 3; i < p.length; i += 4) if (p[i] < 250) { hasAlpha = true; break; }
+    if (!hasAlpha) {
+      var R = [], Gc = [], B = [], px = function (xx, yy) { var o = (yy * w + xx) * 4; R.push(p[o]); Gc.push(p[o + 1]); B.push(p[o + 2]); };
+      for (i = 0; i < w; i += 5) { px(i, 0); px(i, h - 1); }
+      for (i = 0; i < h; i += 5) { px(0, i); px(w - 1, i); }
+      var med = function (a) { a.sort(function (m, n) { return m - n; }); return a[a.length >> 1]; };
+      br = med(R); bg = med(Gc); bb = med(B);
+    }
+    for (i = 0; i < p.length; i += 4) {
+      if (!hasAlpha) {
+        var dist = Math.max(Math.abs(p[i] - br), Math.abs(p[i + 1] - bg), Math.abs(p[i + 2] - bb)) / 255, t = Math.max(0, Math.min(1, (dist - .08) / .2));
+        p[i + 3] = t * t * (3 - 2 * t) * 255;
+      }
+      p[i] = p[i + 1] = p[i + 2] = 0;
+    }
+    x.putImageData(d, 0, 0);
+    return c;
+  }
+  function loadSil(url) {
+    sils[url] = 'loading';
+    var img = new Image();
+    img.onload = function () { try { sils[url] = silhouette(img); } catch (e) { sils[url] = false; } vsig = ''; refresh(); };
+    img.onerror = function () { sils[url] = false; };
+    img.src = url;
+  }
+  /* Without canvas blur (older Safari), shrink and enlarge: crude, but soft. */
+  function softCopy(src, dst, radius) {
+    var f = Math.max(1, radius * 1.1), s = document.createElement('canvas');
+    s.width = Math.max(1, Math.round(src.width / f)); s.height = Math.max(1, Math.round(src.height / f));
+    var sx = s.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(src, 0, 0, s.width, s.height);
+    var dx = dst.getContext('2d'); dx.imageSmoothingQuality = 'high'; dx.drawImage(s, 0, 0, dst.width, dst.height);
+  }
+
+  /* ---------- WebGL ---------- */
+  function shader(type, src) {
+    var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  function initGL() {
+    try {
+      gl = cv.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'low-power' });
+      if (!gl) return false;
+      var prog = gl.createProgram();
+      gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      gl.useProgram(prog);
+      ['uView', 'uScale', 'uTime', 'uStrength', 'uCell', 'uHole', 'uMstr', 'uSoft', 'uT0', 'uT1', 'uT2', 'uA', 'uB', 'uC'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+      for (var i = 0; i < NG; i++) {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+        tex.push(t); gl.uniform1i(U['uT' + i], i);
+      }
+      return true;
+    } catch (e) { gl = null; return false; }
+  }
+  function sizeCanvas() {
+    cv.width = Math.max(1, Math.round(viewW() * RENDER)); cv.height = Math.max(1, Math.round(viewH() * RENDER));
+    if (gl) gl.viewport(0, 0, cv.width, cv.height);
+  }
+
+  /* One texture per group: the screen plus a margin (so the sway never shows an edge), every leaf drawn at its own place, then blurred. */
+  function bake(g, i, sil) {
+    var vw = viewW(), vh = viewH(), Wb = baseWidth() * g.size / 100, s = st[i];
+    var tw = vw + 2 * MARGIN, th = vh + 2 * MARGIN, k = Math.min(1, 1280 / Math.max(tw, th));
+    var cw = Math.max(2, Math.ceil(tw * k)), ch = Math.max(2, Math.ceil(th * k));
+    var tmp = s.tmp || (s.tmp = document.createElement('canvas')), out = s.out || (s.out = document.createElement('canvas'));
+    tmp.width = out.width = cw; tmp.height = out.height = ch;
+    var x = tmp.getContext('2d'); x.clearRect(0, 0, cw, ch);
+    g.leaves.forEach(function (lf) {
+      var w = Wb * lf.scale / 100 * k, h = w * sil.height / sil.width;
+      x.save(); x.translate((lf.x / 100 * vw + MARGIN) * k, (lf.y / 100 * vh + MARGIN) * k); x.rotate(lf.rot * Math.PI / 180);
+      x.drawImage(sil, -w / 2, -h / 2, w, h); x.restore();
+    });
+    var ox = out.getContext('2d'); ox.clearRect(0, 0, cw, ch);
+    if (g.blur <= 0) ox.drawImage(tmp, 0, 0);
+    else if (NATIVE) { ox.filter = 'blur(' + (g.blur * k) + 'px)'; ox.drawImage(tmp, 0, 0); ox.filter = 'none'; }
+    else softCopy(tmp, out, g.blur * k);
+    s.W = tw; s.H = th;
+    gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, out);
+  }
+  /* Redo only the groups whose shape-affecting settings changed (a group's size, blur, image or any leaf), or all of them when the screen size changed. */
+  function bakeChanged() {
+    cfg.groups.forEach(function (g, i) {
+      var url = g.image, sil = sils[url];
+      if (sil === undefined) { loadSil(url); return; }
+      if (!sil || sil === 'loading') return;
+      var sig = JSON.stringify([g.size, g.blur, url, g.leaves, viewW(), viewH()]);
+      if (sig !== st[i].sig) { st[i].sig = sig; bake(g, i, sil); }
+    });
+  }
+
+  /* ---------- Drawing ---------- */
+  var UA = new Float32Array(12), UB = new Float32Array(12), UC = new Float32Array(12);
+  function draw() {
+    if (!gl || !cfg) return;
+    var sw = motionOn(), vw = viewW(), vh = viewH();
+    cfg.groups.forEach(function (g, i) {
+      var s = st[i], ph = MOTION[i][2], n = g.leaves.length, cx = vw / 2, cy = vh / 2;
+      var sway = sw ? g.sway * 1.2 * Math.PI / 180 * Math.sin(6.2831853 * s.p1 + ph) : 0;
+      var dx = sw ? g.sway * 12 * Math.sin(6.2831853 * s.p2 + ph) : 0, dy = sw ? g.sway * 5 * Math.cos(6.2831853 * s.p2 + ph * 1.7) : 0;
+      if (n) { cx = cy = 0; g.leaves.forEach(function (lf) { cx += lf.x / 100 * vw / n; cy += lf.y / 100 * vh / n; }); }
+      UA.set([cx, cy + .3 * baseWidth() * g.size / 100, 0, sway], i * 4);   // sways about a point just below its leaves
+      UB.set([dx, dy, s.W, s.H], i * 4);
+      UC.set([n ? g.op : 0, g.area * .41 + i * 7.3, g.area * .27 + i * 13.1, MARGIN], i * 4);
+    });
+    gl.uniform2f(U.uView, vw, vh); gl.uniform1f(U.uScale, cv.width / vw);
+    gl.uniform1f(U.uTime, tm); gl.uniform1f(U.uStrength, cfg.strength); gl.uniform1f(U.uCell, cfg.cell);
+    gl.uniform1f(U.uHole, cfg.hole); gl.uniform1f(U.uMstr, cfg.mask); gl.uniform1f(U.uSoft, cfg.soft);
+    gl.uniform4fv(U.uA, UA); gl.uniform4fv(U.uB, UB); gl.uniform4fv(U.uC, UC);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function active() { return !!(cfg && cfg.on && root.getAttribute('data-theme') !== 'dark' && !mq('(prefers-contrast: more)') && !mq('(forced-colors: active)')); }
+  /* Runs while motion is on, at --shade-fps (and not at all while the tab is hidden). With motion reduced it draws once per change: a still frame.
+     The timer sleeps between frames (at 10 fps the page is not woken 60 times a second). The shadows keep animating while the page scrolls; with --shade-scroll-pause: 1
+     nothing is drawn during a scroll (the browser already keeps the finished fixed canvas in place) and they carry on a moment after it stops, from where they were. */
+  var timer = 0, scrolling = false, scrollT = 0;
+  function schedule() { clearTimeout(timer); timer = setTimeout(function () { timer = 0; if (!raf) raf = requestAnimationFrame(tick); }, Math.max(0, 1000 / cfg.fps - 12)); }
+  function tick(now) {
+    raf = 0;
+    if (!active()) return;
+    if (motionOn()) {
+      if (scrolling && cfg.pauseScroll) { last = 0; return; }    // only with --shade-scroll-pause: asleep until the scroll ends (see below)
+      if (!last) last = now;                                    // first frame after a pause: no time has passed
+      if (now - last < 1000 / cfg.fps - 4) { raf = requestAnimationFrame(tick); return; }
+      var dt = Math.min(.5, (now - last) / 1000 || 0); last = now;
+      tm += dt * cfg.mspeed;
+      st.forEach(function (s, i) { s.p1 += dt * cfg.groups[i].speed / MOTION[i][0]; s.p2 += dt * cfg.groups[i].speed / MOTION[i][1]; });
+      draw(); schedule();
+    } else draw();
+  }
+  function requestDraw() { if (!raf && !timer) raf = requestAnimationFrame(tick); }
+  addEventListener('scroll', function () {
+    if (!cfg || !cfg.pauseScroll) return;                       // by default scrolling changes nothing here
+    scrolling = true; clearTimeout(scrollT);
+    scrollT = setTimeout(function () { scrolling = false; last = 0; requestDraw(); }, 200);
+  }, { passive: true });
+
+  /* Read the tokens again and bring everything in step. Called on load, on resize, when the theme or motion setting changes, and by the page editor after a change. */
+  function refresh() {
+    cfg = readConfig();
+    var on = active(); cv.style.display = on ? '' : 'none';
+    if (!on) return;
+    if (!gl && !initGL()) { cv.style.display = 'none'; return; }
+    var v = viewW() + 'x' + viewH();
+    if (v !== vsig) { vsig = v; sizeCanvas(); }
+    bakeChanged(); last = 0; requestDraw();
+  }
+  var rt = 0;
+  addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(refresh, 150); });
+  new MutationObserver(function () { refresh(); }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-motion'] });
+  window.ct907Shadows = { refresh: refresh };
+  refresh();
+})();
 </script>
 </body>
 </html>
