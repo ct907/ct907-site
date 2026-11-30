@@ -188,6 +188,15 @@
       --riso-mask: url("assets/images/paper-texture.webp");
       --riso-grain-size: var(--grain-size);
 
+      /* Dark mode DUOTONE for the headings (replaces the yellow / magenta hue shift there; light mode is untouched). In dark the heading text is the dark base ink
+         --riso-duo-ink and ONE plate behind it is the light shadow --riso-duo-shadow, offset by --riso-duo-x / -y at --riso-duo-a opacity, with the paper grain on it:
+         a dark print with a light shadow. Plain colours, only used in dark mode; --riso-duo-blur (unset = none) softens the shadow. */
+      --riso-duo-ink: #7d786b;
+      --riso-duo-shadow: #efe9d8;
+      --riso-duo-x: 2px;
+      --riso-duo-y: 2px;
+      --riso-duo-a: 1;
+
       /* Riso print on pictures: a live SVG filter (#riso-photo, after the footer), so the pictures stay as they are and the effect can be tweaked in the
          editor (Page & background > Photo riso). OFF until the editor writes --riso-photos: url(#riso-photo) (the portrait, the Slow Food card
          picture and the embed photos; not the album covers or icons) or --riso-photo on one picture. The plates print in these inks (keys from the table in the script), shifted by --riso-photo-shift,
@@ -251,8 +260,8 @@
        brown ink (L .33) into cream (.92), and keeps every colour in between in the same order. Tune the whole mode with --dk-a / --dk-b. To set one dark colour by hand, set its --dark-* token (--dark-bg, --dark-ink, …: the editor's
        "Dark mode" row under each colour); unset, the twin is the formula.
        Not mapped on purpose: --accent, the hover / press tints (--glass-hover / -press) and the riso yellow and magenta plates, which read well on
-       both papers. The grid inks print with SCREEN instead of multiply in the dark (light ink on dark paper), the riso text ink is kept light
-       (--dk-ink-floor), and the grain stays as it is. The mode is <html data-theme="dark|light">, set before first paint by the script in <head>
+       both papers. The grid inks print with SCREEN instead of multiply in the dark (light ink on dark paper), the headings
+       print as a duotone (see --riso-duo-*), and the grain stays as it is. The mode is <html data-theme="dark|light">, set before first paint by the script in <head>
        from the OS setting. It is wrapped in @supports because it needs relative colours (the heading riso plates need them too), and it is
        left out of print and forced colours. Edits made in the editor to single elements' colours get a dark twin written by the editor
        (see "Dark twins" in the editor block). */
@@ -263,7 +272,6 @@
       --dk-paper-lift: .055;       /* the paper sits a little lighter than the page in light mode; in dark it is lifted by this much to sit level with it */
       --dk-grid-l: .17;            /* dark grid lines: lightness of the two inks (they are screened onto the paper) */
       --dk-grid-c: 1.7;            /* ... and how much their light-mode chroma is multiplied */
-      --dk-ink-floor: .85;         /* the riso text ink is never darker than this on the dark paper */
       --c-bg: var(--bg); --c-paper: var(--paper); --c-ink: var(--ink); --c-muted: var(--muted); --c-green: var(--green); --c-rule: var(--rule);
       --c-outline: var(--outline); --c-ink-c: var(--ink-c); --c-ink-m: var(--ink-m); --c-glass: var(--glass);
     }
@@ -288,10 +296,19 @@
           --btn-hover-rgb: 255 253 248; --btn-hover-a: .16;   /* off-white on dark paper is a soft light glow */
         }
         :root[data-theme="dark"] body::before { background-blend-mode: screen; }
-        /* The riso text ink is worked out on the heading itself, not on the root, because a single heading can set its own --riso-ink. */
-        :root[data-theme="dark"] [data-riso] { color: oklab(from var(--riso-ink) max(l, var(--dk-ink-floor)) a b); }
-        /* Overprinted plates mix by multiplying on light paper; on dark paper the same inks add light, so they screen. */
-        :root[data-theme="dark"] [data-riso]::before, :root[data-theme="dark"] [data-riso]::after { mix-blend-mode: screen; }
+        @media (prefers-contrast: no-preference) {
+          /* DUOTONE headings: no hue shift in dark. The text is the dark base ink and the one remaining plate (the one that is magenta in light mode) is the light shadow behind
+             it; the yellow plate is off. Increased contrast keeps the plain, plate-free heading (its own media block hides the plates). */
+          /* !important and :not(#x) (an id's worth of specificity): a colour set on one heading in the editor, and its generated dark twin, would otherwise keep that heading out of the
+             duotone (the sub-headline and #between-h have their own). To colour one heading differently in dark, set --riso-duo-ink on it. */
+          :root[data-theme="dark"] [data-riso]:not(#x) { color: var(--riso-duo-ink) !important; }
+          :root[data-theme="dark"] [data-riso]::before { display: none; }
+          :root[data-theme="dark"] [data-riso]::after {
+            z-index: -1; mix-blend-mode: normal; filter: blur(var(--riso-duo-blur));
+            color: rgb(from var(--riso-duo-shadow) r g b / var(--riso-duo-a));
+            translate: var(--riso-duo-x) calc(var(--riso-duo-y) + var(--riso-dy, 0px));
+          }
+        }
       }
     }
     * { box-sizing: border-box; }
