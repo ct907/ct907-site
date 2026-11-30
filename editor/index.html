@@ -856,7 +856,7 @@ function onFrameLoad() {
   root.setAttribute('data-motion', 'reduced'); root.classList.remove('fx');
   doc.querySelectorAll('.reveal').forEach((e) => e.classList.add('in'));
   const css = doc.createElement('style'); css.id = '__ed_css';
-  css.textContent = '*,*::before,*::after{transition:none!important} html .ed-deco{pointer-events:auto!important} html [data-ed-gone],html [data-ed-del]{display:none!important} #fx{display:none!important} html{scroll-behavior:auto!important} .aside{opacity:1!important;transform:none!important;pointer-events:auto!important;transition:none!important}';
+  css.textContent = '*,*::before,*::after{transition:none!important} html .ed-deco{pointer-events:auto!important} html [data-ed-gone],html [data-ed-del]{display:none!important} #fx{display:none!important} html{scroll-behavior:auto!important} .aside{opacity:1!important;transform:none!important;pointer-events:auto!important;transition:none!important} .arrows .aside::before{transform:none!important;transition:none!important}';
   doc.head.append(css);
   // The page's own managed tweaks are re-injected by the editor (baseline + session), so remove the static copy.
   for (const s of doc.querySelectorAll('style')) if (BLOCK_RE.test(s.textContent)) s.textContent = stripBlock(s.textContent);

@@ -201,6 +201,13 @@ editor for it (see `editor/README.md`).
   blue, exactly as the grid does. The multiply stays inside the plate (`.glass` forms its own stacking context). The inks sit between the grid's shipped pale inks and the
   full-strength reference. Increased contrast, forced colours and print get one solid `--rule` ring instead. The class keeps its old name because the editor's saved tweaks
   are keyed on `a.glass.arrow-link`. A plate with a border keeps a crisp edge (the soft-edge script skips it), which is what makes the frame show.
+- **Pill + aside metaball (homepage hero links).** Hovering a hero link (or focusing it) shows its aside ("by day,") joined to the pill like a metaball: the pill takes the
+  orange hover tint, the aside keeps an off-white fill (`--fill: rgb(255 253 248 / .94)`) with the same two-plate riso ring as the pills, and `.aside::before` is a gradient
+  neck (the pill's peach, `--neck-peach`, to `--neck-white`) carved concave at top and bottom by two intersected elliptical mask holes. The neck is a child of the aside, so
+  it drifts in with it and stretches out (`scaleX` from the aside's side). It is pure CSS on purpose: the page's liquid cursor layer (`#fx`, an SVG goo filter that pours one
+  flat orange into the hovered plate) only runs with full motion, a mouse and no contrast preference, and a second blob in it would have needed a separate CSS version for touch
+  anyway. `@media (hover: none)` (tablet, phone) starts every row in the hovered state: orange pill, aside, neck. A tap still turns the pill blue (the `:active` rule wins).
+  The neck is `z-index: -1` (over the aside's border and ring, which opens the joint; under its text) and the ring `-2`. The editor's preview forces the neck formed.
 - **Blur has two tokens.** `--blur` (4px) is for *clickable* plates (links, buttons, the album card) and `--blur-static` (24px) for
   every other frosted plate (headings, paragraphs, labels, the footer name…). One rule does it:
   `.glass:not(a, button, .release) { --blur: var(--blur-static) }`, set on the plate itself so it also beats a `--blur`

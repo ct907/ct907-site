@@ -383,6 +383,40 @@
       :root:not(.js) .aside { transform: none; transition: opacity .15s; }
     }
 
+    /* The pill and its aside are joined like a metaball. The aside keeps an off-white fill (it never turns orange), gets the same two-plate riso ring as the pills
+       (its border is the cyan plate, ::after the magenta plate), and ::before is the neck: a gradient from the pill's orange to the aside's off-white, carved
+       concave at the top and bottom (two elliptical mask holes, intersected) so the two plates read as one liquid shape. The neck is a child of the aside, so it drifts
+       in with it, and it stretches out from the aside (scaleX) as it forms. It sits at z-index -1 so it paints over the aside's own border and the ring (which gives
+       the joint a clean opening) but under the text; the ring is at -2. The plate has a border, so the soft-edge script leaves it crisp and nothing clips the neck. */
+    .arrows { --neck-peach: #ffe4c7; --neck-white: #fffcf6; }
+    @supports (color: color-mix(in srgb, red, blue)) { .arrows { --neck-peach: color-mix(in srgb, #ff8103 20%, var(--paper)); } }   /* = the pill's hover tint */
+    .arrows .aside { position: relative; --fill: rgb(255 253 248 / .94); border: 1px solid var(--btn-ink-c); }
+    .arrows .aside::after {
+      content: ""; position: absolute; z-index: -2; inset: -1px; border: 1px solid var(--btn-ink-m); border-radius: inherit;
+      translate: 0 -1px; mix-blend-mode: multiply; pointer-events: none;
+    }
+    .arrows .aside::before {
+      content: ""; position: absolute; z-index: -1; pointer-events: none;
+      top: -1px; bottom: -1px; left: calc(-1.15em - .15rem); width: calc(1.75em + .15rem);   /* reaches into the pill, and ends before the aside's text */
+      background: linear-gradient(to right, var(--neck-peach) 0 38%, var(--neck-white) 92%);
+      -webkit-mask-image: radial-gradient(ellipse 50% 30% at 50% 0, #0000 96%, #000 100%), radial-gradient(ellipse 50% 30% at 50% 100%, #0000 96%, #000 100%);
+              mask-image: radial-gradient(ellipse 50% 30% at 50% 0, #0000 96%, #000 100%), radial-gradient(ellipse 50% 30% at 50% 100%, #0000 96%, #000 100%);
+      -webkit-mask-composite: source-in; mask-composite: intersect;
+      transform: scaleX(.15); transform-origin: right center; transition: transform .3s ease-out;
+    }
+    .arrows li:hover .aside::before, .arrows li:focus-within .aside::before { transform: none; }
+    :root[data-motion="reduced"] .arrows .aside::before { transition: none; }
+    /* Tablet and phone (no hover): each row starts as the hovered state: the pill tinted orange, the aside shown, the neck formed. A tap still turns the pill blue. */
+    @media (hover: none) {
+      .arrows .aside::before { transform: none; }
+      .arrows .arrow-link { --fill: var(--glass-hover); }
+    }
+    @media (prefers-contrast: more), print, (forced-colors: active) {
+      .arrows .aside { border-color: var(--rule); }
+      .arrows .aside::after { display: none; }
+    }
+    @media (forced-colors: active) { .arrows .aside::before { display: none; } }
+
     .portrait {
       --gx: .5rem; --gy: .5rem; --gr: 1.5rem;
       position: absolute; right: calc(-1 * var(--pad) - 1.5rem); bottom: 1.2rem;
