@@ -95,6 +95,7 @@
     <label><span>Shadow strength <b id="o-strength"></b></span> <input id="p-strength" type="range" min="0" max="2" step=".05" value="1"></label>
     <button id="p-motion" type="button" aria-pressed="false">Reduce motion</button>
     <output id="p-contrast" role="status"></output>
+    <output id="p-status" role="status" style="color:#8a3b12"></output>
     <hr>
     <h3>Cell mask</h3>
     <label title="Size of one cell of the pattern"><span>Cell size <b id="o-cell"></b></span> <input id="p-cell" type="range" min="80" max="700" step="10" value="240"></label>
@@ -104,7 +105,6 @@
     <label title="How fast the cells change. 0 freezes the pattern."><span>Mask speed <b id="o-mspeed"></b></span> <input id="p-mspeed" type="range" min="0" max="2" step=".05" value=".6"></label>
     <hr>
     <div id="groups"></div>
-    <output id="p-status" role="status"></output>
   </div>
 
 <script>
@@ -205,22 +205,33 @@
   }
 
   /* ---------- Baking: leaf images -> one blurred texture per group ---------- */
-  /* The shadow shape: the image's own transparency if it has any, otherwise its darkness (a leaf photo on white). Always pure black. */
+  /* The shadow shape: the image's own transparency if it has any; otherwise everything that differs from the background colour (found from the
+     image's border), so a leaf on white, black or any plain colour works. Always pure black. `cov` is the share of the picture that became shadow. */
   function silhouette(img) {
-    var N = 900, ar = img.naturalHeight / img.naturalWidth;
+    var nw = img.naturalWidth || img.width || 1000, nh = img.naturalHeight || img.height || 1000, N = 900, ar = nh / nw;
     var w = ar > 1 ? Math.max(1, Math.round(N / ar)) : N, h = ar > 1 ? N : Math.max(1, Math.round(N * ar));
     var c = document.createElement('canvas'); c.width = w; c.height = h;
     var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
-    var d = x.getImageData(0, 0, w, h), p = d.data, i, hasAlpha = false;
+    var d = x.getImageData(0, 0, w, h), p = d.data, i, hasAlpha = false, sum = 0;
     for (i = 3; i < p.length; i += 4) if (p[i] < 250) { hasAlpha = true; break; }
+    var br = 0, bgc = 0, bb = 0;
+    if (!hasAlpha) {                                               // background colour = median of the border pixels
+      var R = [], Gc = [], B = [], px = function (xx, yy) { var o = (yy * w + xx) * 4; R.push(p[o]); Gc.push(p[o + 1]); B.push(p[o + 2]); };
+      for (i = 0; i < w; i += 5) { px(i, 0); px(i, h - 1); }
+      for (i = 0; i < h; i += 5) { px(0, i); px(w - 1, i); }
+      var med = function (a) { a.sort(function (m, n) { return m - n; }); return a[a.length >> 1]; };
+      br = med(R); bgc = med(Gc); bb = med(B);
+    }
     for (i = 0; i < p.length; i += 4) {
       if (!hasAlpha) {
-        var l = (.299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2]) / 255, t = Math.max(0, Math.min(1, (.95 - l) / .15));
+        var dist = Math.max(Math.abs(p[i] - br), Math.abs(p[i + 1] - bgc), Math.abs(p[i + 2] - bb)) / 255, t = Math.max(0, Math.min(1, (dist - .08) / .2));
         p[i + 3] = t * t * (3 - 2 * t) * 255;
       }
+      sum += p[i + 3];
       p[i] = p[i + 1] = p[i + 2] = 0;
     }
     x.putImageData(d, 0, 0);
+    c.cov = sum / 255 / (w * h);
     return c;
   }
 
@@ -310,7 +321,21 @@
     sp.textContent = label; sp.appendChild(b); l.appendChild(sp); l.appendChild(inp); show();
     return l;
   }
-  function loadImage(file, cb) { var img = new Image(); img.onload = function () { cb(silhouette(img)); }; img.src = URL.createObjectURL(file); }
+  function say(t) { statusEl.textContent = t; }
+  /* Reads a picked file and says what happened: added, nothing to see, mostly filled, or could not be read. */
+  function loadImage(file, group, cb) {
+    var img = new Image();
+    img.onload = function () {
+      var sil;
+      try { sil = silhouette(img); } catch (e) { say('Could not use ' + file.name + ': ' + e.message); return; }
+      if (sil.cov < .003) { say('No leaf shape found in ' + file.name + ': it looks empty or fully transparent.'); return; }
+      cb(sil);
+      say('Added ' + file.name + ' to ' + group + ' (' + Math.round(sil.cov * 100) + '% of the picture became shadow)' +
+          (sil.cov > .6 ? '. That is a lot: use a PNG or WebP with a transparent background, or a plain one.' : '. If it is faint, check that group\'s Opacity and Blur.'));
+    };
+    img.onerror = function () { say('Could not read ' + file.name + '. Use a PNG, JPG or WebP.'); };
+    img.src = URL.createObjectURL(file);
+  }
   function button(text, fn) { var b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', fn); return b; }
 
   function buildGroup(g, i, host) {
@@ -346,7 +371,7 @@
     var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.multiple = true; f.hidden = true;
     f.addEventListener('change', function () {
       Array.prototype.forEach.call(f.files, function (file) {
-        loadImage(file, function (sil) { var n = g.leaves.length; g.leaves.push({ sil: sil, dx: (n * 17) % 40 - 20, dy: (n * 23) % 40 - 20, rot: (n * 5) % 14 - 7, scale: 95 }); leaves(); rebake(i); });
+        loadImage(file, g.name, function (sil) { var n = g.leaves.length; g.leaves.push({ sil: sil, dx: (n * 17) % 40 - 20, dy: (n * 23) % 40 - 20, rot: (n * 5) % 14 - 7, scale: 95 }); leaves(); rebake(i); });
       });
       f.value = '';
     });
@@ -388,6 +413,7 @@
       sample = silhouette(img);
       GROUPS.forEach(function (g, i) { g.leaves.forEach(function (lf) { lf.sil = sample; }); bake(g, i); });
     };
+    img.onerror = function () { say('Could not load leaf.webp next to this page.'); };
     img.src = 'leaf.webp';
     requestDraw();
   }
