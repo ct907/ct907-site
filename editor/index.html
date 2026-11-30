@@ -297,11 +297,12 @@ const RISO_STYLES = {
   classic: { '--riso-z': '-1', '--riso-blend': 'normal', '--riso-ink': 'currentColor', '--riso-text': '.2', '--riso-yellow-shift': '2px', '--riso-magenta-shift': '4px' },
   over:    { '--riso-z': '1', '--riso-blend': 'multiply', '--riso-ink': '#1a84c4', '--riso-text': '.85', '--riso-yellow-shift': '3px', '--riso-magenta-shift': '3px' },
 };
-const RISO_TOKENS = [...Object.keys(RISO_STYLES.classic), '--riso-mask', '--riso-grain-size', '--riso-yellow', '--riso-magenta'];
+const RISO_TOKENS = [...Object.keys(RISO_STYLES.classic), '--riso-mask', '--riso-grain-size', '--riso-yellow', '--riso-magenta', '--riso-duo-ink', '--riso-duo-shadow', '--riso-duo-x', '--riso-duo-y', '--riso-duo-a'];
 const RISO_MASK_URL = 'url("assets/images/paper-texture.webp")';
 // Ink bleed: a blur on the yellow and magenta PLATES only (never on the text, which is the cyan ink in overprint and the black text in classic).
 // Not declared in the page, so unset means no filter at all; 0 is therefore written only when something shipped needs overriding.
 const RISO_BLUR = [['--riso-yellow-blur', 'Yellow'], ['--riso-magenta-blur', 'Magenta']];
+const RISO_DUO = [['--riso-duo-x', 'Shadow horizontal offset', -8, 8, 1, 'px'], ['--riso-duo-y', 'Shadow vertical offset', -8, 8, 1, 'px']];   // dark mode duotone offsets (px)
 const RISO_OWN = /^--riso-(yellow|magenta)-(x|y|a)$/;   // a heading's own plate offsets and opacity: they win over the global sliders
 // Riso print on PICTURES: a live SVG filter in the page (#riso-photo), nothing baked. --riso-photos switches it on for the photographs (the portrait, the
 // Slow Food card picture, the embed photos); --riso-photo on one element opts that picture in or out; the rest are its settings.
@@ -1161,7 +1162,7 @@ function onFrameLoad() {
   for (const t of state.text) { const el = safeQuery(t.sel); if (el) originals.set(el, t.before); }
   for (const x of state.images) { const el = safeQuery(x.sel); if (el) imgOrig.set(el, x.was); }
   for (const x of state.attrs) { const el = safeQuery(x.sel); if (el) attrOrig.set(el, Object.assign(attrOrig.get(el) || {}, { [x.name]: x.was })); }
-  renderLive(); tokBase = {}; for (const n of [...Object.keys(INKS), '--grain', ...RISO.map((r) => r.name), ...RISO_TOKENS, ...RISO_BLUR.map(([n]) => n), ...PHOTO_TOKENS, ...BLURS.map((b) => b.name)]) tokBase[n] = tokenValue(n);
+  renderLive(); tokBase = {}; for (const n of [...Object.keys(INKS), '--grain', ...RISO.map((r) => r.name), ...RISO_TOKENS, ...RISO_BLUR.map(([n]) => n), '--riso-duo-blur', ...PHOTO_TOKENS, ...BLURS.map((b) => b.name)]) tokBase[n] = tokenValue(n);
   commit(); layoutFrame(); buildPanel();
   if (hasDraft) offerDraft(draft); else offerHealth();
 }
@@ -2221,6 +2222,18 @@ function risoExtras() {
     ink('Text ink', '--riso-ink', () => win.getComputedStyle(doc.body).color),
     ink('Yellow ink', '--riso-yellow', () => '#ffe600'),
     ink('Magenta ink', '--riso-magenta', () => '#ff3d9a'),
+    h('div', { class: 'sub', text: 'Dark mode duotone' }),
+    h('p', { class: 'muted', style: 'margin:0 0 2px', text: 'In dark mode the headings print as a duotone instead of the yellow and magenta copies: the text is one ink and a single light shadow sits behind it, with the paper grain on both. These only show while you preview dark mode (Colours: Dark in the top bar); light mode never uses them. To give one heading another dark ink, set --riso-duo-ink on it in All CSS.' }),
+    ink('Dark text ink', '--riso-duo-ink', () => '#7d786b'),
+    ink('Dark shadow colour', '--riso-duo-shadow', () => '#efe9d8'),
+    ...RISO_DUO.map(([n, label, min, max, step, unit]) => rangeField({ label, aria: `${label} in pixels`, title: 'How far the light shadow is printed from the text (positive = right / down)', min, max, step, unit,
+      read: () => { const v = parseFloat(tokenValue(n)); return Number.isFinite(v) ? v : 0; }, write: (v) => setTok(n, r3(v) + 'px'), on: () => tokOn(n), reset: () => clearTok(n) })),
+    rangeField({ label: 'Shadow opacity', aria: 'Dark mode shadow opacity in percent', title: 'Opacity of the light shadow', min: 0, max: 100, step: 1, unit: '%',
+      read: () => { const v = parseFloat(tokenValue('--riso-duo-a')); return Math.round(100 * (Number.isFinite(v) ? v : 1)); }, write: (v) => setTok('--riso-duo-a', String(r3(v / 100))), on: () => tokOn('--riso-duo-a'), reset: () => clearTok('--riso-duo-a') }),
+    rangeField({ label: 'Shadow blur', aria: 'Dark mode shadow blur in pixels', title: 'Softens the light shadow only (0 = none, the page ships with none)', min: 0, max: 4, step: 0.1, unit: 'px',
+      read: () => { const v = parseFloat(tokenValue('--riso-duo-blur')); return Number.isFinite(v) ? v : 0; },
+      write: (v) => { if (v > 0 || tokBase['--riso-duo-blur']) setTweak(state.css, tokScope('--riso-duo-blur'), ':root', '--riso-duo-blur', r3(v) + 'px'); else delTweak(state.css, tokScope('--riso-duo-blur'), ':root', '--riso-duo-blur'); renderLive(); },
+      on: () => tokOn('--riso-duo-blur'), reset: () => clearTok('--riso-duo-blur') }),
     h('div', { class: 'sub', text: 'Ink bleed (blur on the plates)' }),
     h('p', { class: 'muted', style: 'margin:0 0 2px', text: 'Softens the yellow and magenta copies only. The text itself, which is the cyan ink in Overprint and the black text in Classic, stays sharp, and the grain on the plates stays crisp.' }),
     ...RISO_BLUR.map(([n, label]) => rangeField({ label: `${label} plate blur`, aria: `${label} plate blur in pixels`, title: `Blur of the ${label.toLowerCase()} plate (0 = none, the page ships with none)`, min: 0, max: 4, step: 0.1, unit: 'px',
@@ -3017,9 +3030,9 @@ function crumbs() {
 }
 // Readable names for the page's design tokens (the CSS variable name stays in the tooltip). Unknown tokens get their name spelled out.
 const TOKEN_NAMES = { bg: 'Page background', ink: 'Text ink', paper: 'Paper colour', 'ink-c': 'Cyan ink', 'ink-m': 'Magenta ink', grain: 'Paper grain opacity', 'grain-size': 'Paper grain tile size',
-  'riso-yellow': 'Riso yellow', 'riso-magenta': 'Riso magenta', 'riso-yellow-shift': 'Riso yellow shift', 'riso-magenta-shift': 'Riso magenta shift', 'riso-text': 'Riso plate opacity', 'riso-ink': 'Riso text ink', 'riso-z': 'Riso plate layer', 'riso-blend': 'Riso blend mode', 'riso-mask': 'Riso grain mask', 'riso-grain-size': 'Riso plate grain size',
+  'riso-yellow': 'Riso yellow', 'riso-magenta': 'Riso magenta', 'riso-yellow-shift': 'Riso yellow shift', 'riso-magenta-shift': 'Riso magenta shift', 'riso-text': 'Riso plate opacity', 'riso-ink': 'Riso text ink', 'riso-z': 'Riso plate layer', 'riso-blend': 'Riso blend mode', 'riso-mask': 'Riso grain mask', 'riso-grain-size': 'Riso plate grain size', 'riso-duo-ink': 'Riso dark text ink', 'riso-duo-shadow': 'Riso dark shadow colour', 'riso-duo-x': 'Riso dark shadow horizontal offset', 'riso-duo-y': 'Riso dark shadow vertical offset', 'riso-duo-a': 'Riso dark shadow opacity', 'riso-duo-blur': 'Riso dark shadow blur',
   cell: 'Grid cell size', lv: 'Grid line width (vertical and magenta)', lc: 'Grid line width (cyan)', blur: 'Blur of clickable plates', 'blur-static': 'Blur of unclickable plates', edge: 'Soft edge width',
-  'dk-a': 'Dark mode: lightness offset', 'dk-b': 'Dark mode: lightness slope', 'dk-paper-lift': 'Dark mode: paper lift', 'dk-grid-l': 'Dark mode: grid line lightness', 'dk-grid-c': 'Dark mode: grid line colour strength', 'dk-ink-floor': 'Dark mode: lightest-needed heading ink',
+  'dk-a': 'Dark mode: lightness offset', 'dk-b': 'Dark mode: lightness slope', 'dk-paper-lift': 'Dark mode: paper lift', 'dk-grid-l': 'Dark mode: grid line lightness', 'dk-grid-c': 'Dark mode: grid line colour strength',
   glass: 'Glass fill', 'glass-hover': 'Glass hover colour', 'glass-press': 'Glass pressed colour', pad: 'Page side padding', display: 'Heading font', text: 'Body font', arrow: 'Arrow image' };
 const tokenLabel = (n) => { const k = n.replace(/^--/, ''); return TOKEN_NAMES[k] || (k.replace(/[-_]+/g, ' ').replace(/^./, (c) => c.toUpperCase())); };
 function tokensSection() {

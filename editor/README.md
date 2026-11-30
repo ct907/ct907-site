@@ -206,6 +206,10 @@ same paper grain as the page.
 - **Ink bleed**: *Yellow plate blur* and *Magenta plate blur* (0 to 4px; the page ships with none) soften those two plates only. The text itself,
   which is the cyan ink in Overprint and the black text in Classic, stays sharp, and the grain on the plates stays crisp. They write
   `--riso-yellow-blur` and `--riso-magenta-blur`; sliding back to 0 removes the tweak. A selected heading has its own *Blur* field per plate.
+- **Dark mode duotone**: in dark mode the headings print as a duotone instead of the yellow and magenta copies (a dark text ink with one light shadow behind it, both
+  with the paper grain). *Dark text ink* and *Dark shadow colour* (`--riso-duo-ink`, `--riso-duo-shadow`), *Shadow horizontal / vertical offset* (`--riso-duo-x`, `-y`), *Shadow opacity*
+  (`--riso-duo-a`) and *Shadow blur* (`--riso-duo-blur`, off by default). They only show while **Colours: Dark** is previewed; light mode never reads them. A lighter text ink reads better
+  on the dark page (the default is about 4.3:1); darker looks more like a real dark print but fades. One heading can take its own ink by setting `--riso-duo-ink` on it in All CSS.
 - **Overprint & grain**: *Blend mode* (`--riso-blend`, Multiply or Normal), *Grain on the plates* (`--riso-mask`, off = solid ink) and
   *Grain size* (`--riso-grain-size`, the tile size; the page ships at 1126px). The Style switch also sets `--riso-z`
   (1 = plates over the text, -1 = behind it).

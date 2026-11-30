@@ -71,18 +71,24 @@ editor for it (see `editor/README.md`).
   is lost for near-neutral colours such as the cream page, which turned the dark page pink) and its lightness is flipped by one straight line,
   `dark L = 1.315 - 1.197 x light L`: cream page L .94 -> .19 (about `#13100e`), brown ink .33 -> .92, muted text .43 -> .80. `--dk-a` / `--dk-b` retune the
   whole mode. The paper is lifted by `--dk-paper-lift` so it sits level with the page. Contrast was measured on both pages: every text colour is 9:1 or better
-  on the dark paper.
+  on the dark paper, **except the riso headings**, whose duotone base ink (`--riso-duo-ink`, #7d786b) is about 4.3:1 on the dark page (the light shadow behind it
+  carries the edge). A darker base looks closer to a real dark print but gets too faint: #4a4640 is 2:1.
 - **Not mapped on purpose:** `--accent`, `--glass-hover` / `--glass-press`, the riso yellow and magenta plates (they read on both papers) and the grain overlay.
   **Different in dark:** the grid inks print with `screen` instead of `multiply`, at `--dk-grid-l` lightness and `--dk-grid-c` chroma gain (light ink on dark
-  paper); the heading plates (`[data-riso]::before/::after`) use `mix-blend-mode: screen` (overprinted inks add light on dark paper, so the headings become
-  bright with yellow and magenta fringes); the riso text ink is never darker than `--dk-ink-floor`. `--riso-ink` is worked out **on the heading**, not on
-  `:root`, because `#between-h` sets its own `--riso-ink`. The same trap applies to every token above: a derived token on `:root` does not see an
-  override on a lower element, so anything that is overridden below the root has to be derived where it is used.
+  paper); **the riso headings are a duotone, not the yellow / magenta hue shift** (see below). The same trap applies to every token above: a derived token on
+  `:root` does not see an override on a lower element, so anything that is overridden below the root has to be derived where it is used.
+- **Dark riso headings = duotone.** A dark riso print is a dark base ink with a light shadow, so in dark (`:root[data-theme="dark"] [data-riso]`, inside the
+  `prefers-contrast: no-preference` guard) the yellow plate (`::before`) is hidden, the heading's text takes `--riso-duo-ink` and the magenta plate (`::after`) becomes
+  the one light shadow in `--riso-duo-shadow`, offset by `--riso-duo-x` / `-y` at `--riso-duo-a` opacity (optional `--riso-duo-blur`, undeclared = none), still masked by
+  the paper grain. The ink colour is `!important` with `:not(#x)` so that colours the editor wrote on single headings (the sub-headline, `#between-h`) and their
+  dark twins don't keep them out of the duotone; to colour one heading differently in dark, set `--riso-duo-ink` on it (the rule reads the token, so a per-heading
+  value of the token wins). The tokens are plain colours (not twinned) and light mode never reads them (light is byte-for-byte as before). The editor's
+  **Header riso > Dark mode duotone** edits them (visible in the dark preview). The previous dark look (yellow and magenta plates with `screen`, text ink floored
+  at `--dk-ink-floor`) is in the git history if it is wanted back as a switch.
 - **How it switches.** The script in `<head>` sets `<html data-theme="light|dark">` before first paint from `prefers-color-scheme` and follows changes. One
   mechanism, no duplicated media query. Everything is inside `@supports (color: oklab(from red l a b))` (the dark colours need relative colours, as the
   riso plates already do) and `@media screen and (forced-colors: none)`, so **print and forced colours stay light** even on a dark computer (tested).
-  Increased contrast keeps working: its token overrides feed the twins. There is no visitor toggle yet (a button next to the motion switch would be easy to
-  add). Without JavaScript the page stays light. `color-scheme` is set so scrollbars and form controls follow. The dark `<meta name="theme-color">` is a
+  Increased contrast keeps working: its token overrides feed the twins. The visitor toggle is the Dark Mode button next to Reduce Motion (see "Frosted glass and the title animation"). Without JavaScript the page stays light. `color-scheme` is set so scrollbars and form controls follow. The dark `<meta name="theme-color">` is a
   fixed `#13100e` (a meta tag cannot compute it): update it if `--bg` changes. Photos, the decor shapes and the Instagram embeds are not recoloured.
 - **Colours the editor writes for single elements** (the homepage's editor block has several: paragraph, link and label text, a heading, borders) are plain
   literals, so the editor writes a **dark twin** for each: the same formula with the value pasted in, under `:root[data-theme="dark"] <selector>`, in one
