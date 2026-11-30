@@ -216,6 +216,7 @@
          so the page ships at .65 (about 24% darker at worst, 4.6:1). */
       --shade-on: 1;                 /* 1 = on, 0 = off */
       --shade-fps: 10;               /* redraws per second: low is calmer, cheaper, and looks hand-animated under the grain */
+      --shade-scroll-pause: 0;       /* 1 = hold the shadows still while the page scrolls (saves work on a weak phone); 0 = keep animating */
       --shade-strength: .65;
       --shade-cell: 240;             /* the cell mask: cell size (px), how much is cut away (0-1), how completely (0-1), how soft the cell edges are (0-1), how fast it changes */
       --shade-hole: .35;
@@ -1930,7 +1931,7 @@
   function readConfig() {
     var cs = getComputedStyle(root);
     var c = { on: num(cs, '--shade-on', 1) > 0, fps: Math.max(1, Math.min(60, num(cs, '--shade-fps', 10))), strength: num(cs, '--shade-strength', .65),
-              cell: Math.max(20, num(cs, '--shade-cell', 240)), hole: num(cs, '--shade-hole', .35), mask: num(cs, '--shade-mask', .85),
+              pauseScroll: num(cs, '--shade-scroll-pause', 0) > 0, cell: Math.max(20, num(cs, '--shade-cell', 240)), hole: num(cs, '--shade-hole', .35), mask: num(cs, '--shade-mask', .85),
               soft: Math.max(0, Math.min(1, num(cs, '--shade-soft', .75))), mspeed: num(cs, '--shade-mask-speed', .6), groups: [] };
     var img = str(cs, '--shade-image');
     for (var g = 1; g <= NG; g++) {
@@ -2075,15 +2076,15 @@
   }
   function active() { return !!(cfg && cfg.on && root.getAttribute('data-theme') !== 'dark' && !mq('(prefers-contrast: more)') && !mq('(forced-colors: active)')); }
   /* Runs while motion is on, at --shade-fps (and not at all while the tab is hidden). With motion reduced it draws once per change: a still frame.
-     The timer sleeps between frames (at 10 fps the page is not woken 60 times a second), and nothing is drawn while the page is scrolling: the shadows are a
-     finished picture the browser already keeps fixed on the screen, so a scroll costs them nothing; they carry on a moment after it stops, from where they were. */
+     The timer sleeps between frames (at 10 fps the page is not woken 60 times a second). The shadows keep animating while the page scrolls; with --shade-scroll-pause: 1
+     nothing is drawn during a scroll (the browser already keeps the finished fixed canvas in place) and they carry on a moment after it stops, from where they were. */
   var timer = 0, scrolling = false, scrollT = 0;
   function schedule() { clearTimeout(timer); timer = setTimeout(function () { timer = 0; if (!raf) raf = requestAnimationFrame(tick); }, Math.max(0, 1000 / cfg.fps - 12)); }
   function tick(now) {
     raf = 0;
     if (!active()) return;
     if (motionOn()) {
-      if (scrolling) { last = 0; return; }                       // asleep until the scroll ends (see below)
+      if (scrolling && cfg.pauseScroll) { last = 0; return; }    // only with --shade-scroll-pause: asleep until the scroll ends (see below)
       if (!last) last = now;                                    // first frame after a pause: no time has passed
       if (now - last < 1000 / cfg.fps - 4) { raf = requestAnimationFrame(tick); return; }
       var dt = Math.min(.5, (now - last) / 1000 || 0); last = now;
@@ -2094,6 +2095,7 @@
   }
   function requestDraw() { if (!raf && !timer) raf = requestAnimationFrame(tick); }
   addEventListener('scroll', function () {
+    if (!cfg || !cfg.pauseScroll) return;                       // by default scrolling changes nothing here
     scrolling = true; clearTimeout(scrollT);
     scrollT = setTimeout(function () { scrolling = false; last = 0; requestDraw(); }, 200);
   }, { passive: true });
