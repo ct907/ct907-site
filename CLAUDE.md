@@ -195,6 +195,10 @@ editor for it (see `editor/README.md`).
 
 ## Frosted glass and the title animation
 
+- **Link pills (`.arrow-link`) have no arrow any more.** The orange arrow (an `::before` mask) was removed on the homepage and the portfolio, so each label starts
+  where the arrow was, and the pill has a `1px solid var(--btn-border)` frame (`#8bcae0`, the grid-line blue, also used by the album card). The class keeps its
+  old name because the editor's saved tweaks are keyed on `a.glass.arrow-link`. A plate with a border keeps a crisp edge (the soft-edge script skips it), which is
+  what makes the frame show. `--accent` is now only used for shapes on the portfolio; the `--arrow` token is gone.
 - **Blur has two tokens.** `--blur` (4px) is for *clickable* plates (links, buttons, the album card) and `--blur-static` (24px) for
   every other frosted plate (headings, paragraphs, labels, the footer name…). One rule does it:
   `.glass:not(a, button, .release) { --blur: var(--blur-static) }`, set on the plate itself so it also beats a `--blur`

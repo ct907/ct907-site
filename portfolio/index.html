@@ -95,7 +95,7 @@
       --glass-hover: rgb(255 129 3 / .2);
       --glass-press: rgb(0 180 255 / .2);
 
-      --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14'%3E%3Cpath d='M0 7h22M16 1l6 6-6 6' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+      --btn-border: #8bcae0;   /* the 1px blue frame round link pills: the grid-line blue, same as the album card's border */
       --pad: clamp(1.25rem, 5.5vw, 5.25rem);
 
       /* Type: Signika for headings and display text, Lora for body text (site-wide rule) */
@@ -310,15 +310,13 @@
     .label + .links { margin-top: .2rem; }
     .note { --gx: 1.1rem; --gy: .8rem; --gr: 1rem; max-width: 40rem; margin: 0 0 .4rem; }
 
-    /* Arrow link: the arrow sits inside the pill, so the hover/press tint covers arrow + label. */
+    /* Pill link. (The class is still called .arrow-link: the editor's saved tweaks are keyed on it.) The orange arrow that used to sit inside the
+       pill is gone, so the label now starts where the arrow was; a 1px grid-blue border (--btn-border) frames the pill. A plate with a border keeps
+       a crisp edge (the soft-edge script skips it), which is what shows the frame. */
     .arrow-link {
       --gx: 1.1em; --gy: .5em; --gr: 999px;
-      display: inline-flex; align-items: center; gap: .7em; text-decoration: none;
-    }
-    .arrow-link::before {
-      content: ""; flex: none; width: 1.6em; height: .95em; background: var(--accent);
-      -webkit-mask: var(--arrow) center / contain no-repeat;
-              mask: var(--arrow) center / contain no-repeat;
+      display: inline-flex; align-items: center; text-decoration: none;
+      border: 1px solid var(--btn-border);
     }
 
     .strip-line { border: 0; height: 2px; background: var(--rule); margin: 0 auto; max-width: 56rem; }
