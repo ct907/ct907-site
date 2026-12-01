@@ -47,7 +47,11 @@
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(index() - 1); }
     });
     window.addEventListener('resize', function () { track.scrollLeft = track.clientWidth * index(); paint(); });
-    if (fit) window.addEventListener('load', paint);
+    if (fit) {
+      window.addEventListener('load', paint);
+      /* lazy pictures arrive after the first measurement: follow the slides' own size */
+      if (window.ResizeObserver) { var ro = new ResizeObserver(function () { fitHeight(index()); }); for (var k = 0; k < slides.length; k++) ro.observe(slides[k]); }
+    }
     paint();
   }
 

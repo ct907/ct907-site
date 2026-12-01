@@ -305,6 +305,9 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
 .carousel-track > * { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; box-sizing: border-box; }
 .slide-img { width: 100%; border-radius: 16px; aspect-ratio: 16 / 9; object-fit: contain; background: var(--t-paper); }
 .slide-img--tall { aspect-ratio: 16 / 10; }
+/* A slide whose picture is small: shown at a sensible size on the plate, not stretched */
+.slide-frame { display: grid; place-items: center; aspect-ratio: 16 / 9; background: var(--t-paper); border-radius: 16px; }
+.slide-frame img { width: auto; height: auto; max-width: min(100%, 40rem); max-height: 92%; }
 .carousel-controls { display: none; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; font-family: var(--display); }
 .js .carousel-controls { display: flex; }
 .carousel-controls .pill { width: 34px; height: 34px; padding: 0; justify-content: center; background: var(--c-paper); color: var(--c-ink); font-family: var(--display); font-size: 1rem; line-height: 1; cursor: pointer; }
@@ -425,6 +428,7 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
   .lead { border-radius: 14px; padding: 14px 16px; font-size: 1.02rem; }
   .stat { font-size: 2.4rem; }
   .slide-img { border-radius: 12px; aspect-ratio: 16 / 10; }
+  .slide-frame { border-radius: 12px; aspect-ratio: 16 / 10; }
   .mosaic-carousel [data-track], .shots-carousel [data-track] { display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; align-items: center; }
   .mosaic-carousel [data-track]::-webkit-scrollbar, .shots-carousel [data-track]::-webkit-scrollbar { display: none; }
   .mosaic-carousel [data-track] > * { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; }
