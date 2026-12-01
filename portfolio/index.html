@@ -285,7 +285,7 @@
     }
     /* Safari (macOS, iPadOS, iOS): the title's weight animation repaints the plates every frame, and Safari then leaves a one-pixel row of the grain mask
        at full white along the plate's top edge: a hard magenta/yellow line above the heading (gone with Reduce Motion on). The first 0.1em of an h1 plate is
-       only leading above the capitals, so cut it off; also spell the mask out for WebKit and keep the plates on their own layer. Chromium and Firefox are not touched. */
+       only leading above the capitals, so cut it off; also spell the mask out for WebKit. Chromium and Firefox are not touched. */
     @supports (font: -apple-system-body) {
       h1[data-riso]::before, h1[data-riso]::after { clip-path: inset(.1em 0 0 0); }
       [data-riso]::before, [data-riso]::after { -webkit-mask-repeat: repeat; mask-repeat: repeat; -webkit-mask-position: 0 0; mask-position: 0 0; }
