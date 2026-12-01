@@ -38,7 +38,7 @@
       if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
     })();
   </script>
-  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201l">
+  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201m">
   <style>
     :root {
       --proj-1: #87b7d7;
@@ -84,7 +84,7 @@
     .s20 { font-size: .95rem; }
     .b21 { flex: 1 1 380px; min-width: 0; }
     .i22 { background: var(--c-paper); }
-    .b23 { background: var(--c-proj-3); color: var(--c-ink-p); border-radius: 16px; padding: clamp(24px, 4vw, 48px); display: flex; flex-direction: column; gap: 24px; }
+    .b23 { max-width: 1200px; margin: 0 auto; padding: 64px clamp(20px, 5vw, 72px) 8px; display: flex; flex-direction: column; gap: 24px; color: var(--c-ink-p); }
     .t24 { font-family: var(--display); font-weight: 600; font-size: clamp(1.6rem, 3vw, 2.2rem); }
     .b25 { background: var(--t-paper); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
     @media (max-width: 719px) { .b25 { padding: 18px; } }
@@ -128,6 +128,10 @@
     .item-pages .mosaic img { max-height: 30rem; }
     .card-pic { border-radius: 10px; }
     .scope-pic { max-width: 36rem; }
+    /* Templates: a full-bleed mosaic (3 columns), one column of full-width pictures on phones */
+    .bleed-mosaic { width: 100vw; margin-left: calc(50% - 50vw); margin-top: 24px; column-count: 3; column-gap: 4px; }
+    .bleed-mosaic img { display: block; width: 100%; height: auto; margin: 0 0 4px; break-inside: avoid; }
+    @media (max-width: 719px) { .bleed-mosaic { column-count: 1; column-gap: 0; } .bleed-mosaic img { margin-bottom: 0; } }
   </style>
 </head>
 <body>
@@ -283,6 +287,9 @@
 <img class="pic" src="/assets/images/research-gateway-design/ima-35e09472-c4b0d3.webp" alt="The existing NLB search: the One Search, many sources page above the resources directory" width="810" height="890" loading="lazy" decoding="async">
 </div>
     </div>
+  </section>
+
+  <section class="band fill-3" aria-label="Overall, a Disconnected Experience">
     <div class="b23">
       <p class="t24">Overall, a Disconnected Experience</p>
       <div class="grid grid--260">
@@ -347,17 +354,14 @@
         <p class="sm">User testing was also positive: 75% of participants (3 of 4 researchers) found the template pages more engaging and the topic clearer.</p>
       </div>
     </div>
-    <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Template pages" data-carousel>
-    <div class="carousel-track" data-track tabindex="0">
-    <div class="slide-frame"><img src="/assets/images/research-gateway-design/ima-6f1deda3-1b4e39.webp" alt="Template page: Era of Nation Building, with a timeline of photos" width="942" height="874" loading="lazy" decoding="async"></div>
-    <div class="slide-frame"><img src="/assets/images/research-gateway-design/ima-ca1a195b-67b31b.webp" alt="Template page: The 1940s, World War II, with a featured story and articles" width="905" height="841" loading="lazy" decoding="async"></div>
-    <div class="slide-frame"><img src="/assets/images/research-gateway-design/ima-d955dfba-bc21cb.webp" alt="Template page: Donors Collection, with featured and other collections" width="829" height="1354" loading="lazy" decoding="async"></div>
-    <div class="slide-frame"><img src="/assets/images/research-gateway-design/ima-d955dfba-69e431.webp" alt="Template page: Donors Collection, the top of the page" width="829" height="895" loading="lazy" decoding="async"></div>
-    <div class="slide-frame"><img src="/assets/images/research-gateway-design/ima-f6ee0e35-a0a82e.webp" alt="Template page: Spotlight on a story, with featured collections" width="879" height="564" loading="lazy" decoding="async"></div>
-    <div class="slide-frame"><img src="/assets/images/research-gateway-design/ima-f6ee0e35-edaa8d.webp" alt="Template banner: Everyday Life in the 1800s" width="930" height="369" loading="lazy" decoding="async"></div>
-    <div class="slide-frame"><img src="/assets/images/research-gateway-design/ima-a272a44a-e5df1a.webp" alt="Template page: From the War, with Cultural Medallion Recipients cards" width="908" height="563" loading="lazy" decoding="async"></div>
-    </div>
-    <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 6"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 7"></button></span><span class="count" data-count aria-live="polite">1 / 7</span><button class="pill" type="button" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="bleed-mosaic" role="group" aria-label="Template pages">
+      <img src="/assets/images/research-gateway-design/ima-6f1deda3-1b4e39.webp" alt="Template page: Era of Nation Building, with a timeline of photos" width="942" height="874" loading="lazy" decoding="async">
+      <img src="/assets/images/research-gateway-design/ima-ca1a195b-67b31b.webp" alt="Template page: The 1940s, World War II, with a featured story and articles" width="905" height="841" loading="lazy" decoding="async">
+      <img src="/assets/images/research-gateway-design/ima-d955dfba-bc21cb.webp" alt="Template page: Donors Collection, with featured and other collections" width="829" height="1354" loading="lazy" decoding="async">
+      <img src="/assets/images/research-gateway-design/ima-d955dfba-69e431.webp" alt="Template page: Donors Collection, the top of the page" width="829" height="895" loading="lazy" decoding="async">
+      <img src="/assets/images/research-gateway-design/ima-f6ee0e35-a0a82e.webp" alt="Template page: Spotlight on a story, with featured collections" width="879" height="564" loading="lazy" decoding="async">
+      <img src="/assets/images/research-gateway-design/ima-f6ee0e35-edaa8d.webp" alt="Template banner: Everyday Life in the 1800s" width="930" height="369" loading="lazy" decoding="async">
+      <img src="/assets/images/research-gateway-design/ima-a272a44a-e5df1a.webp" alt="Template page: From the War, with Cultural Medallion Recipients cards" width="908" height="563" loading="lazy" decoding="async">
     </div>
   </section>
 
@@ -426,6 +430,6 @@
 
 <footer class="case-footer"><a class="glass tint-prev tile" href="/portfolio/private-capital-management-website/"><span class="eyebrow">Previous project</span><span class="tile-title">Mapletree Private Capital Management Website ←</span></a> <a class="glass tint-next tile" href="/portfolio/aria-driverless-car-app/"><span class="eyebrow">Next project</span><span class="tile-title">ARIA Autonomous Car Ridesharing App →</span></a> <a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
 
-<script src="/assets/js/case-study.js?v=20261201l" defer></script>
+<script src="/assets/js/case-study.js?v=20261201m" defer></script>
 </body>
 </html>
