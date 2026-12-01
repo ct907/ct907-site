@@ -486,6 +486,10 @@ editor for it (see `editor/README.md`).
   homepage's cyan + magenta ring on pills, a colour bar of the project's swatches at the foot of the hero, 1rem radii. h1 is Signika 700 uppercase, h2 Signika 400,
   **with no riso plate** (the Token-Review type row says so; the Main sheet's wording "misregistered headings" contradicts it; only Mapletree's "Design System" h2 carries
   the flat plates, as drawn). No graph-paper grid, no leaf shadows, no liquid effect, no Reduce Motion / Dark Mode buttons.
+- **Pictures that belong together** use `.mosaic` (`--cols`, `.wide`; photos `.mosaic--photos`, characters `.mosaic--chars`) or a `.carousel`; add `data-fit` to a carousel
+  whose slides differ in height. `portfolio/nhb-games/` was re-checked against the old Readymag page's full-page screenshot (pilot screens per step, three result photos, the
+  2024 / 2025 / 2026 slides, the Kai character mosaic and the guidelines carousel). Every image the old page used is already in `assets/images/nhb-games/` (the
+  uploaded originals match them by id; the animated Kai images are already animated there), so none were added.
 - **Grain** is `body::after`, the paper-texture tile at 563px, **multiplied** at 20% (not the homepage's overlay at 8%: the design was drawn with multiply, and it costs
   nothing per frame). It sits at z-index 5, under the frosted plates (6), which is what lifts them off it.
 - **Layout is content-box on purpose.** The design was drawn with the browser default, and its flex bases (`calc(50% - 8px)` cards, 320px cards …) only wrap the way

@@ -271,12 +271,26 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
 .chips { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--proj-body); }
 .col > h3 { margin-top: 10px; }
 
+/* Mosaic: pictures that belong together. --cols sets the columns; .wide spans the row; pictures keep their own proportions */
+.mosaic { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 10px; align-items: center; justify-items: center; }
+.mosaic img { width: auto; max-width: 100%; height: auto; max-height: 26rem; border-radius: 12px; }
+.mosaic .wide { grid-column: 1 / -1; }
+.mosaic--photos { align-items: start; }
+.mosaic--photos img { width: 100%; max-height: none; aspect-ratio: 5 / 8; object-fit: cover; border-radius: 16px; }
+.mosaic--chars img { border-radius: 0; max-height: 14rem; }
+.shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.shot { margin: 0; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.shot .mosaic img { max-height: 24rem; border-radius: 10px; }
+.inner--tail { padding-top: 0; }
+
 /* ===== Carousel (case-study.js drives the buttons; without JS the track still scrolls) ===== */
 .carousel { min-width: 0; }
 .carousel-track {
   display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
 .carousel-track::-webkit-scrollbar { display: none; }
+.carousel[data-fit] .carousel-track { align-items: flex-start; transition: height .25s ease; }
+@media (prefers-reduced-motion: reduce) { .carousel[data-fit] .carousel-track { transition: none; } }
 .carousel-track > * { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; box-sizing: border-box; }
 .slide-img { width: 100%; border-radius: 16px; aspect-ratio: 16 / 9; object-fit: contain; background: var(--t-paper); }
 .slide-img--tall { aspect-ratio: 16 / 10; }
@@ -400,6 +414,10 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
   .lead { border-radius: 14px; padding: 14px 16px; font-size: 1.02rem; }
   .stat { font-size: 2.4rem; }
   .slide-img { border-radius: 12px; aspect-ratio: 16 / 10; }
+  .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .shot { padding: 10px; }
+  .mosaic img { max-height: 18rem; }
+  .inner--tail { padding-top: 0; }
   .browse-header { padding: 14px 16px; }
   .browse-header .pill { padding: 8px 14px; font-size: .85rem; line-height: normal; }
   .browse-main { padding: 4px 16px 20px; gap: 8px; }

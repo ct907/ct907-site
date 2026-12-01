@@ -1,5 +1,6 @@
 /* Case-study pages: carousels.
    Markup: .carousel > .carousel-track[data-track] (slides) + .carousel-controls ([data-prev], [data-dot] x n, [data-count], [data-next]).
+   Add data-fit to the carousel when its slides differ in height.
    Without this script the track is still a swipeable, scroll-snapping row; the controls are hidden until <html class="js"> is set (by the script in <head>). */
 (function () {
   'use strict';
@@ -17,8 +18,12 @@
       i = Math.max(0, Math.min(total - 1, i));
       track.scrollTo({ left: track.clientWidth * i, behavior: reduced() ? 'auto' : 'smooth' });
     }
+    /* data-fit: the track is as tall as the slide in view (slides of different heights leave no empty plate) */
+    var fit = box.hasAttribute('data-fit');
+    function fitHeight(i) { if (fit && track.children[i]) track.style.height = track.children[i].offsetHeight + 'px'; }
     function paint() {
       var i = index();
+      fitHeight(i);
       for (var k = 0; k < dots.length; k++) {
         if (k === i) dots[k].setAttribute('aria-current', 'true'); else dots[k].removeAttribute('aria-current');
       }
@@ -39,6 +44,7 @@
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(index() - 1); }
     });
     window.addEventListener('resize', function () { track.scrollLeft = track.clientWidth * index(); paint(); });
+    if (fit) window.addEventListener('load', paint);
     paint();
   }
 
