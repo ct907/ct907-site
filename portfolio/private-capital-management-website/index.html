@@ -38,7 +38,7 @@
       if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
     })();
   </script>
-  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201n">
+  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201o">
   <style>
     :root {
       --proj-1: #f3ac81;
@@ -106,6 +106,18 @@
     .b38 { grid-column: span 1; grid-row: span 1; background: var(--c-paper); border-radius: 16px; padding: 14px; }
     .b39 { grid-column: span 4; grid-row: span 1; background: var(--c-paper); border-radius: 16px; padding: 14px; }
     .i40 { height: 100%; object-fit: cover; object-position: center; }
+    /* Page screens: five pictures in the bento; mobile screens and design-system screens are mosaics on desktop and carousels on phones */
+    .wide3 { grid-column: 2 / 5 !important; grid-row: 3 !important; }
+    .mob-strip .mosaic { gap: 10px; align-items: start; background: var(--c-proj-3); padding: 16px; border-radius: 16px; }
+    .mob-strip .mosaic img { width: 100%; max-height: none; border-radius: 8px; }
+    .ds-mosaic .mosaic { gap: 12px; align-items: start; }
+    .ds-mosaic .mosaic img { width: 100%; max-height: none; border-radius: 10px; }
+    @media (max-width: 760px) { .wide3 { grid-column: auto !important; grid-row: auto !important; } }
+    @media (max-width: 719px) {
+      .mob-strip [data-track], .ds-mosaic [data-track] { gap: 0; padding: 0; background: none; }
+      .mob-strip [data-track] img { height: 32rem; width: 100%; object-fit: contain; }
+      .ds-mosaic [data-track] img { height: auto; }
+    }
   </style>
 </head>
 <body>
@@ -179,12 +191,23 @@
         </div>
       </div>
       <div class="bento b17">
-        <div class="b18"><img class="i19" src="/assets/images/private-capital-management-website/ima-46434ede-374aba.webp" alt="Full homepage design: real estate private funds hero, fund list, news and Net Zero commitment" width="1302" height="2906" fetchpriority="high" decoding="async"></div>
+        <div class="b18"><img class="i19" src="/assets/images/private-capital-management-website/ima-46434ede-374aba.webp" alt="Full homepage design: real estate private funds hero, fund list, news and Net Zero commitment" width="1302" height="2906" loading="lazy" decoding="async"></div>
         <div class="b20"><img class="i19" src="/assets/images/private-capital-management-website/ima-dc985a07-bc4c0f.webp" alt="Fund detail page for Mapletree Australia Commercial Trust with key figures and photos" width="735" height="1371" loading="lazy" decoding="async"></div>
         <div class="b20"><img class="i19" src="/assets/images/private-capital-management-website/ima-0023761f-500291.webp" alt="Who We Are page with company values and Our Strategy" width="735" height="1371" loading="lazy" decoding="async"></div>
-        <div class="b21"><img class="i22" src="/assets/images/private-capital-management-website/ima-aa004043-61d84e.webp" alt="Mobile fund list screen" width="243" height="930" loading="lazy" decoding="async"><img class="i23" src="/assets/images/private-capital-management-website/ima-be36183c-1e2904.webp" alt="Mobile homepage screen" width="243" height="930" loading="lazy" decoding="async"><img class="i22" src="/assets/images/private-capital-management-website/ima-dff5274e-c8320d.webp" alt="Mobile Who We Are screen" width="243" height="930" loading="lazy" decoding="async"></div>
-        <div class="b24"><img class="i19" src="/assets/images/private-capital-management-website/ima-5eacad6f-edd230.webp" alt="Private Capital ESG Efforts page with sustainability figures" width="801" height="2007" loading="lazy" decoding="async"></div>
-        <div class="b25"><img class="i19" src="/assets/images/private-capital-management-website/ima-b5a3175c-008c56.webp" alt="Private Funds page with portfolio figures and Real Estate Funds at a Glance" width="801" height="2008" loading="lazy" decoding="async"></div>
+        <div class="b20"><img class="i19" src="/assets/images/private-capital-management-website/ima-5eacad6f-edd230.webp" alt="Private Capital ESG Efforts page with sustainability figures" width="801" height="2007" loading="lazy" decoding="async"></div>
+        <div class="b24 wide3"><img class="i19" src="/assets/images/private-capital-management-website/ima-b5a3175c-008c56.webp" alt="Private Funds page with portfolio figures and Real Estate Funds at a Glance" width="801" height="2008" loading="lazy" decoding="async"></div>
+      </div>
+      <div class="carousel mosaic-carousel mob-strip" role="group" aria-roledescription="carousel" aria-label="Mobile screens" data-carousel>
+        <div class="mosaic" style="--cols: 7" data-track>
+          <img src="/assets/images/private-capital-management-website/ima-be36183c-1e2904.webp" alt="Mobile homepage screen" width="243" height="930" loading="lazy" decoding="async">
+          <img src="/assets/images/private-capital-management-website/ima-aa004043-650994.webp" alt="Mobile Real Estate Funds at a Glance screen" width="243" height="930" loading="lazy" decoding="async">
+          <img src="/assets/images/private-capital-management-website/ima-aa004043-61d84e.webp" alt="Mobile fund list screen" width="243" height="930" loading="lazy" decoding="async">
+          <img src="/assets/images/private-capital-management-website/ima-dff5274e-c8320d.webp" alt="Mobile Who We Are screen" width="243" height="930" loading="lazy" decoding="async">
+          <img src="/assets/images/private-capital-management-website/ima-dff5274e-2c1339.webp" alt="Mobile A Trusted Sponsor and Partner screen" width="243" height="930" loading="lazy" decoding="async">
+          <img src="/assets/images/private-capital-management-website/ima-6b3f4180-3c7435.webp" alt="Mobile Private Capital ESG Efforts screen" width="243" height="930" loading="lazy" decoding="async">
+          <img src="/assets/images/private-capital-management-website/ima-6b3f4180-9acfee.webp" alt="Mobile Supporting Global Initiatives screen" width="243" height="930" loading="lazy" decoding="async">
+        </div>
+        <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 6"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 7"></button></span><span class="count" data-count aria-live="polite">1 / 7</span><button class="pill" type="button" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       </div>
     </div>
   </section>
@@ -195,12 +218,17 @@
         <h2 class="h28">Design System</h2>
         <div class="b29" aria-hidden="true"><span class="s30"></span><span class="s31"></span><span class="s32"></span><span class="s33"></span></div>
       </div>
-      <div class="bento b34">
-        <div class="b35"><img class="pic i36" src="/assets/images/private-capital-management-website/ima-48b60538-29bf59.webp" alt="Card components: success stories and fund cards" width="636" height="864" loading="lazy" decoding="async"></div>
-        <div class="b37"><img class="pic i36" src="/assets/images/private-capital-management-website/ima-086f75e9-031866.webp" alt="Colour library: brand oranges, black, white and accent neutrals" width="768" height="660" loading="lazy" decoding="async"></div>
-        <div class="b38"><img class="pic i36" src="/assets/images/private-capital-management-website/ima-a6531f8d-668149.webp" alt="Typography scale for titles and display" width="768" height="663" loading="lazy" decoding="async"></div>
-        <div class="b38"><img class="pic i36" src="/assets/images/private-capital-management-website/ima-ba497d39-05c424.webp" alt="General components: headings, key strengths and figures" width="636" height="864" loading="lazy" decoding="async"></div>
-        <div class="b39"><img class="pic i40" src="/assets/images/private-capital-management-website/ima-58a5ea07-629e1a.webp" alt="Image gallery carousel and ESG highlight cards: Reaching Net-Zero, 12% target IRR, UN PRI signatory" width="768" height="663" loading="lazy" decoding="async"></div>
+      <div class="carousel mosaic-carousel ds-mosaic" role="group" aria-roledescription="carousel" aria-label="Design system screens" data-carousel>
+        <div class="mosaic" style="--cols: 4" data-track>
+          <img src="/assets/images/private-capital-management-website/ima-720f37e7-4edc31.webp" alt="Buttons: primary, secondary and tertiary buttons, dropdowns and pagination" width="636" height="864" loading="lazy" decoding="async">
+          <img src="/assets/images/private-capital-management-website/ima-48b60538-29bf59.webp" alt="Card components: success stories and fund cards" width="636" height="864" loading="lazy" decoding="async">
+          <img src="/assets/images/private-capital-management-website/ima-ba497d39-05c424.webp" alt="General components: headings, key strengths and figures" width="636" height="864" loading="lazy" decoding="async">
+          <img src="/assets/images/private-capital-management-website/ima-086f75e9-031866.webp" alt="Colour library: brand oranges, black, white and accent neutrals" width="768" height="660" loading="lazy" decoding="async">
+          <img src="/assets/images/private-capital-management-website/ima-58a5ea07-629e1a.webp" alt="Image gallery carousel and ESG highlight cards: Reaching Net-Zero, 12% target IRR, UN PRI signatory" width="768" height="663" loading="lazy" decoding="async">
+          <img src="/assets/images/private-capital-management-website/ima-a6531f8d-668149.webp" alt="Typography scale for titles and display" width="768" height="663" loading="lazy" decoding="async">
+          <img src="/assets/images/private-capital-management-website/ima-a6531f8d-85b103.webp" alt="Typography scale for navigation" width="768" height="663" loading="lazy" decoding="async">
+        </div>
+        <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 6"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 7"></button></span><span class="count" data-count aria-live="polite">1 / 7</span><button class="pill" type="button" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       </div>
     </div>
   </section>
@@ -208,6 +236,6 @@
 
 <footer class="case-footer"><a class="glass tint-prev tile" href="/portfolio/nhb-games/"><span class="eyebrow">Previous project</span><span class="tile-title">NHB Gamification Platform ←</span></a> <a class="glass tint-next tile" href="/portfolio/research-gateway-design/"><span class="eyebrow">Next project</span><span class="tile-title">NLB Research Gateway →</span></a> <a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
 
-<script src="/assets/js/case-study.js?v=20261201n" defer></script>
+<script src="/assets/js/case-study.js?v=20261201o" defer></script>
 </body>
 </html>
