@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3ac81" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#632800" media="(prefers-color-scheme: dark)">   <!-- the dark twin of --proj-1 (the header band), written out because a meta tag cannot compute it -->
+
+  <title>Mapletree Private Capital Management website: UX case study | Tan Guan Yi (Chris Tan)</title>
+  <meta name="description" content="A design proposal for an ESG-led website for Mapletree Private Capital Management: objective, approach, page designs and the design system. WPH Digital, 2022.">
+  <link rel="canonical" href="https://ct907.com/portfolio/private-capital-management-website/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Chris Tan">
+  <meta property="og:title" content="Mapletree Private Capital Management website: UX case study | Tan Guan Yi (Chris Tan)">
+  <meta property="og:description" content="A design proposal for an ESG-led website for Mapletree Private Capital Management: objective, approach, page designs and the design system. WPH Digital, 2022.">
+  <meta property="og:url" content="https://ct907.com/portfolio/private-capital-management-website/">
+  <meta property="og:image" content="https://ct907.com/assets/images/private-capital-management-website/ima-46434ede-374aba.webp">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Case-study page: the shared look is in /assets/css/case-study.css (see CLAUDE.md, "Case-study pages"). The palette and body face below are this project's. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Signika:wght@300..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    /* Sets <html class="js"> (the carousel buttons need it), data-motion (the visitor's Reduce Motion choice from the homepage toggle, else the OS setting) and
+       data-theme (their Dark Mode choice, else the OS setting, which it keeps following). Same keys as the homepage and /portfolio/. */
+    (function () {
+      var d = document.documentElement, m = null, t = null;
+      d.classList.add('js');
+      try { m = localStorage.getItem('ct907-motion'); t = localStorage.getItem('ct907-theme'); } catch (e) {}
+      if (m !== 'full' && m !== 'reduced') m = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+      d.setAttribute('data-motion', m);
+      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      function paint(mode) { d.setAttribute('data-theme', mode); }
+      if (t === 'light' || t === 'dark') paint(t); else paint(q && q.matches ? 'dark' : 'light');
+      if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/case-study.css">
+  <style>
+    :root {
+      --proj-1: #f3ac81;
+      --proj-2: #facfb6;
+      --proj-3: #fbe9de;
+      --proj-comp: #d1e6f6;
+      --proj-deep: #48250e;
+      --proj-body: "Inter", "Segoe UI", system-ui, sans-serif;
+      --nav-prev: #f8c4cc;
+      --nav-next: #b5d5eb;
+    }
+
+    /* The bento grids (the page screens and the design-system screens) */
+    .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 260px; gap: 16px; }
+    @media (max-width: 760px) {
+      .bento { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+      .bento > * { grid-column: auto !important; grid-row: auto !important; min-height: 220px; }
+    }
+
+    /* Phones: a tighter hero and smaller plates */
+    @media (max-width: 719px) {
+      .sec2 { padding-block: 28px 36px; gap: 14px; }
+      .b6 { padding-block: 36px 8px; }
+      .b7, .b10, .b13 { padding: 16px; }
+    }
+
+    /* ---- page-specific layout (one-offs from the design) ---- */
+    .b1 { background: var(--c-proj-1); color: var(--c-ink); position: relative; overflow: hidden; }
+    .sec2 { max-width: 1200px; margin: 0 auto; padding: clamp(56px, 8vw, 120px) clamp(20px, 5vw, 72px) clamp(64px, 9vw, 140px); display: flex; flex-direction: column; gap: 24px; position: relative; }
+    .h3 { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(2.6rem, 6.4vw, 5.25rem); line-height: 1.02; text-transform: uppercase; max-width: 960px; color: var(--c-ink); }
+    .t4 { font-family: var(--display); font-size: clamp(1.3rem, 2.2vw, 1.7rem); line-height: 1.3; max-width: 640px; }
+    .h5 { text-transform: uppercase; }
+    .b6 { max-width: 1200px; margin: 0 auto; padding: clamp(48px, 6vw, 80px) clamp(20px, 5vw, 72px); display: flex; flex-direction: column; gap: 16px; }
+    .b7 { background: var(--t-2); border-radius: 16px; padding: 24px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 32px; }
+    .t8 { font-family: var(--proj-body); font-weight: 600; letter-spacing: .18em; font-size: .8rem; color: var(--c-ink-label); flex: none; }
+    .b9 { flex: 1 1 600px; font-family: var(--proj-body); font-size: .95rem; }
+    .b10 { background: var(--t-paper); border-radius: 16px; padding: clamp(24px, 3vw, 36px); display: flex; flex-direction: column; gap: 14px; }
+    .t11 { font-family: var(--proj-body); font-weight: 600; letter-spacing: .18em; font-size: .8rem; color: var(--c-ink-label); }
+    .t12 { font-family: var(--display); font-weight: 400; font-size: clamp(1.3rem, 2.1vw, 1.6rem); line-height: 1.3; color: var(--c-ink); }
+    .b13 { background: var(--t-2); border-radius: 16px; padding: clamp(24px, 3vw, 36px); display: flex; flex-direction: column; gap: 14px; }
+    .li14 { background: var(--t-paper); border-radius: 12px; padding: 14px; display: flex; gap: 12px; align-items: flex-start; }
+    .s15 { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--c-proj-comp); color: var(--c-ink); display: grid; place-items: center; font-family: var(--proj-body); font-weight: 600; font-size: 15px; }
+    .s16 { font-size: 15px; }
+    .b17 { grid-auto-rows: 240px; margin-top: 8px; }
+    .b18 { grid-column: span 1; grid-row: span 3; background: var(--c-paper); border-radius: 16px; overflow: hidden; }
+    .i19 { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .b20 { grid-column: span 1; grid-row: span 2; background: var(--c-paper); border-radius: 16px; overflow: hidden; }
+    .b21 { grid-column: span 1; grid-row: span 2; background: var(--c-proj-3); border-radius: 16px; padding: 16px; display: flex; gap: 10px; justify-content: center; overflow: hidden; }
+    .i22 { display: block; width: 32%; height: 100%; object-fit: cover; object-position: top; border-radius: 10px; }
+    .i23 { display: block; width: 32%; height: 100%; object-fit: cover; object-position: top; border-radius: 10px; margin-top: 24px; }
+    .b24 { grid-column: span 2; grid-row: span 1; background: var(--c-paper); border-radius: 16px; overflow: hidden; }
+    .b25 { grid-column: span 1; grid-row: span 1; background: var(--c-paper); border-radius: 16px; overflow: hidden; }
+    .b26 { max-width: 1200px; margin: 0 auto; padding: clamp(56px, 7vw, 96px) clamp(20px, 5vw, 72px); display: flex; flex-direction: column; gap: 32px; }
+    .b27 { display: flex; flex-wrap: wrap; gap: 16px 48px; align-items: flex-end; justify-content: space-between; }
+    .h28 { text-shadow: -2px -1px 0 rgb(255 230 0 / 1), 2px 2.5px 0 rgb(255 61 154 / .4); text-transform: uppercase; }
+    .b29 { display: flex; gap: 8px; }
+    .s30 { width: 40px; height: 40px; border-radius: 10px; background: var(--c-proj-1); }
+    .s31 { width: 40px; height: 40px; border-radius: 10px; background: var(--c-proj-2); }
+    .s32 { width: 40px; height: 40px; border-radius: 10px; background: var(--c-proj-3); }
+    .s33 { width: 40px; height: 40px; border-radius: 10px; background: var(--c-proj-comp); }
+    .b34 { grid-auto-rows: 240px; }
+    .b35 { grid-column: span 2; grid-row: span 2; background: var(--c-paper); border-radius: 16px; padding: 14px; }
+    .i36 { height: 100%; object-fit: cover; object-position: top; }
+    .b37 { grid-column: span 2; grid-row: span 1; background: var(--c-paper); border-radius: 16px; padding: 14px; }
+    .b38 { grid-column: span 1; grid-row: span 1; background: var(--c-paper); border-radius: 16px; padding: 14px; }
+    .b39 { grid-column: span 4; grid-row: span 1; background: var(--c-paper); border-radius: 16px; padding: 14px; }
+    .i40 { height: 100%; object-fit: cover; object-position: center; }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="b1">
+  <header class="case-header">
+    <a class="logo" href="/portfolio/">Chris<br>Tan</a>
+    <nav class="nav" aria-label="Site"><a class="pill" href="/portfolio/projects/">Browse Projects</a> <a class="pill" href="/portfolio/">Back To Home</a></nav>
+  </header>
+  <section class="sec2">
+    <span class="chip">2022 · WEBSITE BUILDING</span>
+    <h1 class="h3">Mapletree Private Capital Management website</h1>
+    <p class="t4">A new website for a private capital management firm</p>
+  </section>
+  <div class="colorbar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+
+<main id="main">
+  <section class="inner inner--intro" aria-label="Project Overview">
+    <h2 class="h5">Project Overview</h2>
+    <span class="chip chip--caps">Design proposal · Not launched</span>
+    <div class="cards">
+      <div class="glass card tint-2" style="--basis: 460px; --grow: 2">
+        <p class="kicker">Aim</p>
+        <p class="sm">Help Mapletree promote a growing fund into a sizeable offering, with a site that stands apart from its parent company.</p>
+      </div>
+      <div class="glass card tint-3" style="--basis: 280px">
+        <p class="kicker">My role</p>
+        <p class="sm">UX designer at WPH Digital.</p>
+      </div>
+      <div class="glass card tint-3" style="--basis: 280px">
+        <p class="kicker">ESG positioning</p>
+        <p class="sm">The ESG-first positioning was informed by the firm’s annual reports.</p>
+      </div>
+      <div class="glass card tint-2" style="--basis: 480px; --grow: 2">
+        <p class="kicker">Key design challenge</p>
+        <p class="sm">The fund-search map had to cover widely separated countries with sparse coverage in between. A regional view of East Asia would have shown very little for Korea and Mongolia, so the map zooms into one country at a time, for example Japan, where the firm holds many properties.</p>
+      </div>
+      <div class="glass card tint-3" style="--basis: 260px">
+        <p class="kicker">Visual balance</p>
+        <p class="sm">Generous white space balances strong colours, while keeping the bright orange logo effective.</p>
+      </div>
+      <div class="glass card tint-2" style="--basis: 260px">
+        <p class="kicker">Outcome</p>
+        <p class="sm">Delivered as a proposal. The final decision was made after my time at the vendor.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-3" aria-label="Project overview">
+    <div class="b6">
+      <div class="glass b7">
+        <p class="t8">RESPONSIBILITIES</p>
+        <div class="tags b9"><span class="tag">Requirement Gathering</span><span class="tag">Stakeholder Engagement</span><span class="tag">Lo-fi to Hi-fi Design Reviews</span><span class="tag">UX Timeline</span><span class="tag">IA Analysis and Reorganisation</span><span class="tag">Design Systems</span><span class="tag">Developer Handoff</span><span class="tag">QA Review</span></div>
+      </div>
+      <div class="grid grid--340">
+        <div class="glass b10">
+          <p class="t11">OBJECTIVE</p>
+          <p class="sm">Mapletree Private Capital Management required a new website to differentiate itself from its larger parent company, Mapletree Investments, and to showcase its bespoke range of private real estate funds.</p>
+          <p class="sm">The final design focused on presenting the key facts about the firm and its funds that matter to investors.</p>
+          <p class="t12">A spacious, minimal corporate design was adopted to reinforce the firm's value-driven identity and let the content lead.</p>
+        </div>
+        <div class="glass b13">
+          <p class="t11">APPROACH</p>
+          <ol class="list">
+            <li class="glass li14"><span class="s15">1</span><span class="s16">Highlighting Mapletree's ESG commitments, which competitors tend to treat as secondary.</span></li>
+            <li class="glass li14"><span class="s15">2</span><span class="s16">Large text cards to highlight each fund's key strengths.</span></li>
+            <li class="glass li14"><span class="s15">3</span><span class="s16">A Who We Are page that emphasises the firm's values and curation methods.</span></li>
+            <li class="glass li14"><span class="s15">4</span><span class="s16">Strategically placed calls to action that lead investors to the Investment Portal.</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="bento b17">
+        <div class="b18"><img class="i19" src="/assets/images/private-capital-management-website/ima-46434ede-374aba.webp" alt="Full homepage design: real estate private funds hero, fund list, news and Net Zero commitment" width="1302" height="2906" fetchpriority="high" decoding="async"></div>
+        <div class="b20"><img class="i19" src="/assets/images/private-capital-management-website/ima-dc985a07-bc4c0f.webp" alt="Fund detail page for Mapletree Australia Commercial Trust with key figures and photos" width="735" height="1371" loading="lazy" decoding="async"></div>
+        <div class="b20"><img class="i19" src="/assets/images/private-capital-management-website/ima-0023761f-500291.webp" alt="Who We Are page with company values and Our Strategy" width="735" height="1371" loading="lazy" decoding="async"></div>
+        <div class="b21"><img class="i22" src="/assets/images/private-capital-management-website/ima-aa004043-61d84e.webp" alt="Mobile fund list screen" width="243" height="930" loading="lazy" decoding="async"><img class="i23" src="/assets/images/private-capital-management-website/ima-be36183c-1e2904.webp" alt="Mobile homepage screen" width="243" height="930" loading="lazy" decoding="async"><img class="i22" src="/assets/images/private-capital-management-website/ima-dff5274e-c8320d.webp" alt="Mobile Who We Are screen" width="243" height="930" loading="lazy" decoding="async"></div>
+        <div class="b24"><img class="i19" src="/assets/images/private-capital-management-website/ima-5eacad6f-edd230.webp" alt="Private Capital ESG Efforts page with sustainability figures" width="801" height="2007" loading="lazy" decoding="async"></div>
+        <div class="b25"><img class="i19" src="/assets/images/private-capital-management-website/ima-b5a3175c-008c56.webp" alt="Private Funds page with portfolio figures and Real Estate Funds at a Glance" width="801" height="2008" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-bg" aria-label="Design system">
+    <div class="b26">
+      <div class="b27">
+        <h2 class="h28">Design System</h2>
+        <div class="b29" aria-hidden="true"><span class="s30"></span><span class="s31"></span><span class="s32"></span><span class="s33"></span></div>
+      </div>
+      <div class="bento b34">
+        <div class="b35"><img class="pic i36" src="/assets/images/private-capital-management-website/ima-48b60538-29bf59.webp" alt="Card components: success stories and fund cards" width="636" height="864" loading="lazy" decoding="async"></div>
+        <div class="b37"><img class="pic i36" src="/assets/images/private-capital-management-website/ima-086f75e9-031866.webp" alt="Colour library: brand oranges, black, white and accent neutrals" width="768" height="660" loading="lazy" decoding="async"></div>
+        <div class="b38"><img class="pic i36" src="/assets/images/private-capital-management-website/ima-a6531f8d-668149.webp" alt="Typography scale for titles and display" width="768" height="663" loading="lazy" decoding="async"></div>
+        <div class="b38"><img class="pic i36" src="/assets/images/private-capital-management-website/ima-ba497d39-05c424.webp" alt="General components: headings, key strengths and figures" width="636" height="864" loading="lazy" decoding="async"></div>
+        <div class="b39"><img class="pic i40" src="/assets/images/private-capital-management-website/ima-58a5ea07-629e1a.webp" alt="Image gallery carousel and ESG highlight cards: Reaching Net-Zero, 12% target IRR, UN PRI signatory" width="768" height="663" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="case-footer"><a class="glass tint-prev tile" href="/portfolio/nhb-games/"><span class="eyebrow">Previous project</span><span class="tile-title">NHB Gamification Platform ←</span></a> <a class="glass tint-next tile" href="/portfolio/research-gateway-design/"><span class="eyebrow">Next project</span><span class="tile-title">NLB Research Gateway →</span></a> <a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
+
+<script src="/assets/js/case-study.js" defer></script>
+</body>
+</html>

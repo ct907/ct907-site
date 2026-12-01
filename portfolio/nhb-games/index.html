@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ee9aa9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#70283a" media="(prefers-color-scheme: dark)">   <!-- the dark twin of --proj-1 (the header band), written out because a meta tag cannot compute it -->
+
+  <title>NHB Gamification Platform: UX case study | Tan Guan Yi (Chris Tan)</title>
+  <meta name="description" content="How a location-based heritage game for Singapore's National Heritage Board became a reusable gamification platform: requirements, the Singapore Night Festival 2023 pilot, results and what came next.">
+  <link rel="canonical" href="https://ct907.com/portfolio/nhb-games/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Chris Tan">
+  <meta property="og:title" content="NHB Gamification Platform: UX case study | Tan Guan Yi (Chris Tan)">
+  <meta property="og:description" content="How a location-based heritage game for Singapore's National Heritage Board became a reusable gamification platform: requirements, the Singapore Night Festival 2023 pilot, results and what came next.">
+  <meta property="og:url" content="https://ct907.com/portfolio/nhb-games/">
+  <meta property="og:image" content="https://ct907.com/assets/images/nhb-games/ima-f47b136b-1a2285.webp">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Case-study page: the shared look is in /assets/css/case-study.css (see CLAUDE.md, "Case-study pages"). The palette and body face below are this project's. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Signika:wght@300..700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    /* Sets <html class="js"> (the carousel buttons need it), data-motion (the visitor's Reduce Motion choice from the homepage toggle, else the OS setting) and
+       data-theme (their Dark Mode choice, else the OS setting, which it keeps following). Same keys as the homepage and /portfolio/. */
+    (function () {
+      var d = document.documentElement, m = null, t = null;
+      d.classList.add('js');
+      try { m = localStorage.getItem('ct907-motion'); t = localStorage.getItem('ct907-theme'); } catch (e) {}
+      if (m !== 'full' && m !== 'reduced') m = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+      d.setAttribute('data-motion', m);
+      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      function paint(mode) { d.setAttribute('data-theme', mode); }
+      if (t === 'light' || t === 'dark') paint(t); else paint(q && q.matches ? 'dark' : 'light');
+      if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/case-study.css">
+  <style>
+    :root {
+      --proj-1: #ee9aa9;
+      --proj-2: #f8c4cc;
+      --proj-3: #fae3e6;
+      --proj-comp: #cdebd9;
+      --proj-deep: #411a23;
+      --proj-body: "Nunito", "Segoe UI", system-ui, sans-serif;
+      --nav-next: #facfb6;
+      --h1-phone: 40px;
+    }
+
+    /* Phones: the pilot steps are one column, the number badge beside the text */
+    @media (max-width: 719px) {
+      .grid:has(.badge) { grid-template-columns: 1fr; }
+      .grid:has(.badge) > .card { display: grid; grid-template-columns: 38px 1fr; column-gap: 14px; row-gap: 4px; align-items: start; padding: 18px; }
+      .grid:has(.badge) .badge { grid-row: 1 / span 2; width: 38px; height: 38px; font-size: 17px; }
+      .grid:has(.badge) .card-title { font-size: 17px; }
+    }
+
+    /* ---- page-specific layout (one-offs from the design) ---- */
+    .b1 { border-radius: 16px; }
+    .sec2 { max-width: 1200px; margin: 0 auto; padding: 48px clamp(20px, 5vw, 72px) 80px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
+    .b3 { flex: 1 1 440px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+    .b4 { flex: 1 1 380px; display: flex; gap: 20px; justify-content: center; min-width: 0; }
+    .b5 { border-radius: 16px; width: 46%; }
+    .b6 { border-radius: 16px; width: 46%; align-self: flex-end; }
+    .b7 { display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--display); font-size: .95rem; }
+    .b8 { max-width: 1200px; margin: 0 auto; padding: 80px clamp(20px, 5vw, 72px); display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; }
+    .b9 { flex: 1 1 460px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+    .b10 { flex: 1 1 340px; min-width: 0; }
+    .b11 { display: flex; flex-direction: column; gap: 16px; max-width: 760px; }
+    .b12 { background: var(--t-3); flex: 0 0 100%; scroll-snap-align: start; box-sizing: border-box; border-radius: 16px; padding: 22px; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: 28px; row-gap: 10px; align-items: start; }
+    @media (max-width: 719px) { .b12 { padding: 18px; } }
+    .t13 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; line-height: 1.1; }
+    @media (max-width: 719px) { .t13 { font-size: 1.36rem; } }
+    .i14 { grid-column: 2; grid-row: 1 / span 2; aspect-ratio: 16 / 10; object-fit: contain; background: var(--t-paper); }
+    .b15 { background: var(--t-2); flex: 0 0 100%; scroll-snap-align: start; box-sizing: border-box; border-radius: 16px; padding: 22px; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: 28px; row-gap: 10px; align-items: start; }
+    @media (max-width: 719px) { .b15 { padding: 18px; } }
+    .b16 { background: var(--t-1); flex: 0 0 100%; scroll-snap-align: start; box-sizing: border-box; border-radius: 16px; padding: 22px; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: 28px; row-gap: 10px; align-items: start; }
+    @media (max-width: 719px) { .b16 { padding: 18px; } }
+    .t17 { background: var(--c-proj-2); border-radius: 16px; padding: 18px 22px; font-family: var(--display); font-size: 1.2rem; }
+    @media (max-width: 719px) { .t17 { font-size: 1.02rem; } }
+    .b18 { max-width: 1200px; margin: 0 auto; padding: 80px clamp(20px, 5vw, 72px); display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
+    .b19 { flex: 1 1 420px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .b20 { flex: 1 1 420px; min-width: 0; }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="case-header">
+  <a class="logo" href="/portfolio/">Chris<br>Tan</a>
+  <nav class="nav" aria-label="Site"><a class="pill" href="/portfolio/projects/">Browse Projects</a> <a class="pill" href="/portfolio/">Back To Home</a></nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <span class="chip">2023 - PRESENT</span>
+        <h1>NHB Gamification Platform</h1>
+        <p class="subtitle">Gamifying Heritage Content</p>
+        <div class="hero-copy">
+          <p>To encourage visitors to engage with heritage initiatives, a location-based gamification project was conceived in 2023.</p>
+          <p>Players explore heritage locations, check in on site and redeem rewards.</p>
+          <p>The project has since grown into a multimodal gamification platform that supports multiple game modes and reward redemption methods.</p>
+        </div>
+      </div>
+      <div class="hero-media">
+        <div class="b1"><img class="pic" src="/assets/images/nhb-games/ima-f47b136b-1a2285.webp" alt="Four game screens: Lunar New Year Hongbao Hunt, Garden of Senses tea trail, Changi heritage trail map and HAN Explorer map" width="1458" height="760" fetchpriority="high" decoding="async"></div>
+      </div>
+    </div>
+    <div class="colorbar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </section>
+
+  <section class="inner inner--intro" aria-label="Overview">
+    <h2>Overview</h2>
+    <div class="cards">
+      <div class="glass card tint-2" style="--basis: calc(50% - 8px)">
+        <p class="kicker">Aim</p>
+        <p class="sm">Provide NHB’s museums with a reusable engagement layer over existing collections, to increase visitorship.</p>
+      </div>
+      <div class="glass card tint-3" style="--basis: calc(50% - 8px)">
+        <p class="kicker">The ask</p>
+        <p class="sm">NHB stakeholders requested a promotional vehicle: a fresh engagement layer over existing museum collection items, with higher visitor numbers as the ultimate goal.</p>
+      </div>
+      <div class="glass card tint-3" style="--basis: calc(50% - 8px)">
+        <p class="kicker">My role</p>
+        <p class="sm">I build and maintain the token-based theming and design system so that each new game reuses existing work. I also advise business users on feasibility and timeline ahead of vendor handoff, and support content population and verification in the CMS.</p>
+      </div>
+      <div class="glass card tint-2" style="--basis: calc(50% - 8px)">
+        <p class="kicker">Takeaway</p>
+        <p class="sm">I solve problems for the business and its stakeholders, and build accessibility into the first design decision.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="inner inner--mid" aria-label="Project Highlights">
+    <h2 class="h-sub">Project Highlights</h2>
+    <div class="grid grid--220">
+      <div class="glass card tint-3">
+        <p class="numeral">1</p>
+        <p class="sm">Reusable game modes and reward systems.</p>
+      </div>
+      <div class="glass card tint-3">
+        <p class="numeral">2</p>
+        <p class="sm">Lean team of one Product Owner and one UX Designer</p>
+      </div>
+      <div class="glass card tint-3">
+        <p class="numeral">3</p>
+        <p class="sm">Launched at Singapore Night Festival 2023</p>
+      </div>
+      <div class="glass card tint-2">
+        <p class="numeral">4</p>
+        <p class="sm">An estimated 10 months of project setup time saved in 2025</p>
+      </div>
+    </div>
+    <nav class="nav chips" aria-label="Sections"><a class="pill pill--chip" href="#requirements"><span class="pill-num">1</span>Requirements</a> <a class="pill pill--chip" href="#pilot"><span class="pill-num">2</span>Pilot Version</a> <a class="pill pill--chip" href="#results"><span class="pill-num">3</span>Pilot Results</a> <a class="pill pill--chip" href="#improvements"><span class="pill-num">4</span>Improvements</a> <a class="pill pill--chip" href="#mascot"><span class="pill-num">5</span>NHB Games Mascot</a></nav>
+  </section>
+
+  <section class="sec2" id="requirements">
+    <div class="b3">
+      <h2>Requirements</h2>
+      <p>The MVP for the location check-in web app pilot was built against the following requirements:</p>
+      <ol class="list">
+        <li class="glass note tint-3">1. <strong>Fast access:</strong> no app store download required to participate.</li>
+        <li class="glass note tint-3">2. <strong>Guide</strong> users to an exact location and enable check-in</li>
+        <li class="glass note tint-3">3. <strong>Issue rewards</strong> and record player progress</li>
+      </ol>
+      <p>Drawing on established location-based game mechanics, the goal was to encourage players to explore and check in at heritage areas around Singapore Night Festival, with rewards recognising their participation.</p>
+      <p>A <mark>four-month timeline</mark> was set to design and build a pilot version of the web app for Singapore Night Festival.</p>
+    </div>
+    <div class="b4">
+      <div class="b5"><img class="pic" src="/assets/images/nhb-games/ima-04c7033c-52793e.webp" alt="You have arrived screen with Kai and a check-in button" width="480" height="818" loading="lazy" decoding="async"></div>
+      <div class="b6"><img class="pic" src="/assets/images/nhb-games/ima-8050b4f1-245582.webp" alt="Check-in complete screen showing 3 of 10 check-ins" width="336" height="414" loading="lazy" decoding="async"></div>
+    </div>
+  </section>
+
+  <section class="band fill-3" id="pilot">
+    <div class="inner inner--gap32">
+      <h2>Pilot Version</h2>
+      <div class="grid">
+        <div class="glass card tint-paper" style="--gap: 12px">
+          <span class="badge">1</span>
+          <h3 class="card-title">START PLAYING</h3>
+          <p class="sm">At the event site, players scan a QR code on event signage, or open the game link from social media or the festival website.</p>
+        </div>
+        <div class="glass card tint-paper" style="--gap: 12px">
+          <span class="badge">2</span>
+          <h3 class="card-title">EXPLORE</h3>
+          <p class="sm">After signing in, players explore event locations on the map.</p>
+        </div>
+        <div class="glass card tint-paper" style="--gap: 12px">
+          <span class="badge">3</span>
+          <h3 class="card-title">CHECK-IN</h3>
+          <p class="sm">The web app notifies players when they arrive and prompts them to check in. Checking in unlocks additional content, such as audio guides and facts about the site's history and heritage.</p>
+        </div>
+        <div class="glass card tint-2" style="--gap: 12px">
+          <span class="badge">4</span>
+          <h3 class="card-title">EARN REWARDS</h3>
+          <p class="sm">Once a player has checked in at a set number of locations, they can redeem rewards on the Rewards page. A staff member enters a passcode to confirm redemption, then hands over the reward.</p>
+        </div>
+      </div>
+      <div class="b7"><span class="tag tag--lg">Mobile-only web app (entry points)</span> <span class="tag tag--lg">Flexible and modular (geofence, highlight location, reskinning)</span> <span class="tag tag--lg">Incentives (unlockable content, rewards)</span></div>
+    </div>
+  </section>
+
+  <section class="band fill-bg" id="results">
+    <div class="b8">
+      <div class="b9">
+        <h2>Pilot Results</h2>
+        <p>As a location-based digital companion and game, the web app presented a distinct set of challenges.</p>
+        <p>1) To stay in sync with the host event, features such as countdown timers were added.</p>
+        <p>2) Clear navigation hints were needed, as event installations and heritage sites can be hard to spot.</p>
+        <div class="glass card tint-paper">
+          <p class="sm">The pilot was rolled out at Singapore Night Festival 2023. Feedback was gathered on site at the reward redemption counters and from visitors who approached the street team.</p>
+          <p class="sm">Given the pace of development, the pilot surfaced several issues:</p>
+          <p class="sm"><mark class="mark-light">1.</mark> Check-in locations needed a clearer indication of check-in status</p>
+          <p class="sm"><mark class="mark-light">2.</mark> How To Play content was too wordy for a festival setting.</p>
+          <p class="sm"><mark class="mark-light">3.</mark> Check-in locations needed subcategories to organise what is shown on screen.</p>
+        </div>
+      </div>
+      <div class="b10">
+        <div class="b1"><img class="pic" src="/assets/images/nhb-games/ima-966625b1-c4274a.webp" alt="Festival visitors gathered outside the National Museum of Singapore at night" width="500" height="559" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="inner inner--intro" aria-label="Pilot Outcome">
+    <h2>Pilot Outcome</h2>
+    <div class="cards">
+      <div class="glass card tint-2" style="--basis: 320px">
+        <p class="kicker">Result</p>
+        <p class="stat">2,000+</p>
+        <p class="sm">digital users reached by the Singapore Night Festival 2023 pilot, on a minimal marketing budget.</p>
+      </div>
+      <div class="glass card tint-3" style="--basis: 460px; --grow: 2">
+        <p class="kicker">Design constraint</p>
+        <p class="sm">Players used the web app outdoors at night, in crowds and in harsh lighting, with no app download, so contrast and legibility were designed in from the start.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="inner inner--gap32" id="improvements">
+    <div class="b11">
+      <h2>Improvements</h2>
+      <p>Following the pilot's success and strong interest, the team expanded the web app into a reusable platform that supports different events and campaigns beyond Singapore Night Festival.</p>
+      <p>Work is under way to extend the CMS front end for easier handoff to business units, and to explore new game formats.</p>
+    </div>
+    <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Image carousel" data-carousel>
+      <div class="carousel-track" data-track tabindex="0">
+        <div class="glass b12">
+          <p class="t13">NHB Games in 2024</p>
+          <p class="sm">Added theming and custom reward redemption methods</p>
+          <img class="pic i14" src="/assets/images/nhb-games/ima-ac979066-e91622.webp" alt="Hongbao Hunt redemption screen with red packets and instructions" width="537" height="918" loading="lazy" decoding="async">
+        </div>
+        <div class="glass b15">
+          <p class="t13">NHB Games in 2025</p>
+          <p class="sm">Added a token-based design system and a quiz game mode.</p>
+          <img class="pic i14" src="/assets/images/nhb-games/ima-a75c0585-2b466e.webp" alt="Quiz game mode screens in Chinese" width="1485" height="996" loading="lazy" decoding="async">
+        </div>
+        <div class="glass b16">
+          <p class="t13">NHB Games in 2026</p>
+          <p class="sm">Added immersive storytelling elements and vending machine reward redemption.</p>
+          <img class="pic i14" src="/assets/images/nhb-games/ima-491baf23-796ecc.webp" alt="HAN Explorer map and onboarding screens" width="1020" height="1223" loading="lazy" decoding="async">
+        </div>
+      </div>
+      <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button></span><span class="count" data-count aria-live="polite">1 / 3</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+    </div>
+    <p class="t17">In 2025, three gamification projects saved an estimated 10 months of setup time compared with building each game from scratch.</p>
+  </section>
+
+  <section class="inner inner--intro" aria-label="Working with business users">
+    <h2>Working with business users</h2>
+    <div class="cards">
+      <div class="glass card tint-3" style="--basis: 320px">
+        <p class="kicker">Approach</p>
+        <p class="sm">Business users are often non-technical and bring ambitious game ideas. I recommend reusing existing game types, assess feasibility and timeline before handoff to the development vendor, and support CMS content population and verification.</p>
+      </div>
+      <div class="glass card tint-2" style="--basis: 320px">
+        <p class="kicker">Key challenge</p>
+        <p class="sm">The platform is a value-add rather than an essential service, so securing long-running annual games and sustaining stakeholder awareness is the hardest part.</p>
+      </div>
+      <div class="glass card tint-2" style="--basis: 320px">
+        <p class="kicker">What I would do differently</p>
+        <p class="sm">Start from the business KPI before adding visual enhancements.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-3" id="mascot">
+    <div class="b18">
+      <div class="b19">
+        <h2>NHB Games Mascot</h2>
+        <p>This gamification initiative also led to the creation of a new mascot, Kai.</p>
+        <p>Kai is an approachable Brahminy Kite explorer and forms part of the platform's content strategy, which I oversee.</p>
+        <p>To suit different events, Kai can be rendered in different art styles while keeping his defining features and mannerisms consistent. Care was taken to preserve his proportions and mannerisms across styles.</p>
+        <p>I oversaw a detailed mascot brand guide so that future collaborators can apply Kai consistently across events, interactive media and game formats.</p>
+      </div>
+      <div class="b20">
+        <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Image carousel" data-carousel>
+          <div class="carousel-track" data-track tabindex="0"><img class="slide-img slide-img--tall" src="/assets/images/nhb-games/ima-94e2aefd-d40665.webp" alt="Pixel-art Kai beside the illustrated Kai" width="1423" height="815" loading="lazy" decoding="async"> <img class="slide-img slide-img--tall" src="/assets/images/nhb-games/ima-14da79a3-e60185.webp" alt="Kai character usage guidelines cover" width="921" height="513" loading="lazy" decoding="async"></div>
+          <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button></span><span class="count" data-count aria-live="polite">1 / 2</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="case-footer"><a class="glass tint-bg tile" href="/portfolio/projects/"><span class="eyebrow">Browse Projects</span><span class="tile-title">All projects </span></a> <a class="glass tint-next tile" href="/portfolio/private-capital-management-website/"><span class="eyebrow">Next project</span><span class="tile-title">Mapletree Private Capital Management Website →</span></a> <a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
+
+<script src="/assets/js/case-study.js" defer></script>
+</body>
+</html>

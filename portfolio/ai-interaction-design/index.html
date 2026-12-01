@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ebcb73" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#432700" media="(prefers-color-scheme: dark)">   <!-- the dark twin of --proj-1 (the header band), written out because a meta tag cannot compute it -->
+
+  <title>AI Driver interaction design: UX case study | Tan Guan Yi (Chris Tan)</title>
+  <meta name="description" content="How an AI driver without a body can show presence and attention using a driverless vehicle's interior surfaces: the windshield, armrest and windows. UX research project, 2018.">
+  <link rel="canonical" href="https://ct907.com/portfolio/ai-interaction-design/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Chris Tan">
+  <meta property="og:title" content="AI Driver interaction design: UX case study | Tan Guan Yi (Chris Tan)">
+  <meta property="og:description" content="How an AI driver without a body can show presence and attention using a driverless vehicle's interior surfaces: the windshield, armrest and windows. UX research project, 2018.">
+  <meta property="og:url" content="https://ct907.com/portfolio/ai-interaction-design/">
+  <meta property="og:image" content="https://ct907.com/assets/images/ai-interaction-design/ima-ca4372bc-7aac50.webp">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Case-study page: the shared look is in /assets/css/case-study.css (see CLAUDE.md, "Case-study pages"). The palette and body face below are this project's. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Signika:wght@300..700&family=Source+Serif+4:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    /* Sets <html class="js"> (the carousel buttons need it), data-motion (the visitor's Reduce Motion choice from the homepage toggle, else the OS setting) and
+       data-theme (their Dark Mode choice, else the OS setting, which it keeps following). Same keys as the homepage and /portfolio/. */
+    (function () {
+      var d = document.documentElement, m = null, t = null;
+      d.classList.add('js');
+      try { m = localStorage.getItem('ct907-motion'); t = localStorage.getItem('ct907-theme'); } catch (e) {}
+      if (m !== 'full' && m !== 'reduced') m = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+      d.setAttribute('data-motion', m);
+      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      function paint(mode) { d.setAttribute('data-theme', mode); }
+      if (t === 'light' || t === 'dark') paint(t); else paint(q && q.matches ? 'dark' : 'light');
+      if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/case-study.css">
+  <style>
+    :root {
+      --proj-1: #ebcb73;
+      --proj-2: #f3dea4;
+      --proj-3: #faf0d2;
+      --proj-comp: #dcd8f2;
+      --proj-deep: #4a3800;
+      --proj-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+      --nav-next: #f4c3bc;
+    }
+    /* ---- page-specific layout (one-offs from the design) ---- */
+    .fg1 { flex: 0 0 100%; scroll-snap-align: start; margin: 0; min-width: 0; }
+    .i2 { box-sizing: border-box; aspect-ratio: 16 / 9; object-fit: contain; background: var(--t-paper); }
+    .fc3 { margin-top: 10px; font-size: 0.85rem; color: var(--c-ink-label); }
+    .b4 { max-width: 760px; }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="case-header">
+  <a class="logo" href="/portfolio/">Chris<br>Tan</a>
+  <nav class="nav" aria-label="Site"><a class="pill" href="/portfolio/projects/">Browse Projects</a> <a class="pill" href="/portfolio/">Back To Home</a></nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <span class="chip">2018</span>
+        <h1>AI Driver Interaction Design</h1>
+      </div>
+      <div class="hero-media"><img class="pic" src="/assets/images/ai-interaction-design/ima-ca4372bc-7aac50.webp" alt="Autonomous car on a highway with a glowing red band" width="1263" height="630" fetchpriority="high" decoding="async"></div>
+    </div>
+    <div class="colorbar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </section>
+
+  <section class="band fill-3" id="overview">
+    <div class="inner">
+      <h2>Project Overview</h2>
+      <div class="row">
+        <div class="col">
+          <p class="glass lead tint-paper">This project was part of the larger ARIA user experience design project to explore how an AI can take agency to alleviate anxiety in driverless rideshare contexts.</p>
+          <p>With a physical body, human drivers can convey gestures and presence like eyegaze and alertness effortlessly. How would an AI without a physical body be able to do the same using visual means?</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/ai-interaction-design/ima-575f4a48-ddf25f.webp" alt="Vehicle interior with overlays on the windshield" width="1266" height="633" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-paper" id="distrust">
+    <div class="inner">
+      <h2>Our Distrust In AI</h2>
+      <div class="row">
+        <div class="col">
+          <p>Distrust in AI stems from unfamiliarity of their inner workings. To foster trust, an AI can make use of richer modes of communication to display emotional states or contextual information, similar to facial expressions and body language in humans. Behaviours like mirroring and repetition in human-to-human conversations are used to convey that one is paying attention. For an AI to visually show these kinds of trust building behaviours without a physical body, inspiration from natural phenomena like shadows and glowing algae blooms were explored.</p>
+        </div>
+        <div class="media">
+          <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Image carousel" data-carousel>
+            <div class="carousel-track" data-track tabindex="0">
+              <figure class="fg1">
+                <img class="pic i2" src="/assets/images/ai-interaction-design/ima-afad2b1e-0cf57f.webp" alt="Bare feet stirring glowing blue algae at night" width="1247" height="687" loading="lazy" decoding="async">
+                <figcaption class="fc3">Source: 7 News Adelaide</figcaption>
+              </figure>
+              <figure class="fg1">
+                <img class="pic i2" src="/assets/images/ai-interaction-design/ima-2858bd49-7c76b0.webp" alt="Two hands casting shadows on a sunlit wall" width="1247" height="687" loading="lazy" decoding="async">
+                <figcaption class="fc3">Source: Sirisvisual</figcaption>
+              </figure>
+            </div>
+            <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button></span><span class="count" data-count aria-live="polite">1 / 2</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-bg" id="interior">
+    <div class="inner">
+      <h2>Reusing The Interior</h2>
+      <div class="row">
+        <div class="col">
+          <p>While lacking a physical form, the AI can utilize the interior surfaces of the vehicle to display trust building interactions . Imagining the interior vehicle surfaces as the ‘body’ of the AI creating gestures as it talks, visuals can be projected to let the AI bring about a simulated physical presence.</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/ai-interaction-design/ima-081b168b-61f91b.webp" alt="Vehicle model with the windshield, armrest and windows labelled as display surfaces" width="1227" height="715" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-paper" id="attention">
+    <div class="inner">
+      <h2>Paying Attention In Conversations</h2>
+      <div class="row">
+        <div class="col">
+          <p>Taking advantage of the vehicle’s interior surfaces, the AI is able to not only share a space but also have agency in the vehicle’s conversational space with the passenger. Various methods were explored to let the AI fully utilize these display surfaces in conversation.</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/ai-interaction-design/ima-d9aa2856-719ddc.webp" alt="Interior concept sketches and a windshield mockup" width="1251" height="702" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-3" id="output">
+    <div class="inner">
+      <h2>Final Output</h2>
+      <div class="row">
+        <div class="col">
+          <p class="eyebrow">INTEGRATED SURFACE DISPLAYS</p>
+          <p>The end result is an integrated combination of display surfaces that an AI Driver can use to display more nuanced trip info and bring about a virtual presence to enhance communication with the passenger. This vehicle interior design was used in the larger ARIA user experience design project exploring how an AI can take agency to alleviate anxiety in driverless rideshare contexts.</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/ai-interaction-design/ima-d102e53e-49f156.webp" alt="Vehicle interior with an AI conversation on the armrest" width="1247" height="687" loading="lazy" decoding="async"></div>
+      </div>
+      <div class="row row--rev">
+        <div class="col">
+          <p class="eyebrow">1. WINDSHIELD SURFACE</p>
+          <p>An important trust building interaction was to show the AI Driver paying attention to things happening on the road, using an underline overlay to mirror the vehicle’s relative position in space. To convey that the AI driver notices vehicle movement and intention, extra lines are added to show direction and turning.</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/ai-interaction-design/ima-c5ac2c77-d0c138.webp" alt="Windshield overlay highlighting traffic ahead" width="1247" height="599" loading="lazy" decoding="async"></div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <p class="eyebrow">2. ARMREST SURFACE</p>
+          <p>For a more private, one to one interaction with the AI Driver, the armrest area was imagined as an additional display surface that only the individual passenger can see. The passenger’s finger positions can be highlighted on the armrest display surface as a mirroring action to show the AI driver is paying attention .</p>
+        </div>
+        <div class="media">
+          <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Image carousel" data-carousel>
+            <div class="carousel-track" data-track tabindex="0"><img class="slide-img" src="/assets/images/ai-interaction-design/ima-b172e832-344a02.webp" alt="Armrest display with a travel advisory" width="1248" height="634" loading="lazy" decoding="async"><img class="slide-img" src="/assets/images/ai-interaction-design/ima-43127a8b-606961.gif" alt="Animated hand hovering over the armrest display" width="640" height="360" loading="lazy" decoding="async"></div>
+            <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button></span><span class="count" data-count aria-live="polite">1 / 2</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="row row--rev">
+        <div class="col">
+          <p class="eyebrow">3. WINDOWS</p>
+          <p>Window surfaces are used for secondary trip information like destinations or non-intrusive advertising.</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/ai-interaction-design/ima-0a10ce72-42e9c1.webp" alt="Window surface showing a destination label" width="1248" height="687" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-paper" id="view360">
+    <div class="inner">
+      <h2>360 View</h2>
+      <div class="b4">
+        <div class="col">
+          <p>The final vehicle interior was shown in 360 VR as proof of concept.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="case-footer"><a class="glass tint-prev tile" href="/portfolio/aria-driverless-car-app/"><span class="eyebrow">Previous project</span><span class="tile-title">ARIA Autonomous Car Ridesharing App ←</span></a><a class="glass tint-next tile" href="/portfolio/ai-driver-interaction-surface/"><span class="eyebrow">Next project</span><span class="tile-title">AI Driver Interaction Surfaces →</span></a><a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
+
+<script src="/assets/js/case-study.js" defer></script>
+</body>
+</html>

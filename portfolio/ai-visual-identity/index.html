@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7fbfc4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#085257" media="(prefers-color-scheme: dark)">   <!-- the dark twin of --proj-1 (the header band), written out because a meta tag cannot compute it -->
+
+  <title>AI visual identity: UX case study | Tan Guan Yi (Chris Tan)</title>
+  <meta name="description" content="A visual identity for an AI driver, built from glyph-like patterns inspired by John Searle's Speech Act Theory, and used in a driverless vehicle UX research project. 2018.">
+  <link rel="canonical" href="https://ct907.com/portfolio/ai-visual-identity/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Chris Tan">
+  <meta property="og:title" content="AI visual identity: UX case study | Tan Guan Yi (Chris Tan)">
+  <meta property="og:description" content="A visual identity for an AI driver, built from glyph-like patterns inspired by John Searle's Speech Act Theory, and used in a driverless vehicle UX research project. 2018.">
+  <meta property="og:url" content="https://ct907.com/portfolio/ai-visual-identity/">
+  <meta property="og:image" content="https://ct907.com/assets/images/ai-visual-identity/ima-af083426.webp">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Case-study page: the shared look is in /assets/css/case-study.css (see CLAUDE.md, "Case-study pages"). The palette and body face below are this project's. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Signika:wght@300..700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    /* Sets <html class="js"> (the carousel buttons need it), data-motion (the visitor's Reduce Motion choice from the homepage toggle, else the OS setting) and
+       data-theme (their Dark Mode choice, else the OS setting, which it keeps following). Same keys as the homepage and /portfolio/. */
+    (function () {
+      var d = document.documentElement, m = null, t = null;
+      d.classList.add('js');
+      try { m = localStorage.getItem('ct907-motion'); t = localStorage.getItem('ct907-theme'); } catch (e) {}
+      if (m !== 'full' && m !== 'reduced') m = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+      d.setAttribute('data-motion', m);
+      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      function paint(mode) { d.setAttribute('data-theme', mode); }
+      if (t === 'light' || t === 'dark') paint(t); else paint(q && q.matches ? 'dark' : 'light');
+      if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/case-study.css">
+  <style>
+    :root {
+      --proj-1: #7fbfc4;
+      --proj-2: #aad7da;
+      --proj-3: #dceff1;
+      --proj-comp: #f2d2b8;
+      --proj-deep: #0b2e31;
+      --proj-body: "DM Sans", "Segoe UI", system-ui, sans-serif;
+    }
+    /* ---- page-specific layout (one-offs from the design) ---- */
+    .b1 { max-width: 760px; }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="case-header">
+  <a class="logo" href="/portfolio/">Chris<br>Tan</a>
+  <nav class="nav" aria-label="Site"><a class="pill" href="/portfolio/projects/">Browse Projects</a> <a class="pill" href="/portfolio/">Back To Home</a></nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <span class="chip">2018</span>
+        <h1>AI Visual Identity</h1>
+        <p class="subtitle">Visual language forms inspired by Speech Act Theory</p>
+        <div class="hero-copy">
+          <p>This visual exploration aims to construct an AI visual identity based on a visual interpretation of John Searle’s Speech Act Theory. This pattern generation method was later used in a driverless vehicle UX research project testing AI-passenger interactions.</p>
+        </div>
+      </div>
+      <div class="hero-media"><img class="pic" src="/assets/images/ai-visual-identity/ima-af083426.webp" alt="Large white glyph and abstract shapes on teal" width="1866" height="1200" fetchpriority="high" decoding="async"></div>
+    </div>
+    <div class="colorbar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </section>
+
+  <section class="band fill-3" id="intro">
+    <div class="inner">
+      <div class="row">
+        <div class="col">
+          <p>Distrust in AI stems from unfamiliarity of their intentions and inner workings. To foster trust, an AI can make use of richer modes of communication familiar to humans to display emotional states or contextual information, similar to facial expressions and body language in humans.</p>
+          <p>Theories of human-human communication such as Speech Act Theory were explored to adapt the fundamentals of communication to enhance AI-Human interactions.</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/ai-visual-identity/ima-35714a31.webp" alt="Glyph forms beside reference textures and writing systems" width="2796" height="1232" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-paper" id="speechact">
+    <div class="inner">
+      <div class="row">
+        <div class="col">
+          <p>Speech Act Theory deconstructs the act of spoken words into three components and 4 conditions. Is there a way to translate these building blocks of speech into a visual medium, allowing them accompany the spoken words by the AI?</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/ai-visual-identity/ima-17a50844.webp" alt="Diagram of the components of a speech act" width="2510" height="1176" loading="lazy" decoding="async"></div>
+      </div>
+      <div class="row row--rev">
+        <div class="col">
+          <p class="glass lead tint-2">The 3 main components of Speech Act were visualized as the components of a glyph, building blocks of a visual language.</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/ai-visual-identity/ima-f71db6f1.webp" alt="Three glyph components: locutionary, illocutionary and perlocutionary" width="2800" height="1326" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-bg" id="glyphs">
+    <div class="inner">
+      <h2>BUILDING THE GLYPHS</h2>
+      <div class="row">
+        <div class="col">
+          <h3>1. The Locutionary Act</h3>
+          <p>This is the base component of the glyph, constructed using arbitrary strokes from body movements, objects or facial expressions, reminiscent of early human writing. Examples shown were constructed from watching a dancer's movements.</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/ai-visual-identity/ima-7fab740b.webp" alt="Rows of stroke based base glyphs" width="2798" height="895" loading="lazy" decoding="async"></div>
+      </div>
+      <div class="row row--rev">
+        <div class="col">
+          <p class="eyebrow">Felicity Condition Modifiers</p>
+          <div class="tags"><span class="tag">Size</span><span class="tag">Color</span><span class="tag">Shape</span><span class="tag">Density</span><span class="tag">Repetition</span><span class="tag">Orientation</span></div>
+          <h3>2. Felicity Conditions as Modifiers</h3>
+          <p>The felicity conditions of Speech Act Theory are visualized as modifiers that change the visual appearance of the glyphs to suit the energy of conversation and content. Similar to how certain body postures or hand gestures can affect the delivery and meaning of what’s spoken, the glyphs are modified in appearance and embellished with extra patterns.</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/ai-visual-identity/ima-cc3c8823.webp" alt="Glyph variations based on the same locutionary act" width="1866" height="683" loading="lazy" decoding="async"></div>
+      </div>
+      <div class="b1">
+        <div class="col">
+          <p>These modifiers were inspired by Sign Language users being able to modify the delivery of their hand signs using different facial expressions or body gestures.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-paper" id="output">
+    <div class="inner">
+      <h2>Final Output</h2>
+      <div>
+        <div class="media">
+          <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Image carousel" data-carousel>
+            <div class="carousel-track" data-track tabindex="0"><img class="slide-img" src="/assets/images/ai-visual-identity/ima-0caad399.webp" alt="Glyphs built with modifiers on teal" width="2349" height="1166" loading="lazy" decoding="async"><img class="slide-img" src="/assets/images/ai-visual-identity/ima-e890af6b.webp" alt="Glyph animation frames on teal" width="2349" height="1166" loading="lazy" decoding="async"></div>
+            <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button></span><span class="count" data-count aria-live="polite">1 / 2</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="row row--rev">
+        <div class="col">
+          <p>The glyphs produced are shown as proof of concept, informing the creative direction of the motion graphics used for a driverless vehicle UX research project testing AI-passenger interactions.</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/ai-visual-identity/ima-4c7093a5.webp" alt="An unsure pattern studied against a vehicle outline" width="2288" height="1024" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="case-footer"><a class="glass tint-prev tile" href="/portfolio/ai-driver-visual-language/"><span class="eyebrow">Previous project</span><span class="tile-title">AI Driver Visual Language ←</span></a><a class="glass tint-bg tile" href="/portfolio/projects/"><span class="eyebrow">Browse Projects</span><span class="tile-title">All projects →</span></a><a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
+
+<script src="/assets/js/case-study.js" defer></script>
+</body>
+</html>

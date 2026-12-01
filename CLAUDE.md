@@ -12,6 +12,10 @@ editor for it (see `editor/README.md`).
   - Slow Food Album pages = `slow-food-album/` and `slow-food-recipe-1/` … `slow-food-recipe-4/` (and their live
     versions at `hello.ct907.com/slow-food-*`). If a page is borderline, ask before touching its fonts.
   - The homepage's own "Slow Food" banner is homepage content, so it follows the homepage fonts.
+- **Second exception: the case-study project pages** (`portfolio/<project>/`, see "Case-study pages" below). Their design (the Token-Review artboard) gives each
+  project its own body face (Nunito, Inter, Literata, Figtree, Source Serif 4, Space Grotesk, Sora, DM Sans); headings stay Signika. This was built as drawn, and
+  it contradicts the Merriweather / Lora rule above, so **confirm it with the owner**: it is one token per page (`--proj-body`) to bring a page back under the rule.
+  The project selector (`portfolio/projects/`) is not a project and does follow the rule.
 - In `index.html` the base roles are two tokens in `:root`: `--display` (Signika: headings, hero text, labels, card
   titles, footer name) and `--text` (Lora: body copy, links, buttons). Both are loaded by one Google Fonts `<link>` in
   `<head>` (`Lora:wght@400..700` and `Signika:wght@300..700`). Any new page should define the same two roles the same way.
@@ -447,6 +451,47 @@ editor for it (see `editor/README.md`).
   preview (same embeds, links, captions, names, photos, alt text and sizes). **Not measured** on a real GPU, in
   Firefox/Zen or Safari (clipping a rotated iframe with `overflow: hidden` and a radius is where Safari has had bugs: look there first). The GitHub card
   shows GitHub's own language label. Loading an iframe makes the visitor's browser talk to Instagram (Meta), which is also why it is lazy.
+
+## Case-study pages (`portfolio/<project>/` and `portfolio/projects/`) — built, not yet linked
+
+- **Status: under review.** Eight project pages and a project selector, built from the Claude Design canvas "ct907 Case Studies — Riso Spot-Ink Adaptation"
+  (claude.ai/artifact/ffe554f1-3092-471e-a4c7-ed9ac22359f1; its **Token-Review** artboard is the spec). They are **not** in `sitemap.xml`, nothing links to them, and the
+  old redirect stubs (`/nhb-games/` …) and the links on `/portfolio/` are untouched on purpose, so the live site still sends visitors to hello.ct907.com.
+  **To publish:** add the nine URLs to `sitemap.xml`, point the links in `portfolio/index.html` (and the two stubs' targets, if wanted) at `/portfolio/<slug>/`.
+- **Slugs are the old stub folder names** (so hello.ct907.com/<slug>/ and ct907.com/portfolio/<slug>/ pair up): `nhb-games`, `private-capital-management-website`
+  (Mapletree), `research-gateway-design` (NLB), `aria-driverless-car-app`, `ai-interaction-design`, `ai-driver-interaction-surface`, `ai-driver-visual-language`,
+  `ai-visual-identity`. Order (previous / next tiles) is the order listed here. Years: NHB 2023 - present, Mapletree and NLB 2022, the AI Driver series 2018 (selector: 2018 - 2021).
+  `portfolio/projects/` is the "Browse Projects" selector (thumbnails are 2-8KB files in `assets/images/portfolio/thumbs/`, made from the page hero pictures).
+- **Files.** The shared look is `assets/css/case-study.css`; `assets/js/case-study.js` only drives the carousels. Each page is standalone HTML with its own `<style>`:
+  the project's palette `--proj-1` (hero, header) / `-2` / `-3` (section bands) / `-comp` (highlights, chips), `--proj-deep` (the logo's ink), `--proj-body` (its body face),
+  `--nav-prev` / `--nav-next` (the neighbouring project's `--proj-2`), `--h1-phone`, then the page's one-off layout (classes like `.b12`, `.t7`: numbered in the
+  order the design's one-offs appeared, one rule each, with an automatic phone size for large type and padding) and a few hand-written rules (NHB's pilot steps on phones,
+  Mapletree's bento grids, NLB's phone hero order). The images are the files already in `assets/images/<slug>/` (the design's pictures are byte-identical to them).
+  New project: copy the closest page, change the tokens, the font `<link>` and the content; reuse the component classes (`.hero`, `.band` + `.fill-*`, `.inner`, `.row`
+  / `.col` / `.media`, `.glass` + `.tint-*`, `.card`, `.cards`, `.grid`, `.tile`, `.pill`, `.carousel`, `.colorbar`).
+- **What was decided in the design (and built as drawn).** Light is the design: cream paper, pastel bands, frosted plates (65% tint, 24px blur; clickable ones 4px), the
+  homepage's cyan + magenta ring on pills, a colour bar of the project's swatches at the foot of the hero, 1rem radii. h1 is Signika 700 uppercase, h2 Signika 400,
+  **with no riso plate** (the Token-Review type row says so; the Main sheet's wording "misregistered headings" contradicts it; only Mapletree's "Design System" h2 carries
+  the flat plates, as drawn). No graph-paper grid, no leaf shadows, no liquid effect, no Reduce Motion / Dark Mode buttons.
+- **Grain** is `body::after`, the paper-texture tile at 563px, **multiplied** at 20% (not the homepage's overlay at 8%: the design was drawn with multiply, and it costs
+  nothing per frame). It sits at z-index 5, under the frosted plates (6), which is what lifts them off it.
+- **Layout is content-box on purpose.** The design was drawn with the browser default, and its flex bases (`calc(50% - 8px)` cards, 320px cards …) only wrap the way
+  it shows with padding added on top. Don't add a global `box-sizing: border-box` to `case-study.css`; the few things that need it say so.
+- **Dark mode** is the homepage's rule: every light colour has a `--d-*` twin (`oklab(from … calc(var(--dk-a) - var(--dk-b) * l) a b)`), the page reads `--c-*`.
+  The theme comes from the same head script as the homepage (saved `ct907-theme`, else the OS); these pages have no toggle of their own. A card that sets its own
+  palette (the selector's) adds `.proj-scope` so its twins follow. Print and forced colours stay light. Contrast in dark was looked at, not measured.
+- **Phones** follow the 390px artboards: 20px gutters, smaller type, rows stack, cards two to a row (a card with `--grow` takes the row), section chips become a
+  scrolling strip. Known differences from the phone artboards: the chips strip stays where it sits on desktop (the artboard moves it under the hero), a few
+  image groups keep the desktop order, Mapletree's dots-menu "Browse Projects" popover was not built (two small pills, as on the other pages), and the selector's
+  three "Suggested" blurbs (a review note in the design, not content) were left out.
+- **Differences between the artboards and the build that were deliberate.** The artboard HTML had 27 `style` attributes broken by a double-quoted font stack
+  (`font-family: Nunito, "Segoe UI"…`), which dropped the rest of each declaration (so NHB's and Mapletree's desktop artboards render body text in the browser's serif);
+  and AI Driver Interaction Design's artboard lost its face too (`font-family: Source Serif 4, …` unquoted is invalid CSS); the build uses the intended values and the project face. Previous / next tiles use the colours the artboards show (several "previous" tiles stay on `--bg`;
+  the Token-Review rule "the destination's `--proj-2`" would colour them all: set `--nav-prev` / `--nav-next`). The Mapletree and NLB years follow the resume (2022),
+  not the phone artboards (2021).
+- **Not measured:** real phones, Firefox and Safari (relative colours need Chrome 119+, Safari 16.4+, Firefox 128+; older browsers get the light page), Lighthouse.
+  Checked in headless Chromium: layouts against static renders of the artboards at 1440px and 390px (ARIA, AI Driver Visual Language and Interaction Design/Surfaces
+  match the artboards' heights exactly at desktop), no horizontal overflow from 360 to 1440px, every carousel, every internal link and image, dark mode on NHB.
 
 ## Site structure
 

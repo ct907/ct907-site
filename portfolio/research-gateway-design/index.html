@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#87b7d7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#214f6b" media="(prefers-color-scheme: dark)">   <!-- the dark twin of --proj-1 (the header band), written out because a meta tag cannot compute it -->
+
+  <title>NLB Research Gateway: UX case study | Tan Guan Yi (Chris Tan)</title>
+  <meta name="description" content="A design proposal for one Research Gateway across the National Library Board of Singapore's scattered resources: stakeholder alignment, user research, consolidated search and filtering. WPH Digital, 2022.">
+  <link rel="canonical" href="https://ct907.com/portfolio/research-gateway-design/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Chris Tan">
+  <meta property="og:title" content="NLB Research Gateway: UX case study | Tan Guan Yi (Chris Tan)">
+  <meta property="og:description" content="A design proposal for one Research Gateway across the National Library Board of Singapore's scattered resources: stakeholder alignment, user research, consolidated search and filtering. WPH Digital, 2022.">
+  <meta property="og:url" content="https://ct907.com/portfolio/research-gateway-design/">
+  <meta property="og:image" content="https://ct907.com/assets/images/research-gateway-design/ima-8a66161e-998e04.webp">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Case-study page: the shared look is in /assets/css/case-study.css (see CLAUDE.md, "Case-study pages"). The palette and body face below are this project's. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Signika:wght@300..700&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+  <script>
+    /* Sets <html class="js"> (the carousel buttons need it), data-motion (the visitor's Reduce Motion choice from the homepage toggle, else the OS setting) and
+       data-theme (their Dark Mode choice, else the OS setting, which it keeps following). Same keys as the homepage and /portfolio/. */
+    (function () {
+      var d = document.documentElement, m = null, t = null;
+      d.classList.add('js');
+      try { m = localStorage.getItem('ct907-motion'); t = localStorage.getItem('ct907-theme'); } catch (e) {}
+      if (m !== 'full' && m !== 'reduced') m = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+      d.setAttribute('data-motion', m);
+      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      function paint(mode) { d.setAttribute('data-theme', mode); }
+      if (t === 'light' || t === 'dark') paint(t); else paint(q && q.matches ? 'dark' : 'light');
+      if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/case-study.css">
+  <style>
+    :root {
+      --proj-1: #87b7d7;
+      --proj-2: #b5d5eb;
+      --proj-3: #dfecf6;
+      --proj-comp: #fcdcc2;
+      --proj-deep: #102837;
+      --proj-body: "Literata", Georgia, "Times New Roman", serif;
+      --nav-prev: #facfb6;
+      --h1-phone: 40px;
+    }
+
+    /* Phones: the summary sits under the screenshot */
+    @media (max-width: 719px) {
+      .hero-text > .subtitle, .hero-text > p { order: 3; }
+    }
+
+    /* ---- page-specific layout (one-offs from the design) ---- */
+    .b1 { flex: 1 1 420px; display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+    .t2 { max-width: 560px; }
+    .b3 { border-radius: 16px; }
+    .t4 { font-family: var(--display); font-weight: 700; font-size: clamp(1.4rem, 6vw, 2.2rem); line-height: 1.1; }
+    .sec5 { max-width: 1200px; margin: 0 auto; padding: 48px clamp(20px, 5vw, 72px) 80px; display: flex; flex-direction: column; gap: 28px; }
+    .b6 { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
+    .h7 { margin: 8px 0 0; font-family: var(--display); font-weight: 600; font-size: 1.4rem; }
+    @media (max-width: 719px) { .h7 { font-size: 1.19rem; } }
+    .t8 { font-family: var(--proj-body); font-size: .9rem; letter-spacing: .18em; color: var(--c-ink-label); font-weight: 600; }
+    .b9 { background: var(--c-proj-1); color: var(--c-ink); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+    @media (max-width: 719px) { .b9 { padding: 18px; } }
+    .t10 { font-family: var(--proj-body); font-size: .9rem; letter-spacing: .18em; color: var(--c-ink); font-weight: 600; }
+    .b11 { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; }
+    .b12 { flex: 1 1 360px; min-width: 0; }
+    .i13 { filter: grayscale(1); }
+    .b14 { background: var(--c-proj-1); color: var(--c-ink); border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 12px; }
+    @media (max-width: 719px) { .b14 { padding: 18px; } }
+    .t15 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; }
+    @media (max-width: 719px) { .t15 { font-size: 1.36rem; } }
+    .b16 { background: var(--t-paper); border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 12px; }
+    @media (max-width: 719px) { .b16 { padding: 18px; } }
+    .b17 { flex: 1 1 440px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .b18 { background: var(--t-3); border-radius: 16px; padding: 18px 20px; }
+    .st19 { font-family: var(--display); font-size: 1.1rem; }
+    .s20 { font-size: .95rem; }
+    .b21 { flex: 1 1 380px; min-width: 0; }
+    .i22 { background: var(--c-paper); }
+    .b23 { background: var(--c-proj-3); color: var(--c-ink-p); border-radius: 16px; padding: clamp(24px, 4vw, 48px); display: flex; flex-direction: column; gap: 24px; }
+    .t24 { font-family: var(--display); font-weight: 600; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+    .b25 { background: var(--t-paper); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+    @media (max-width: 719px) { .b25 { padding: 18px; } }
+    .t26 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; }
+    @media (max-width: 719px) { .t26 { font-size: 1.02rem; } }
+    .t27 { font-weight: 700; }
+    .t28 { background: var(--c-proj-2); color: var(--c-ink); border-radius: 12px; padding: 12px 14px; }
+    .b29 { max-width: 1200px; margin: 0 auto; padding: 64px clamp(20px, 5vw, 72px); display: flex; flex-wrap: wrap; gap: 16px 64px; align-items: baseline; }
+    .h30 { margin: 0; font-family: var(--proj-body); font-weight: 400; font-size: 1rem; letter-spacing: .18em; text-transform: uppercase; }
+    .b31 { flex: 1 1 520px; display: flex; flex-direction: column; gap: 10px; }
+    .t32 { font-family: var(--display); font-weight: 600; font-size: clamp(1.6rem, 3.2vw, 2.4rem); line-height: 1.2; }
+    .t33 { font-size: 1.1rem; }
+    .b34 { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+    .b35 { flex: 1 1 440px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .h36 { font-weight: 600; color: var(--c-ink-label); }
+    .b37 { flex: 1 1 400px; min-width: 0; }
+    .b38 { align-items: stretch; }
+    .b39 { flex: 2 1 420px; background: var(--c-proj-3); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+    @media (max-width: 719px) { .b39 { padding: 18px; } }
+    .b40 { flex: 1 1 260px; background: var(--c-proj-1); color: var(--c-ink); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 8px; }
+    @media (max-width: 719px) { .b40 { padding: 18px; } }
+    .t41 { font-family: var(--display); font-weight: 700; font-size: clamp(2rem, 9vw, 3.4rem); line-height: 1; color: var(--c-ink); }
+    .b42 { flex: 1 1 400px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .b43 { background: var(--t-paper); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+    @media (max-width: 719px) { .b43 { padding: 18px; } }
+    .h44 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 1.2rem; }
+    @media (max-width: 719px) { .h44 { font-size: 1.02rem; } }
+    .b45 { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+    .b46 { flex: 1 1 380px; background: var(--c-paper); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    @media (max-width: 719px) { .b46 { padding: 18px; } }
+    .i47 { flex: 1 1 420px; min-width: 0; background: var(--c-paper); }
+    .b48 { max-width: 1200px; margin: 0 auto; padding: 80px clamp(20px, 5vw, 72px); display: flex; flex-direction: column; gap: 28px; }
+    .t49 { max-width: 720px; }
+    .b50 { background: var(--c-proj-2); color: var(--c-ink); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+    @media (max-width: 719px) { .b50 { padding: 18px; } }
+    .h51 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 1.5rem; }
+    @media (max-width: 719px) { .h51 { font-size: 1.27rem; } }
+    .b52 { background: var(--c-paper); color: var(--c-ink); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+    @media (max-width: 719px) { .b52 { padding: 18px; } }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="case-header">
+  <a class="logo" href="/portfolio/">Chris<br>Tan</a>
+  <nav class="nav" aria-label="Site"><a class="pill" href="/portfolio/projects/">Browse Projects</a> <a class="pill" href="https://ct907.com/portfolio/">Back To Home</a></nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="b1">
+        <span class="chip">2022</span>
+        <h1>NLB Research Gateway</h1>
+        <p class="subtitle">Summary</p>
+        <p class="t2">Singapore's National Library Board (NLB) offers a vast collection of reference resources for researchers, but these resources were not prominent or easily discoverable. Our team redesigned the search experience to prioritise fast access and content discovery for researchers, by:</p>
+      </div>
+      <div class="hero-media">
+        <div class="b3"><img class="pic" src="/assets/images/research-gateway-design/ima-8a66161e-998e04.webp" alt="Research Gateway home: Discover our Resources search and Learning Resources cards" width="1073" height="1034" fetchpriority="high" decoding="async"></div>
+      </div>
+    </div>
+    <div class="colorbar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </section>
+
+  <section class="inner inner--intro" aria-label="Project Overview">
+    <h2>Project Overview</h2>
+    <span class="chip chip--caps">Design proposal · Partially launched</span>
+    <div class="cards">
+      <div class="glass card tint-2" style="--basis: 320px">
+        <p class="kicker">Aim</p>
+        <p class="sm">Consolidate NLB’s disparate knowledge sources into one portal that searches across all of them.</p>
+      </div>
+      <div class="glass card tint-3" style="--basis: 320px">
+        <p class="kicker">My role</p>
+        <p class="sm">UX designer at WPH Digital, commissioned by NLB’s IT team. My team owned the templates that present content in the search experience.</p>
+      </div>
+      <div class="glass card tint-2" style="--basis: 320px">
+        <p class="kicker">Outcome</p>
+        <p class="sm">Partially launched. Implementation was paused by the stakeholder team following a change in management.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="inner inner--mid" aria-label="Summary points">
+    <div class="grid">
+      <div class="glass card tint-3" style="--gap: 6px">
+        <p class="t4">1. Consolidate</p>
+        <p class="sm">previously separated repository sites into one gateway</p>
+      </div>
+      <div class="glass card tint-3" style="--gap: 6px">
+        <p class="t4">2. Standardise</p>
+        <p class="sm">the search experience for different item categories</p>
+      </div>
+      <div class="glass card tint-2" style="--gap: 6px">
+        <p class="t4">3. Reimagine</p>
+        <p class="sm">how NLB’s library collections are browsed.</p>
+      </div>
+    </div>
+    <nav class="nav chips" aria-label="Sections"><a class="pill pill--chip" href="#scope"><span class="pill-num">1</span>Project Scope</a> <a class="pill pill--chip" href="#problem"><span class="pill-num">2</span>Problem Statement</a> <a class="pill pill--chip" href="#visibility"><span class="pill-num">3</span>Improved Content Visibility</a> <a class="pill pill--chip" href="#search"><span class="pill-num">4</span>Improved Consolidated Search</a> <a class="pill pill--chip" href="#learning"><span class="pill-num">5</span>Learning Points</a></nav>
+  </section>
+
+  <section class="sec5" id="scope">
+    <div class="b6">
+      <h2>Project Scope</h2>
+      <p>Build a consolidated Research Gateway that surfaces NLB’s collection of resources.</p>
+      <h3 class="h7">Stakeholder Alignment</h3>
+      <p>A series of workshops aligned the diverse stakeholder group around the following question framework.</p>
+    </div>
+    <div class="grid grid--280">
+      <div class="glass card tint-3">
+        <p class="t8">VALUE PROPOSITION</p>
+        <h4 class="card-title card-title--sm">What is the unique value proposition of these resources?</h4>
+        <p class="fine">1. Are we positioning this as a learning hub or a resource platform?</p>
+        <p class="fine">2. Are there specific focus areas or specialty sections to highlight, for example Singapore and Southeast Asian collections?</p>
+      </div>
+      <div class="glass card tint-2">
+        <p class="t8">BRAND IDENTITY</p>
+        <h4 class="card-title card-title--sm">What are our aspirations?</h4>
+        <p class="fine">1. What keywords should anchor this centralised website's identity?</p>
+        <p class="fine">2. Do any peers offer standout features worth referencing?</p>
+        <p class="fine">3. Based on those features, what should this centralised site include?</p>
+        <p class="fine">4. What impression should users leave with?</p>
+      </div>
+      <div class="b9">
+        <p class="t10">EXISTING STRENGTHS</p>
+        <h4 class="card-title card-title--sm">Building on Strengths, Refining the Rest</h4>
+        <p class="fine">1. What are the areas for improvement across the current sites?</p>
+        <p class="fine">2. What existing features stood out and are worth keeping?</p>
+        <p class="fine">3. What limitations or challenges are we currently facing?</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="inner inner--intro" aria-label="Research and Accessibility">
+    <h2>Research and Accessibility</h2>
+    <div class="cards">
+      <div class="glass card tint-2" style="--basis: 380px">
+        <p class="kicker">Research</p>
+        <p class="sm">Four researchers each took part in a two-hour deep interview and a two-hour usability session, alongside ten stakeholders in internal card-sorting sessions.</p>
+      </div>
+      <div class="glass card tint-3" style="--basis: 380px">
+        <p class="kicker">Accessibility</p>
+        <p class="sm">NLB championed accessibility, so the colour-contrast KPI was set at WCAG AAA.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-3" aria-label="User Research">
+    <div class="inner inner--gap32">
+      <div class="b11">
+        <div class="col">
+          <h2>User Research</h2>
+          <p>To understand how researchers, the core user group, use NLB resources, we conducted user interviews, competitive studies and stakeholder workshops as primary research.</p>
+          <p>Although content types and subjects differ, researchers tend to perform either Focused Searches or Exploratory Searches.</p>
+        </div>
+        <div class="b12">
+          <div class="b3"><img class="pic i13" src="/assets/images/research-gateway-design/ima-cbf056cb-4348d0.webp" alt="Team members in a stakeholder workshop around a table" width="903" height="504" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+      <div class="grid grid--320">
+        <div class="b14">
+          <p class="t15">1. Focused Search Users</p>
+          <p class="sm b">Users who run Focused Searches look for the most relevant content as quickly as possible.</p>
+          <p class="sm">Focused searchers enter the closest keywords or categories, then filter deeply into their chosen subject. To save time and effort, they value a consistent, predictable flow across search and filtering methods.</p>
+        </div>
+        <div class="glass b16">
+          <p class="t15">2. Exploratory Search Users</p>
+          <p class="sm b">Users who run Exploratory Searches look to discover new material within their field.</p>
+          <p class="sm">These researchers follow a general direction to find new connections and insights. They search laterally across all available resources and tend to use every available filtering option.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="inner inner--gap32" id="problem">
+    <div class="b11">
+      <div class="b17">
+        <h2>Problem Statement</h2>
+        <p>NLB’s existing search offered two methods to find resources.</p>
+        <div class="glass b18"><strong class="st19">1. Focused Keyword Search</strong><br><span class="s20">Keyword search in the existing search engine, which does not recommend or promote related content for Exploratory flows.</span></div>
+        <div class="glass b18"><strong class="st19">2. Exploratory Resource Browsing</strong><br><span class="s20">Browse the directory of NLB resources and collections, then enter a microsite that lists resources in one format only. Cross-searching between microsites is not supported.</span></div>
+      </div>
+      <div class="b21">
+        <div class="b3"><img class="pic i22" src="/assets/images/research-gateway-design/ima-163e8e9b-099785.webp" alt="Diagram of ten-plus NLB microsites such as BookSG, MusicSG and Infopedia orbiting Phase 2 Resources" width="1047" height="812" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+    <div class="b23">
+      <p class="t24">Overall, a Disconnected Experience</p>
+      <div class="grid grid--260">
+        <div class="glass b25">
+          <p class="t26">1. Content Navigation</p>
+          <p class="fine t27">NLB resources were spread across more than ten microsites.</p>
+          <p class="fine">Each microsite functioned as a specialised repository for one library item type, with no shared resources or cross-links between microsites when users searched (for example BookSG, MusicSG and Infopedia).</p>
+          <p class="fine t28">In effect, items sat behind many separate entry points, each reachable only if the user knew its name. This added unnecessary cognitive load for researchers who prioritise quick information retrieval.</p>
+        </div>
+        <div class="glass b25">
+          <p class="t26">2. A Fragmented Experience</p>
+          <p class="fine t27">This resulted in a fragmented experience throughout NLB’s offerings.</p>
+          <p class="fine">Individual sites looked and behaved inconsistently, for example with sorting methods and terms specific to each item type. Each microsite operated as its own brand, so browsing NLB’s offerings was not seamless.</p>
+        </div>
+        <div class="glass b25">
+          <p class="t26">3. Content Visibility</p>
+          <p class="fine t27">Each microsite curated its own library content separately.</p>
+          <p class="fine">These collections help users discover content and continue learning. Siloed across microsites, they lacked a central point of discovery.</p>
+          <p class="fine">Collections are also a class of object in their own right, and lacked a central way to organise them for easier browsing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-3" aria-label="Our Approach">
+    <div class="b29">
+      <h2 class="h30">Our Approach</h2>
+      <div class="b31">
+        <p class="t32">Enhance Content Structure and Content Visibility.</p>
+        <p class="t33">Enable users to perform Focused and Exploratory Searches effectively.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="inner inner--gap32" id="visibility">
+    <h2>1. Enhance Content Visibility</h2>
+    <div class="b34">
+      <div class="b35">
+        <h3 class="card-title h36">1A. Enhancing Collections</h3>
+        <p>To increase visibility of and engagement with collections while respecting their original context, an additional curation layer called Stories was introduced. Library staff can now group related Collections under a Story organised by theme, era or topic.</p>
+        <p>A Collections Directory consolidates Collections from the separate microsites, with Stories featured on the first fold. Collections retain their names while still being surfaced to interested users.</p>
+        <p>In testing, researchers found the Collections page visually engaging and promising.</p>
+      </div>
+      <div class="b37">
+        <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Image carousel" data-carousel>
+          <div class="carousel-track" data-track tabindex="0"><img class="slide-img slide-img--tall" src="/assets/images/research-gateway-design/ima-58e6b999-40adc3.webp" alt="Specially Curated Stories page with era cards" width="939" height="1050" loading="lazy" decoding="async"> <img class="slide-img slide-img--tall" src="/assets/images/research-gateway-design/ima-ab8e20a4-6a8e3e.webp" alt="Collections Directory page" width="939" height="1050" loading="lazy" decoding="async"></div>
+          <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button></span><span class="count" data-count aria-live="polite">1 / 2</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="cards b38">
+      <div class="b39">
+        <h3 class="card-title h36">1B. Reusable Templates</h3>
+        <p class="t27">To further improve engagement and visibility, a system of templates was built to showcase Stories and Collections.</p>
+        <p>The templates use modular components, so content managers can swap components to suit future content. They come in four content styles.</p>
+      </div>
+      <div class="b40">
+        <p class="t41" aria-hidden="true">75%</p>
+        <p class="sm">User testing was also positive: 75% of participants (3 of 4 researchers) found the template pages more engaging and the topic clearer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-3" id="search">
+    <div class="inner inner--gap32">
+      <h2>2. Consolidated Search and Filter Sidebar Behaviour</h2>
+      <div class="b11">
+        <div class="b37">
+          <div class="b3"><img class="pic" src="/assets/images/research-gateway-design/ima-414b787c-08e371.webp" alt="Search results page with the persistent filter sidebar" width="945" height="777" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="b42">
+          <div class="glass b43">
+            <h3 class="h44">2A. Deep Filtering</h3>
+            <p class="sm b">To ease navigation during search, filters and supporting resources sit in a persistent sidebar.</p>
+            <p class="sm">The sidebar expands to support deep filtering while keeping all options visible for fast switching. In user testing, researchers found the sidebar intuitive, though it needs some time to become familiar.</p>
+          </div>
+          <div class="glass b43">
+            <h3 class="h44">2B. Consistent Filtering</h3>
+            <p class="sm">Analysis showed that <mark class="mark-light">50% of resources</mark> did not offer a standardised method of filtering. The sidebar removes non-essential filters and features the filters common to all items, such as Availability, Format, Category and Date.</p>
+            <p class="sm">A frequently requested feature in interviews was a Glossary page showing all available filtering options at a glance. It is placed in the More Filters section.</p>
+          </div>
+        </div>
+      </div>
+      <div class="b45">
+        <div class="b46">
+          <h3 class="h44">2C. Consistent Results</h3>
+          <p class="sm b">The item detail pages shown below are the end point of the researcher journey. They consolidate all content types provided by NLB in a standard layout for consistency.</p>
+          <p class="sm">Key functions such as saving favourites, citation and downloads are placed on the first fold for easy access.</p>
+        </div>
+        <img class="pic i47" src="/assets/images/research-gateway-design/ima-dc62ff16-5fea3b.webp" alt="Sidebar states from collapsed to fully expanded" width="945" height="546" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-bg" id="learning">
+    <div class="b48">
+      <h2>Learning Points</h2>
+      <p class="t49">This project showed that designing for experienced users involves different considerations; clean, minimal interfaces are not always the answer.</p>
+      <div class="grid grid--300">
+        <div class="b50">
+          <h3 class="h51">1. Trust experienced users</h3>
+          <p class="sm">Time-saving features are welcomed, for example a persistent sidebar when browsing results, or fewer clicks when selecting filters through hover states.</p>
+        </div>
+        <div class="b52">
+          <h3 class="h51">2. Offer depth where it supports the work</h3>
+          <p class="sm">With proper onboarding, experienced users welcome additional options that benefit their work. This is especially true for researchers, who want to understand the depth and breadth of what a product offers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="case-footer"><a class="glass tint-prev tile" href="/portfolio/private-capital-management-website/"><span class="eyebrow">Previous project</span><span class="tile-title">Mapletree Private Capital Management Website ←</span></a> <a class="glass tint-next tile" href="/portfolio/aria-driverless-car-app/"><span class="eyebrow">Next project</span><span class="tile-title">ARIA Autonomous Car Ridesharing App →</span></a> <a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
+
+<script src="/assets/js/case-study.js" defer></script>
+</body>
+</html>

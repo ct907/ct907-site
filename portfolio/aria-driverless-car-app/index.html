@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a6cfae" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c4126" media="(prefers-color-scheme: dark)">   <!-- the dark twin of --proj-1 (the header band), written out because a meta tag cannot compute it -->
+
+  <title>ARIA autonomous car rideshare app: UX case study | Tan Guan Yi (Chris Tan)</title>
+  <meta name="description" content="The ARIA AI rideshare app, the mobile front end of a speculative design project for friendlier, more trustworthy driverless car rides. UX research project, 2018.">
+  <link rel="canonical" href="https://ct907.com/portfolio/aria-driverless-car-app/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Chris Tan">
+  <meta property="og:title" content="ARIA autonomous car rideshare app: UX case study | Tan Guan Yi (Chris Tan)">
+  <meta property="og:description" content="The ARIA AI rideshare app, the mobile front end of a speculative design project for friendlier, more trustworthy driverless car rides. UX research project, 2018.">
+  <meta property="og:url" content="https://ct907.com/portfolio/aria-driverless-car-app/">
+  <meta property="og:image" content="https://ct907.com/assets/images/aria-driverless-car-app/ima-e3fcdd83-c6511c.webp">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Case-study page: the shared look is in /assets/css/case-study.css (see CLAUDE.md, "Case-study pages"). The palette and body face below are this project's. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Signika:wght@300..700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    /* Sets <html class="js"> (the carousel buttons need it), data-motion (the visitor's Reduce Motion choice from the homepage toggle, else the OS setting) and
+       data-theme (their Dark Mode choice, else the OS setting, which it keeps following). Same keys as the homepage and /portfolio/. */
+    (function () {
+      var d = document.documentElement, m = null, t = null;
+      d.classList.add('js');
+      try { m = localStorage.getItem('ct907-motion'); t = localStorage.getItem('ct907-theme'); } catch (e) {}
+      if (m !== 'full' && m !== 'reduced') m = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+      d.setAttribute('data-motion', m);
+      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      function paint(mode) { d.setAttribute('data-theme', mode); }
+      if (t === 'light' || t === 'dark') paint(t); else paint(q && q.matches ? 'dark' : 'light');
+      if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/case-study.css">
+  <style>
+    :root {
+      --proj-1: #a6cfae;
+      --proj-2: #c9e2cf;
+      --proj-3: #e5f2e8;
+      --proj-comp: #f3d3e2;
+      --proj-deep: #253a2a;
+      --proj-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+      --nav-next: #f3dea4;
+    }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="case-header">
+  <a class="logo" href="/portfolio/">Chris<br>Tan</a>
+  <nav class="nav" aria-label="Site"><a class="pill" href="/portfolio/projects/">Browse Projects</a> <a class="pill" href="/portfolio/">Back To Home</a></nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <span class="chip">2018</span>
+        <h1>ARIA Autonomous Car Rideshare App</h1>
+      </div>
+      <div class="hero-media"><img class="pic" src="/assets/images/aria-driverless-car-app/ima-e3fcdd83-c6511c.webp" alt="ARIA app screens beside a model of the autonomous car" width="1263" height="630" fetchpriority="high" decoding="async"></div>
+    </div>
+    <div class="colorbar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </section>
+
+  <section class="band fill-3" id="overview">
+    <div class="inner">
+      <h2>Project Overview</h2>
+      <div class="row">
+        <div class="col">
+          <p class="glass lead tint-paper">Can we offer a more <mark>personal touch</mark> to driverless car rides?</p>
+          <p>From the initial ride hailing to the journey itself, an AI Driver’s role is to reduce anxiety with the public who are wary of this new technology. The ARIA AI rideshare app design serves as the mobile front end of a larger speculative design project imagining a friendlier and approachable customer experience with these AI Drivers.</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/aria-driverless-car-app/ima-c464743e-0872be.webp" alt="In-vehicle view with a next stop overlay on a highway" width="1263" height="852" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-paper" id="unfamiliar">
+    <div class="inner">
+      <h2>Navigating The Unfamiliar</h2>
+      <div class="row">
+        <div class="col">
+          <p>Driverless vehicle adoption is plagued by our unfamiliarity with the technology behind it. A 2017 survey by the American Automobile Association reports that <mark>63% of drivers</mark> said they would be <mark>afraid to ride</mark> in a self-driving vehicle.</p>
+          <p>In a future when the AI reaches a point of technological maturity, new ways should be explored for the AI to display competence and trustworthiness. While lacking a physical body to convey subtle body language as human drivers would, AI Drivers can use visual means to build trust and <mark>alleviate passenger anxiety</mark> .</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/aria-driverless-car-app/ima-c3e4e379-a0ce6a.webp" alt="A passenger waiting beside a street while the ARIA app shows a chat bubble and the car approaches" width="1247" height="687" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-bg" id="trust">
+    <div class="inner">
+      <h2>Establishing Trust</h2>
+      <div class="row">
+        <div class="col">
+          <p>In an AI driven rideshare future, the first step of the user journey is mobile first. For passengers new to this experience, the AI Driver would need to <mark>convey friendliness and trustworthiness</mark> through the ride hailing exchange in a visual manner.</p>
+          <p>Lo-fi mockups of possible conversations in AI driven rideshare contexts were created. With vast networked knowledge, an AI driver can <mark>chat using more nuanced information</mark> in its context memory akin to one’s personal driver, serving up recommendations and up to date alerts.</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/aria-driverless-car-app/ima-ce05b782-5db531.webp" alt="Three lo-fi ride conversation mockups" width="1257" height="627" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-paper" id="goals">
+    <div class="inner">
+      <h2>Goals</h2>
+      <div class="row">
+        <div class="col">
+          <div class="glass note tint-3">1. Convey AI friendliness and trustworthiness through conversations</div>
+          <div class="glass note tint-3">2. Integrate AI Driver’s connected abilities seamlessly</div>
+          <div class="glass note tint-3">3. Consistent visual look across all of rideshare service AI’s interaction surfaces - Passenger App and Vehicle Interior Displays</div>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/aria-driverless-car-app/ima-ac7e5ed1-a70ab5.webp" alt="Vehicle interior with a frosted conversation panel" width="1236" height="546" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-3" id="output">
+    <div class="inner">
+      <h2>Final Output</h2>
+      <div class="row">
+        <div class="col">
+          <h3>Visual Appearance</h3>
+          <p>To convey friendliness and reliable performance, a light and clean look was used. Interactions with the AI driver are conversation-based, with the AI residing on a frosted panel on top, reflecting the rideshare vehicle’s windshield and window UI overlays.</p>
+        </div>
+        <div class="media">
+          <div class="glass phone-pair tint-paper"><img class="phone-shot" src="/assets/images/aria-driverless-car-app/ima-5f73613a-2efdfe.webp" alt="ARIA splash screen over a map" width="366" height="648" loading="lazy" decoding="async"><img class="phone-shot" src="/assets/images/aria-driverless-car-app/ima-3f055d22-f35e2d.webp" alt="ARIA conversation screen with a busy message" width="366" height="648" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+      <div class="row row--rev">
+        <div class="col">
+          <h3>Trust and Friendliness</h3>
+          <p>In place of facial features and body language, the AI driver uses hashtags as the subtext to display its thought process as a trust building interaction.</p>
+        </div>
+        <div class="media">
+          <div class="glass phone-pair tint-paper"><img class="phone-shot" src="/assets/images/aria-driverless-car-app/ima-996ebf84-6bc458.webp" alt="ARIA screen with a hashtag subtext conversation" width="366" height="648" loading="lazy" decoding="async"><img class="phone-shot" src="/assets/images/aria-driverless-car-app/ima-527f6b26-dae9d9.webp" alt="ARIA screen offering a route option" width="366" height="648" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <h3>Personalized Interactions</h3>
+          <p>As a human driver would, an AI Driver would find ways to facilitate smooth conversations in multiple ways. The armrest is imagined as an additional interaction surface, allowing opportunies for passengers to have private conversations with the driver in a group setting, akin to leaning over and whispering to your assistant.</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/aria-driverless-car-app/ima-2bc68a01-68eee7.webp" alt="Armrest surface showing a private conversation with the AI driver" width="1157" height="648" loading="lazy" decoding="async"></div>
+      </div>
+      <div class="row row--rev">
+        <div class="col">
+          <h3>Enhanced Network Abilities</h3>
+          <p>An AI driver has access to the connected network, this allows for accurate predictions of complex arrangements. An example is an impromptu meeting room seat configuration to meetup with the upcoming passenger. The enhanced livestream en-route view also provides an opportunity for new passengers to see what the AI sees on the road.</p>
+        </div>
+        <div class="media">
+          <div class="glass phone-pair tint-paper"><img class="phone-shot" src="/assets/images/aria-driverless-car-app/ima-2b4d96f1-639a47.webp" alt="ARIA meeting room suggestion screen" width="366" height="648" loading="lazy" decoding="async"><img class="phone-shot" src="/assets/images/aria-driverless-car-app/ima-7c7498fa-764db9.webp" alt="ARIA livestream en-route view" width="366" height="648" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="case-footer"><a class="glass tint-prev tile" href="/portfolio/research-gateway-design/"><span class="eyebrow">Previous project</span><span class="tile-title">National Library Board Search Engine ←</span></a><a class="glass tint-next tile" href="/portfolio/ai-interaction-design/"><span class="eyebrow">Next project</span><span class="tile-title">AI Driver Interaction Design →</span></a><a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
+
+<script src="/assets/js/case-study.js" defer></script>
+</body>
+</html>
