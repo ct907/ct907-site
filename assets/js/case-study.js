@@ -1,5 +1,6 @@
 /* Case-study pages: carousels.
    Markup: .carousel > .carousel-track[data-track] (slides) + .carousel-controls ([data-prev], [data-dot] x n, [data-count], [data-next]).
+   Slides are the track's children, or the [data-slide] elements inside it when the track holds wrappers.
    Add data-fit to the carousel when its slides differ in height.
    Without this script the track is still a swipeable, scroll-snapping row; the controls are hidden until <html class="js"> is set (by the script in <head>). */
 (function () {
@@ -11,7 +12,9 @@
     var dots = box.querySelectorAll('[data-dot]');
     var count = box.querySelector('[data-count]');
     if (!track) return;
-    var total = track.children.length;
+    var slides = track.querySelectorAll('[data-slide]');
+    if (!slides.length) slides = track.children;
+    var total = slides.length;
 
     function index() { return Math.max(0, Math.min(total - 1, Math.round(track.scrollLeft / track.clientWidth))); }
     function go(i) {
@@ -20,7 +23,7 @@
     }
     /* data-fit: the track is as tall as the slide in view (slides of different heights leave no empty plate) */
     var fit = box.hasAttribute('data-fit');
-    function fitHeight(i) { if (fit && track.children[i]) track.style.height = track.children[i].offsetHeight + 'px'; }
+    function fitHeight(i) { if (fit && slides[i]) track.style.height = slides[i].offsetHeight + 'px'; }
     function paint() {
       var i = index();
       fitHeight(i);
