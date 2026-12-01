@@ -279,8 +279,13 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
 .mosaic--photos img { width: 100%; max-height: none; aspect-ratio: 5 / 8; object-fit: cover; border-radius: 16px; }
 .mosaic--chars img { border-radius: 0; max-height: 14rem; }
 .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.shot { margin: 0; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.shot .mosaic img { max-height: 24rem; border-radius: 10px; }
+.shot-group { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: 10px; align-items: start; justify-items: center; border-radius: 16px; padding: 14px; min-width: 0; }
+.shot-slide { display: contents; }
+.shot-slide figcaption { grid-column: 1 / -1; justify-self: start; }
+.shot-slide:not(:first-child) figcaption { display: none; }
+.shot-slide img { width: auto; max-width: 100%; height: auto; max-height: 24rem; border-radius: 10px; }
+/* Mosaic carousel: a mosaic on desktop, a carousel on phones (the controls only show there) */
+@media (min-width: 720px) { .js .mosaic-carousel .carousel-controls, .js .shots-carousel .carousel-controls { display: none; } }
 .inner--tail { padding-top: 0; }
 
 /* ===== Carousel (case-study.js drives the buttons; without JS the track still scrolls) ===== */
@@ -414,9 +419,14 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
   .lead { border-radius: 14px; padding: 14px 16px; font-size: 1.02rem; }
   .stat { font-size: 2.4rem; }
   .slide-img { border-radius: 12px; aspect-ratio: 16 / 10; }
-  .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .shot { padding: 10px; }
-  .mosaic img { max-height: 18rem; }
+  .mosaic-carousel [data-track], .shots-carousel [data-track] { display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; align-items: center; }
+  .mosaic-carousel [data-track]::-webkit-scrollbar, .shots-carousel [data-track]::-webkit-scrollbar { display: none; }
+  .mosaic-carousel [data-track] > * { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; }
+  .mosaic-carousel [data-track] img { width: 100%; max-width: none; height: 22rem; max-height: none; aspect-ratio: auto; object-fit: contain; }
+  .shot-group { display: contents; }
+  .shot-slide { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: 0 0 100%; scroll-snap-align: start; box-sizing: border-box; min-width: 0; border-radius: 16px; padding: 14px; background: var(--t-paper); }
+  .shot-slide figcaption, .shot-slide:not(:first-child) figcaption { display: block; align-self: flex-start; }
+  .shot-slide img { max-height: 24rem; }
   .inner--tail { padding-top: 0; }
   .browse-header { padding: 14px 16px; }
   .browse-header .pill { padding: 8px 14px; font-size: .85rem; line-height: normal; }
