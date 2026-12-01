@@ -20,7 +20,7 @@
   --blur: 4px;                  /* clickable plates */
   --blur-static: 24px;          /* every other frosted plate */
   --glass-a: 65%;               /* how much of a pastel fill a frosted plate keeps */
-  --grain: .2;                  /* half the homepage's strength ... */
+  --grain: .1;                  /* a quarter of the homepage's base strength (was .2) ... */
   --grain-size: 563px;          /* ... and half its tile size (the 563px file at its own size) */
   --pad: clamp(20px, 5vw, 72px);
   --display: "Signika", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -226,6 +226,7 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
 .row { display: flex; flex-wrap: wrap; flex-direction: row; gap: 48px; align-items: center; }
 .row--rev { flex-direction: row-reverse; }
 .row--top { align-items: flex-start; }
+.inner > .col { flex: none; max-width: 52rem; }
 .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; flex: 1 1 420px; }
 .media { display: flex; flex-direction: column; gap: 16px; min-width: 0; flex: 1 1 520px; }
 .pic { width: 100%; border-radius: 16px; }
@@ -293,6 +294,16 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
 .pin { position: absolute; z-index: 8; margin: 0; height: auto; pointer-events: none; user-select: none; }
 .pin--card { border-radius: .6rem; box-shadow: 0 4px 12px 4px rgb(0 0 0 / .25); }
 .pin--sticker { filter: drop-shadow(0 .35rem .5rem rgb(0 0 0 / .22)); }
+
+/* Full-bleed mosaic carousel: edge to edge of the screen, 4px between pictures (a full-width carousel on phones) */
+.mosaic-carousel.bleed { width: 100vw; margin-left: calc(50% - 50vw); }
+.bleed .mosaic { gap: 4px; align-items: start; }
+.bleed .mosaic img { width: 100%; max-height: none; border-radius: 0; }
+
+.bleed-pic { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); border-radius: 0; }
+.mosaic figure { margin: 0; min-width: 0; }
+.mosaic figcaption { margin-top: 8px; font-size: .85rem; color: var(--c-ink-label); }
+.fig .mosaic img { width: 100%; }
 
 /* ===== Carousel (case-study.js drives the buttons; without JS the track still scrolls) ===== */
 .carousel { min-width: 0; }
@@ -435,6 +446,7 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
   .mosaic-carousel [data-track], .shots-carousel [data-track] { display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; align-items: center; }
   .mosaic-carousel [data-track]::-webkit-scrollbar, .shots-carousel [data-track]::-webkit-scrollbar { display: none; }
   .mosaic-carousel [data-track] > * { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; }
+  .bleed [data-track] img, .fig [data-track] img { height: auto !important; }
   .mosaic-carousel [data-track] img { width: 100%; max-width: none; height: 22rem; max-height: none; aspect-ratio: auto; object-fit: contain; }
   .shot-group { display: contents; }
   .shot-slide { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: 0 0 100%; scroll-snap-align: start; box-sizing: border-box; min-width: 0; border-radius: 16px; padding: 14px; background: var(--t-paper); }

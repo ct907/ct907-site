@@ -38,7 +38,7 @@
       if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
     })();
   </script>
-  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201o">
+  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201r">
   <style>
     :root {
       --proj-1: #87b7d7;
@@ -131,7 +131,7 @@
     /* Templates: a full-bleed mosaic (3 columns), one column of full-width pictures on phones */
     .bleed-mosaic { width: 100vw; margin-left: calc(50% - 50vw); margin-top: 24px; column-count: 3; column-gap: 4px; }
     .bleed-mosaic img { display: block; width: 100%; height: auto; margin: 0 0 4px; break-inside: avoid; }
-    @media (max-width: 719px) { .bleed-mosaic { column-count: 1; column-gap: 0; } .bleed-mosaic img { margin-bottom: 0; } }
+    @media (max-width: 719px) { .bleed-mosaic { column-count: 1; column-gap: 0; } .bleed-mosaic img { margin-bottom: 12px; } }
     /* 1A pictures: side by side on desktop, a full-bleed carousel on phones */
     .wide-media { flex: 1 1 520px; }
     .wide-media .mosaic { align-items: start; }
@@ -140,6 +140,9 @@
       .mc-bleed { width: 100vw; margin-left: calc(50% - 50vw); }
       .mc-bleed [data-track] img { width: 100%; height: auto; max-height: none; border-radius: 0; }
     }
+    .jump-title { font-size: 1.6rem; margin-top: 40px; }
+    .jump .chips { margin-top: 16px; }
+    @media (max-width: 719px) { .jump-title { font-size: 28px; margin-top: 28px; } .jump .chips { margin-top: 12px; } }
   </style>
 </head>
 <body>
@@ -199,7 +202,10 @@
         <p class="sm">how NLB’s library collections are browsed.</p>
       </div>
     </div>
-    <nav class="nav chips" aria-label="Sections"><a class="pill pill--chip" href="#scope"><span class="pill-num">1</span>Project Scope</a> <a class="pill pill--chip" href="#problem"><span class="pill-num">2</span>Problem Statement</a> <a class="pill pill--chip" href="#visibility"><span class="pill-num">3</span>Improved Content Visibility</a> <a class="pill pill--chip" href="#search"><span class="pill-num">4</span>Improved Consolidated Search</a> <a class="pill pill--chip" href="#learning"><span class="pill-num">5</span>Learning Points</a></nav>
+    <div class="jump">
+      <h2 class="jump-title" id="jump-h">Jump To Section</h2>
+      <nav class="nav chips" aria-labelledby="jump-h"><a class="pill pill--chip" href="#scope"><span class="pill-num">1</span>Project Scope</a> <a class="pill pill--chip" href="#problem"><span class="pill-num">2</span>Problem Statement</a> <a class="pill pill--chip" href="#visibility"><span class="pill-num">3</span>Improved Content Visibility</a> <a class="pill pill--chip" href="#search"><span class="pill-num">4</span>Improved Consolidated Search</a> <a class="pill pill--chip" href="#learning"><span class="pill-num">5</span>Learning Points</a></nav>
+    </div>
   </section>
 
   <section class="sec5" id="scope">
@@ -441,6 +447,6 @@
 
 <footer class="case-footer"><a class="glass tint-prev tile" href="/portfolio/private-capital-management-website/"><span class="eyebrow">Previous project</span><span class="tile-title">Mapletree Private Capital Management Website ←</span></a> <a class="glass tint-next tile" href="/portfolio/aria-driverless-car-app/"><span class="eyebrow">Next project</span><span class="tile-title">ARIA Autonomous Car Ridesharing App →</span></a> <a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
 
-<script src="/assets/js/case-study.js?v=20261201o" defer></script>
+<script src="/assets/js/case-study.js?v=20261201r" defer></script>
 </body>
 </html>
