@@ -450,12 +450,12 @@
         translate: var(--riso-magenta-x, var(--riso-magenta-shift)) calc(var(--riso-magenta-y, var(--riso-magenta-shift)) + var(--riso-dy, 0px));
       }
     }
-    /* Safari (macOS, iPadOS, iOS): the title's weight animation repaints the plates every frame, and Safari then leaves a one-pixel row of the grain mask
-       at full white along the plate's top edge: a hard magenta/yellow line above the heading (gone with Reduce Motion on). The first 0.1em of an h1 plate is
-       only leading above the capitals, so cut it off; also spell the mask out for WebKit. Chromium and Firefox are not touched. */
+    /* Safari (macOS, iPadOS, iOS): the title's weight animation repaints the plates every frame, and Safari then paints a hard magenta/yellow line along the top of
+       the title's plate layer (gone with Reduce Motion on). Clipping the top 0.1em did not remove it, so on the title only the two things Safari mishandles on an
+       animating layer are switched off: the grain mask and the blur on the plates (they stay as plain flat ink, offset as before). Other headings are static and keep both.
+       Chromium and Firefox are not touched. If the line is still there, the next step is to stop the weight animation in Safari. */
     @supports (font: -apple-system-body) {
-      h1[data-riso]::before, h1[data-riso]::after { clip-path: inset(.1em 0 0 0); }
-      [data-riso]::before, [data-riso]::after { -webkit-mask-repeat: repeat; mask-repeat: repeat; -webkit-mask-position: 0 0; mask-position: 0 0; }
+      h1[data-riso]::before, h1[data-riso]::after { -webkit-mask-image: none; mask-image: none; filter: none; clip-path: none; }
     }
     a { color: inherit; -webkit-tap-highlight-color: transparent; }
     /* Solid ink ring: the orange accent is only ~2.5:1 on this background. */
