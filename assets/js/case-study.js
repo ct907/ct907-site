@@ -55,6 +55,15 @@
     paint();
   }
 
+  /* Pictures in a carousel start loading shortly before the carousel scrolls into view, so advancing a slide never shows an empty plate */
+  function preload(box) {
+    var imgs = box.querySelectorAll('img[loading="lazy"]');
+    for (var k = 0; k < imgs.length; k++) imgs[k].loading = 'eager';
+  }
   var boxes = document.querySelectorAll('[data-carousel]');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { preload(e.target); io.unobserve(e.target); } }); }, { rootMargin: '900px 0px' });
+    for (var m = 0; m < boxes.length; m++) io.observe(boxes[m]);
+  } else for (var n = 0; n < boxes.length; n++) preload(boxes[n]);
   for (var i = 0; i < boxes.length; i++) setup(boxes[i]);
 })();

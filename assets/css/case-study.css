@@ -310,8 +310,10 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
 .slide-frame img { width: auto; height: auto; max-width: min(100%, 40rem); max-height: 92%; }
 .carousel-controls { display: none; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; font-family: var(--display); }
 .js .carousel-controls { display: flex; }
-.carousel-controls .pill { width: 34px; height: 34px; padding: 0; justify-content: center; background: var(--c-paper); color: var(--c-ink); font-family: var(--display); font-size: 1rem; line-height: 1; cursor: pointer; }
+.carousel-controls .pill { width: 34px; height: 34px; padding: 0; justify-content: center; background: var(--c-paper); color: var(--c-ink); font-family: var(--display); font-size: 1rem; line-height: 1; cursor: pointer; flex: none; }
 .carousel-controls .pill::after { display: block; }
+.carousel-controls .pill svg { display: block; width: 18px; height: 18px; }
+.carousel-controls [data-prev] svg { transform: scaleX(-1); }
 .dots { display: flex; align-items: center; gap: 6px; }
 .dot-btn { cursor: pointer; border: 0; padding: 0; height: 8px; width: 8px; border-radius: 999px; background: var(--c-ink); opacity: .25; transition: width .2s, opacity .2s; }
 .dot-btn[aria-current="true"] { width: 18px; opacity: 1; }

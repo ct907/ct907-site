@@ -38,7 +38,7 @@
       if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
     })();
   </script>
-  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201h">
+  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201i">
   <style>
     :root {
       --proj-1: #ee9aa9;
@@ -107,6 +107,7 @@
       .pin-y2 { right: -.4rem; bottom: -3.2rem; width: 5.2rem; }
     }
     /* Desktop: four rows of two, each step's text on the left and its screens on the right (phones keep the text cards, then the screens carousel) */
+    .shot-caption { display: none; }
     @media (min-width: 720px) {
       .pilot-steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; align-items: stretch; }
       .pilot-steps .grid, .pilot-steps .shots-carousel, .pilot-steps .shots { display: contents; }
@@ -117,6 +118,9 @@
       .pilot-steps .grid > .card { grid-column: 1; }
       .pilot-steps .shot-group { grid-column: 2; align-items: center; justify-items: center; }
       .pilot-steps .shot-slide img { max-height: 20rem; }
+      .pilot-steps .step-text, .pilot-steps .shot-slide figcaption { display: none; }
+      .pilot-steps .shot-caption { display: block; grid-column: 1 / -1; justify-self: start; margin-top: 6px; font-size: 1rem; line-height: 1.6; }
+      .pilot-steps .grid > .card { justify-content: center; }
     }
   </style>
 </head>
@@ -218,41 +222,45 @@
         <div class="glass card tint-paper" style="--gap: 12px">
           <span class="badge">1</span>
           <h3 class="card-title">START PLAYING</h3>
-          <p class="sm">At the event site, players scan a QR code on event signage, or open the game link from social media or the festival website.</p>
+          <p class="sm step-text">At the event site, players scan a QR code on event signage, or open the game link from social media or the festival website.</p>
         </div>
         <div class="glass card tint-paper" style="--gap: 12px">
           <span class="badge">2</span>
           <h3 class="card-title">EXPLORE</h3>
-          <p class="sm">After signing in, players explore event locations on the map.</p>
+          <p class="sm step-text">After signing in, players explore event locations on the map.</p>
         </div>
         <div class="glass card tint-paper" style="--gap: 12px">
           <span class="badge">3</span>
           <h3 class="card-title">CHECK-IN</h3>
-          <p class="sm">The web app notifies players when they arrive and prompts them to check in. Checking in unlocks additional content, such as audio guides and facts about the site's history and heritage.</p>
+          <p class="sm step-text">The web app notifies players when they arrive and prompts them to check in. Checking in unlocks additional content, such as audio guides and facts about the site's history and heritage.</p>
         </div>
         <div class="glass card tint-2" style="--gap: 12px">
           <span class="badge">4</span>
           <h3 class="card-title">EARN REWARDS</h3>
-          <p class="sm">Once a player has checked in at a set number of locations, they can redeem rewards on the Rewards page. A staff member enters a passcode to confirm redemption, then hands over the reward.</p>
+          <p class="sm step-text">Once a player has checked in at a set number of locations, they can redeem rewards on the Rewards page. A staff member enters a passcode to confirm redemption, then hands over the reward.</p>
         </div>
       </div>
             <div class="carousel shots-carousel" role="group" aria-roledescription="carousel" aria-label="Screens for each step" data-carousel>
         <div class="shots" data-track>
           <div class="glass shot-group tint-paper" style="--cols: 1">
             <figure class="shot-slide" data-slide><figcaption class="eyebrow">1 · Start playing</figcaption><img src="/assets/images/nhb-games/ima-a375af5b-8c331c.webp" alt="Two Night Walk (beta) start screens with a festival countdown, Start Playing and Festival Map buttons" width="660" height="768" loading="lazy" decoding="async"></figure>
+            <p class="shot-caption sm">At the event site, players scan a QR code on event signage, or open the game link from social media or the festival website.</p>
           </div>
           <div class="glass shot-group tint-paper" style="--cols: 1">
             <figure class="shot-slide" data-slide><figcaption class="eyebrow">2 · Explore</figcaption><img src="/assets/images/nhb-games/ima-294c433e-460c0c.webp" alt="The festival map screen beside the You have arrived screen" width="615" height="534" loading="lazy" decoding="async"></figure>
+            <p class="shot-caption sm">After signing in, players explore event locations on the map.</p>
           </div>
           <div class="glass shot-group tint-paper" style="--cols: 2">
             <figure class="shot-slide" data-slide><figcaption class="eyebrow">3 · Check-in</figcaption><img src="/assets/images/nhb-games/ima-8050b4f1-e94fe4.webp" alt="Oops, are you there yet? screen, with steps to turn on location permissions" width="312" height="524" loading="lazy" decoding="async"></figure>
             <figure class="shot-slide" data-slide><figcaption class="eyebrow">3 · Check-in</figcaption><img src="/assets/images/nhb-games/ima-04c7033c-70255f.webp" alt="Check-in complete screen showing 3 of 10 check-ins" width="483" height="817" loading="lazy" decoding="async"></figure>
+            <p class="shot-caption sm">The web app notifies players when they arrive and prompts them to check in. Checking in unlocks additional content, such as audio guides and facts about the site's history and heritage.</p>
           </div>
           <div class="glass shot-group tint-paper" style="--cols: 1">
             <figure class="shot-slide" data-slide><figcaption class="eyebrow">4 · Earn rewards</figcaption><img src="/assets/images/nhb-games/ima-01f91c3a-b2a297.webp" alt="Rewards screens: museum label gift options and a passcode entry for staff" width="687" height="676" loading="lazy" decoding="async"></figure>
+            <p class="shot-caption sm">Once a player has checked in at a set number of locations, they can redeem rewards on the Rewards page. A staff member enters a passcode to confirm redemption, then hands over the reward.</p>
           </div>
         </div>
-        <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button></span><span class="count" data-count aria-live="polite">1 / 5</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+        <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button></span><span class="count" data-count aria-live="polite">1 / 5</span><button class="pill" type="button" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       </div>
       </div>
       <div class="b7"><span class="tag tag--lg">Mobile-only web app (entry points)</span> <span class="tag tag--lg">Flexible and modular (geofence, highlight location, reskinning)</span> <span class="tag tag--lg">Incentives (unlockable content, rewards)</span></div>
@@ -281,7 +289,7 @@
           <img src="/assets/images/nhb-games/ima-6763a3e9-048471.webp" alt="Festival installation at night with the check-in count over the photo: Gotta check them all" width="315" height="561" loading="lazy" decoding="async">
           <img src="/assets/images/nhb-games/ima-966625b1-c4274a.webp" alt="Festival visitors gathered outside the National Museum of Singapore at night" width="500" height="559" loading="lazy" decoding="async">
         </div>
-        <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button></span><span class="count" data-count aria-live="polite">1 / 3</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+        <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button></span><span class="count" data-count aria-live="polite">1 / 3</span><button class="pill" type="button" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       </div>
       </div>
     </div>
@@ -349,7 +357,7 @@
           <img class="slide-pic" src="/assets/images/nhb-games/ima-9e82a69d-478326.webp" alt="A visitor at a vending machine of Hongbao prizes" width="474" height="918" loading="lazy" decoding="async">
         </div>
       </div>
-      <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 6"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 7"></button></span><span class="count" data-count aria-live="polite">1 / 7</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+      <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 6"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 7"></button></span><span class="count" data-count aria-live="polite">1 / 7</span><button class="pill" type="button" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     </div>
     </div>
     <p class="t17">In 2025, three gamification projects saved an estimated 10 months of setup time compared with building each game from scratch.</p>
@@ -395,7 +403,7 @@
           <img class="slide-img" src="/assets/images/nhb-games/ima-49b1be6a-34c8f5.webp" alt="Kai guidelines: do and don't examples" width="918" height="510" loading="lazy" decoding="async">
           <img class="slide-img" src="/assets/images/nhb-games/ima-5a965f80-ca0d91.webp" alt="Kai guidelines: applications" width="918" height="510" loading="lazy" decoding="async">
         </div>
-        <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button></span><span class="count" data-count aria-live="polite">1 / 5</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+        <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button></span><span class="count" data-count aria-live="polite">1 / 5</span><button class="pill" type="button" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       </div>
       </div>
     </div>
@@ -404,6 +412,6 @@
 
 <footer class="case-footer"><a class="glass tint-bg tile" href="/portfolio/projects/"><span class="eyebrow">Browse Projects</span><span class="tile-title">All projects </span></a> <a class="glass tint-next tile" href="/portfolio/private-capital-management-website/"><span class="eyebrow">Next project</span><span class="tile-title">Mapletree Private Capital Management Website →</span></a> <a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
 
-<script src="/assets/js/case-study.js?v=20261201h" defer></script>
+<script src="/assets/js/case-study.js?v=20261201i" defer></script>
 </body>
 </html>
