@@ -38,7 +38,7 @@
       if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
     })();
   </script>
-  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201m">
+  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201n">
   <style>
     :root {
       --proj-1: #87b7d7;
@@ -132,6 +132,14 @@
     .bleed-mosaic { width: 100vw; margin-left: calc(50% - 50vw); margin-top: 24px; column-count: 3; column-gap: 4px; }
     .bleed-mosaic img { display: block; width: 100%; height: auto; margin: 0 0 4px; break-inside: avoid; }
     @media (max-width: 719px) { .bleed-mosaic { column-count: 1; column-gap: 0; } .bleed-mosaic img { margin-bottom: 0; } }
+    /* 1A pictures: side by side on desktop, a full-bleed carousel on phones */
+    .wide-media { flex: 1 1 520px; }
+    .wide-media .mosaic { align-items: start; }
+    .wide-media .mosaic img { width: 100%; max-height: 32rem; object-fit: contain; border-radius: 12px; }
+    @media (max-width: 719px) {
+      .mc-bleed { width: 100vw; margin-left: calc(50% - 50vw); }
+      .mc-bleed [data-track] img { width: 100%; height: auto; max-height: none; border-radius: 0; }
+    }
   </style>
 </head>
 <body>
@@ -336,9 +344,12 @@
         <p>A Collections Directory consolidates Collections from the separate microsites, with Stories featured on the first fold. Collections retain their names while still being surfaced to interested users.</p>
         <p>In testing, researchers found the Collections page visually engaging and promising.</p>
       </div>
-      <div class="b37">
-        <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Collections pictures" data-carousel>
-          <div class="carousel-track" data-track tabindex="0"><img class="slide-img slide-img--tall" src="/assets/images/research-gateway-design/ima-58e6b999-40adc3.webp" alt="Specially Curated Stories page with era cards" width="939" height="1050" loading="lazy" decoding="async"> <img class="slide-img slide-img--tall" src="/assets/images/research-gateway-design/ima-ab8e20a4-6a8e3e.webp" alt="Collections Directory page" width="939" height="1050" loading="lazy" decoding="async"></div>
+      <div class="b37 wide-media">
+        <div class="carousel mosaic-carousel mc-bleed" role="group" aria-roledescription="carousel" aria-label="Collections pictures" data-carousel>
+          <div class="mosaic" style="--cols: 2" data-track>
+            <img src="/assets/images/research-gateway-design/ima-58e6b999-40adc3.webp" alt="Specially Curated Stories page with era cards" width="939" height="1050" loading="lazy" decoding="async">
+            <img src="/assets/images/research-gateway-design/ima-ab8e20a4-6a8e3e.webp" alt="Collections Directory page" width="939" height="1050" loading="lazy" decoding="async">
+          </div>
           <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button></span><span class="count" data-count aria-live="polite">1 / 2</span><button class="pill" type="button" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
         </div>
       </div>
@@ -430,6 +441,6 @@
 
 <footer class="case-footer"><a class="glass tint-prev tile" href="/portfolio/private-capital-management-website/"><span class="eyebrow">Previous project</span><span class="tile-title">Mapletree Private Capital Management Website ←</span></a> <a class="glass tint-next tile" href="/portfolio/aria-driverless-car-app/"><span class="eyebrow">Next project</span><span class="tile-title">ARIA Autonomous Car Ridesharing App →</span></a> <a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
 
-<script src="/assets/js/case-study.js?v=20261201m" defer></script>
+<script src="/assets/js/case-study.js?v=20261201n" defer></script>
 </body>
 </html>
