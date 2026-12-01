@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c4a9de" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#503765" media="(prefers-color-scheme: dark)">   <!-- the dark twin of --proj-1 (the header band), written out because a meta tag cannot compute it -->
+
+  <title>AI Driver visual language: UX case study | Tan Guan Yi (Chris Tan)</title>
+  <meta name="description" content="Motion design based on Speech Act Theory: a visual language for an AI driver's conversations with passengers, used in a driverless vehicle UX research pilot. 2018.">
+  <link rel="canonical" href="https://ct907.com/portfolio/ai-driver-visual-language/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Chris Tan">
+  <meta property="og:title" content="AI Driver visual language: UX case study | Tan Guan Yi (Chris Tan)">
+  <meta property="og:description" content="Motion design based on Speech Act Theory: a visual language for an AI driver's conversations with passengers, used in a driverless vehicle UX research pilot. 2018.">
+  <meta property="og:url" content="https://ct907.com/portfolio/ai-driver-visual-language/">
+  <meta property="og:image" content="https://ct907.com/assets/images/ai-driver-visual-language/ima-854204c7-ea6c04.webp">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Case-study page: the shared look is in /assets/css/case-study.css (see CLAUDE.md, "Case-study pages"). The palette and body face below are this project's. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Signika:wght@300..700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    /* Sets <html class="js"> (the carousel buttons need it), data-motion (the visitor's Reduce Motion choice from the homepage toggle, else the OS setting) and
+       data-theme (their Dark Mode choice, else the OS setting, which it keeps following). Same keys as the homepage and /portfolio/. */
+    (function () {
+      var d = document.documentElement, m = null, t = null;
+      d.classList.add('js');
+      try { m = localStorage.getItem('ct907-motion'); t = localStorage.getItem('ct907-theme'); } catch (e) {}
+      if (m !== 'full' && m !== 'reduced') m = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+      d.setAttribute('data-motion', m);
+      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      function paint(mode) { d.setAttribute('data-theme', mode); }
+      if (t === 'light' || t === 'dark') paint(t); else paint(q && q.matches ? 'dark' : 'light');
+      if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/case-study.css">
+  <style>
+    :root {
+      --proj-1: #c4a9de;
+      --proj-2: #dccdeb;
+      --proj-3: #f0e8f7;
+      --proj-comp: #e8eebf;
+      --proj-deep: #30223b;
+      --proj-body: "Sora", "Segoe UI", system-ui, sans-serif;
+      --nav-next: #aad7da;
+    }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="case-header">
+  <a class="logo" href="/portfolio/">Chris<br>Tan</a>
+  <nav class="nav" aria-label="Site"><a class="pill" href="/portfolio/projects/">Browse Projects</a> <a class="pill" href="/portfolio/">Back To Home</a></nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <span class="chip">2018</span>
+        <h1>AI Driver Visual Language</h1>
+        <p class="subtitle">Motion Design Based On Speech Act Theory</p>
+        <div class="hero-copy">
+          <p>How would an AI driver present itself when it talks? How does an AI without a face or body visually show emotion or body language?</p>
+          <p>Part of a larger UX research pilot study on driverless vehicle interactions, the patterns developed here form a visual language used to enhance in-vehicle conversations between passengers and an AI driver.</p>
+          <p>Final output was used in the pilot study, displayed on the test vehicle’s interior roof surface.</p>
+        </div>
+      </div>
+      <div class="hero-media"><img class="pic" src="/assets/images/ai-driver-visual-language/ima-854204c7-ea6c04.webp" alt="A passenger seated under a blue glowing roof display" width="1575" height="813" fetchpriority="high" decoding="async"></div>
+    </div>
+    <div class="colorbar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </section>
+
+  <section class="band fill-3" id="patterns">
+    <div class="inner">
+      <div>
+        <div class="media">
+          <img class="pic" src="/assets/images/ai-driver-visual-language/ima-5451a65d-fe0bec.webp" alt="A strip of pattern animation frames" width="2509" height="625" loading="lazy" decoding="async">
+          <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Image carousel" data-carousel>
+            <div class="carousel-track" data-track tabindex="0"><img class="slide-img" src="/assets/images/ai-driver-visual-language/ima-17c8e0fa-de21aa.webp" alt="A glowing diamond over a nebula" width="768" height="768" loading="lazy" decoding="async"><img class="slide-img" src="/assets/images/ai-driver-visual-language/ima-9335a3c3-794a55.webp" alt="A dark square" width="480" height="480" loading="lazy" decoding="async"><img class="slide-img" src="/assets/images/ai-driver-visual-language/ima-92465214-7a72b3.webp" alt="A blue tile with a folded shape" width="768" height="768" loading="lazy" decoding="async"><img class="slide-img" src="/assets/images/ai-driver-visual-language/ima-86cf0563-85195a.webp" alt="Teal arcs over a grey field" width="768" height="768" loading="lazy" decoding="async"><img class="slide-img" src="/assets/images/ai-driver-visual-language/ima-069304dd-ab60d6.gif" alt="A white outlined glyph on a brown field" width="480" height="480" loading="lazy" decoding="async"><img class="slide-img" src="/assets/images/ai-driver-visual-language/ima-12727e91-4d369f.webp" alt="A magenta panel with lightning glow" width="768" height="768" loading="lazy" decoding="async"></div>
+            <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 6"></button></span><span class="count" data-count aria-live="polite">1 / 6</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band fill-paper" id="identity">
+    <div class="inner">
+      <div class="row">
+        <div class="col">
+          <p>Based on a visual interpretation of Speech Act Theory, the AI’s visual identity is constructed from modifying glyph-like base patterns.</p>
+          <p>These base patterns are further augmented by additional framing animations, colors and movement paths based on the emotion and sentence type of the chosen response.</p>
+        </div>
+        <div class="media"><img class="pic" src="/assets/images/ai-driver-visual-language/ima-0702a656-c567ba.webp" alt="Layered storyboard of the pattern animation stages" width="1764" height="1428" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="case-footer"><a class="glass tint-prev tile" href="/portfolio/ai-driver-interaction-surface/"><span class="eyebrow">Previous project</span><span class="tile-title">AI Driver Interaction Surfaces ←</span></a><a class="glass tint-next tile" href="/portfolio/ai-visual-identity/"><span class="eyebrow">Next project</span><span class="tile-title">AI Visual Identity →</span></a><a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
+
+<script src="/assets/js/case-study.js" defer></script>
+</body>
+</html>

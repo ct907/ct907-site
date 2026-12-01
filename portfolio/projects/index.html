@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffdf8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13100e" media="(prefers-color-scheme: dark)">   <!-- the dark twin of --paper, written out because a meta tag cannot compute it -->
+
+  <title>Browse projects – UX case studies | Tan Guan Yi (Chris Tan)</title>
+  <meta name="description" content="UX case studies by Tan Guan Yi (Chris Tan): NHB's gamification platform, the Mapletree Private Capital Management website, the NLB Research Gateway, and the ARIA and AI Driver research series.">
+  <link rel="canonical" href="https://ct907.com/portfolio/projects/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Chris Tan">
+  <meta property="og:title" content="Browse projects – UX case studies | Tan Guan Yi (Chris Tan)">
+  <meta property="og:description" content="UX case studies by Tan Guan Yi (Chris Tan): NHB's gamification platform, the Mapletree Private Capital Management website, the NLB Research Gateway, and the ARIA and AI Driver research series.">
+  <meta property="og:url" content="https://ct907.com/portfolio/projects/">
+  <meta property="og:image" content="https://ct907.com/assets/images/chris-tan-profile.webp">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Project selector: shared look in /assets/css/case-study.css (see CLAUDE.md, "Case-study pages"). This page is not a project, so it follows the site type rule:
+       Signika for headings, Lora for body text, Merriweather from 1100px up (as /portfolio/). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400..700&family=Signika:wght@300..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300..900&display=swap" rel="stylesheet" media="(min-width: 1100px)">
+  <script>
+    /* Sets <html class="js"> (the carousel buttons need it), data-motion (the visitor's Reduce Motion choice from the homepage toggle, else the OS setting) and
+       data-theme (their Dark Mode choice, else the OS setting, which it keeps following). Same keys as the homepage and /portfolio/. */
+    (function () {
+      var d = document.documentElement, m = null, t = null;
+      d.classList.add('js');
+      try { m = localStorage.getItem('ct907-motion'); t = localStorage.getItem('ct907-theme'); } catch (e) {}
+      if (m !== 'full' && m !== 'reduced') m = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+      d.setAttribute('data-motion', m);
+      var q = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      function paint(mode) { d.setAttribute('data-theme', mode); }
+      if (t === 'light' || t === 'dark') paint(t); else paint(q && q.matches ? 'dark' : 'light');
+      if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/case-study.css">
+  <style>
+    :root { --proj-body: "Lora", Georgia, "Times New Roman", serif; }
+    @media (min-width: 1100px) { :root { --proj-body: "Merriweather", Georgia, "Times New Roman", serif; } }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="browse-header">
+  <a class="logo" href="/">Chris Tan</a>
+  <a class="pill" href="/portfolio/">Back To Home</a>
+</header>
+
+<main id="main" class="browse-main">
+  <h1>Browse Projects</h1>
+  <div class="browse-list">
+      <a class="glass proj-card proj-scope tint-3" href="/portfolio/nhb-games/" style="--proj-1: #ee9aa9; --proj-2: #f8c4cc; --proj-3: #fae3e6; --proj-comp: #cdebd9">
+        <img src="/assets/images/portfolio/thumbs/nhb-games.webp" alt="Four NHB game screens" width="264" height="128" decoding="async">
+        <span class="proj-text"><span class="proj-year">2023 - PRESENT</span><span class="proj-name">National Heritage Board - Gamification Platform</span></span>
+        <span class="proj-swatches" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span class="proj-go" aria-hidden="true">→</span>
+      </a>
+      <a class="glass proj-card proj-scope tint-3" href="/portfolio/private-capital-management-website/" style="--proj-1: #f3ac81; --proj-2: #facfb6; --proj-3: #fbe9de; --proj-comp: #d1e6f6">
+        <img src="/assets/images/portfolio/thumbs/private-capital-management-website.webp" alt="Mapletree Private Capital Management homepage design" width="264" height="128" loading="lazy" decoding="async">
+        <span class="proj-text"><span class="proj-year">2022</span><span class="proj-name">Mapletree Private Capital Management Website Revamp</span></span>
+        <span class="proj-swatches" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span class="proj-go" aria-hidden="true">→</span>
+      </a>
+      <a class="glass proj-card proj-scope tint-3" href="/portfolio/research-gateway-design/" style="--proj-1: #87b7d7; --proj-2: #b5d5eb; --proj-3: #dfecf6; --proj-comp: #fcdcc2">
+        <img src="/assets/images/portfolio/thumbs/research-gateway-design.webp" alt="NLB Research Gateway home page" width="264" height="128" loading="lazy" decoding="async">
+        <span class="proj-text"><span class="proj-year">2022</span><span class="proj-name">National Library Board Search Engine</span></span>
+        <span class="proj-swatches" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span class="proj-go" aria-hidden="true">→</span>
+      </a>
+  </div>
+  <h2 class="browse-series"><span>AI Driver Series</span> <span class="proj-year">2018 - 2021</span></h2>
+  <div class="browse-list browse-list--small">
+      <a class="glass proj-card proj-card--small tint-bg" href="/portfolio/aria-driverless-car-app/">
+        <img src="/assets/images/portfolio/thumbs/aria-driverless-car-app.webp" alt="ARIA app screens beside a model of the autonomous car" width="148" height="92" loading="lazy" decoding="async">
+        <span class="proj-name">ARIA Autonomous Car Ridesharing App</span>
+        <span class="proj-go" aria-hidden="true">→</span>
+      </a>
+      <a class="glass proj-card proj-card--small tint-bg" href="/portfolio/ai-interaction-design/">
+        <img src="/assets/images/portfolio/thumbs/ai-interaction-design.webp" alt="A hand gesturing in sunlight" width="148" height="92" loading="lazy" decoding="async">
+        <span class="proj-name">AI Driver Interaction Design</span>
+        <span class="proj-go" aria-hidden="true">→</span>
+      </a>
+      <a class="glass proj-card proj-card--small tint-bg" href="/portfolio/ai-driver-interaction-surface/">
+        <img src="/assets/images/portfolio/thumbs/ai-driver-interaction-surface.webp" alt="Car interior with a lit ceiling interaction surface" width="148" height="92" loading="lazy" decoding="async">
+        <span class="proj-name">AI Driver Interaction Surfaces</span>
+        <span class="proj-go" aria-hidden="true">→</span>
+      </a>
+      <a class="glass proj-card proj-card--small tint-bg" href="/portfolio/ai-driver-visual-language/">
+        <img src="/assets/images/portfolio/thumbs/ai-driver-visual-language.webp" alt="Glowing abstract AI form in deep space" width="148" height="92" loading="lazy" decoding="async">
+        <span class="proj-name">AI Driver Visual Language</span>
+        <span class="proj-go" aria-hidden="true">→</span>
+      </a>
+      <a class="glass proj-card proj-card--small tint-bg" href="/portfolio/ai-visual-identity/">
+        <img src="/assets/images/portfolio/thumbs/ai-visual-identity.webp" alt="AI visual identity symbols on teal" width="148" height="92" loading="lazy" decoding="async">
+        <span class="proj-name">AI Visual Identity</span>
+        <span class="proj-go" aria-hidden="true">→</span>
+      </a>
+  </div>
+</main>
+</body>
+</html>
