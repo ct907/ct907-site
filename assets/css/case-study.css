@@ -31,6 +31,7 @@
   --proj-3: #fae3e6;            /* section bands, most cards */
   --proj-comp: #cdebd9;         /* the complementary tint: highlighted text, key figures */
   --proj-deep: #411a23;         /* the logo's ink on the project colour */
+  --text: var(--proj-body);   /* the body face every rule reads (the editor's Body font control edits it); --proj-body is the project's own choice */
   --proj-body: "Nunito", "Segoe UI", system-ui, sans-serif;   /* the project's body face (labels, chips and number dots too) */
   --nav-prev: var(--bg);        /* the previous / next project tiles take that project's --proj-2 */
   --nav-next: var(--bg);
@@ -52,20 +53,20 @@
 }
 @supports (color: oklab(from red l a b)) {
   :root {
-    --d-paper: oklab(from var(--paper) calc(var(--dk-a) - var(--dk-b) * l + var(--dk-paper-lift)) a b);
-    --d-bg: oklab(from var(--bg) calc(var(--dk-a) - var(--dk-b) * l) a b);
-    --d-ink: oklab(from var(--ink) calc(var(--dk-a) - var(--dk-b) * l) a b);
-    --d-ink-p: oklab(from var(--ink-p) calc(var(--dk-a) - var(--dk-b) * l) a b);
-    --d-ink-a: oklab(from var(--ink-a) calc(var(--dk-a) - var(--dk-b) * l) a b);
-    --d-ink-label: oklab(from var(--ink-label) calc(var(--dk-a) - var(--dk-b) * l) a b);
-    --d-btn: oklab(from var(--btn-rest) calc(var(--dk-a) - var(--dk-b) * l) a b);
-    --d-proj-1: oklab(from var(--proj-1) calc(var(--dk-a) - var(--dk-b) * l) a b);
-    --d-proj-2: oklab(from var(--proj-2) calc(var(--dk-a) - var(--dk-b) * l) a b);
-    --d-proj-3: oklab(from var(--proj-3) calc(var(--dk-a) - var(--dk-b) * l) a b);
-    --d-proj-comp: oklab(from var(--proj-comp) calc(var(--dk-a) - var(--dk-b) * l) a b);
-    --d-proj-deep: oklab(from var(--proj-deep) calc(var(--dk-a) - var(--dk-b) * l) a b);
-    --d-nav-prev: oklab(from var(--nav-prev) calc(var(--dk-a) - var(--dk-b) * l) a b);
-    --d-nav-next: oklab(from var(--nav-next) calc(var(--dk-a) - var(--dk-b) * l) a b);
+    --d-paper: var(--dark-paper, oklab(from var(--paper) calc(var(--dk-a) - var(--dk-b) * l + var(--dk-paper-lift)) a b));
+    --d-bg: var(--dark-bg, oklab(from var(--bg) calc(var(--dk-a) - var(--dk-b) * l) a b));
+    --d-ink: var(--dark-ink, oklab(from var(--ink) calc(var(--dk-a) - var(--dk-b) * l) a b));
+    --d-ink-p: var(--dark-ink-p, oklab(from var(--ink-p) calc(var(--dk-a) - var(--dk-b) * l) a b));
+    --d-ink-a: var(--dark-ink-a, oklab(from var(--ink-a) calc(var(--dk-a) - var(--dk-b) * l) a b));
+    --d-ink-label: var(--dark-ink-label, oklab(from var(--ink-label) calc(var(--dk-a) - var(--dk-b) * l) a b));
+    --d-btn: var(--dark-btn, oklab(from var(--btn-rest) calc(var(--dk-a) - var(--dk-b) * l) a b));
+    --d-proj-1: var(--dark-proj-1, oklab(from var(--proj-1) calc(var(--dk-a) - var(--dk-b) * l) a b));
+    --d-proj-2: var(--dark-proj-2, oklab(from var(--proj-2) calc(var(--dk-a) - var(--dk-b) * l) a b));
+    --d-proj-3: var(--dark-proj-3, oklab(from var(--proj-3) calc(var(--dk-a) - var(--dk-b) * l) a b));
+    --d-proj-comp: var(--dark-proj-comp, oklab(from var(--proj-comp) calc(var(--dk-a) - var(--dk-b) * l) a b));
+    --d-proj-deep: var(--dark-proj-deep, oklab(from var(--proj-deep) calc(var(--dk-a) - var(--dk-b) * l) a b));
+    --d-nav-prev: var(--dark-nav-prev, oklab(from var(--nav-prev) calc(var(--dk-a) - var(--dk-b) * l) a b));
+    --d-nav-next: var(--dark-nav-next, oklab(from var(--nav-next) calc(var(--dk-a) - var(--dk-b) * l) a b));
   }
   @media screen and (forced-colors: none) {
     :root[data-theme="dark"] {
@@ -101,7 +102,7 @@ body {
   margin: 0;
   background: var(--c-paper);
   color: var(--c-ink-p);
-  font: 400 1rem/1.65 var(--proj-body);
+  font: 400 1rem/1.65 var(--text);
   overflow-x: clip;
 }
 /* Paper grain over the whole page. Multiplied, so its dark specks darken the pastels (cheaper than the homepage's overlay blend). It sits under the frosted plates
@@ -162,7 +163,7 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
   border: 1px solid var(--btn-ink-c);
   background: var(--fill, var(--c-btn));
   -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur));
-  color: var(--c-ink-a); font-family: var(--proj-body); font-size: .95rem; text-decoration: none;
+  color: var(--c-ink-a); font-family: var(--text); font-size: .95rem; text-decoration: none;
   transition: background-color .18s ease;
 }
 .pill::after {
@@ -205,7 +206,7 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
 .chip--caps { text-transform: uppercase; }
 .chip {
   align-self: flex-start; background: var(--c-proj-comp); color: var(--c-ink);
-  font-family: var(--proj-body); font-weight: 600; font-size: .95rem; letter-spacing: .18em;
+  font-family: var(--text); font-weight: 600; font-size: .95rem; letter-spacing: .18em;
   padding: 6px 14px; border-radius: 8px;
 }
 /* The hero colour bar: the project's swatches along the foot of the hero, like a print colour bar */
@@ -254,7 +255,7 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
 .card { border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: var(--gap, 10px); min-width: 0; }
 .cards > .card { flex: var(--grow, 1) 1 var(--basis, 320px); }
 .kicker { font-family: var(--display); font-weight: 600; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--c-ink); }
-.eyebrow { font-family: var(--proj-body); font-size: .8rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--c-ink-label); }
+.eyebrow { font-family: var(--text); font-size: .8rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--c-ink-label); }
 .lead { border-radius: 16px; padding: 20px 24px; font-weight: 700; font-size: 1.15rem; }
 .stat { font-family: var(--display); font-weight: 700; font-size: 3rem; line-height: 1; }
 .numeral { font-family: var(--display); font-weight: 700; font-size: 2.6rem; line-height: 1; }
@@ -266,10 +267,10 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
 .list { display: flex; flex-direction: column; gap: 10px; }
 .card-title { font-family: var(--display); font-size: 1.3rem; font-weight: 700; color: inherit; }
 .card-title--sm { font-size: 1.25rem; }
-.badge { width: 48px; height: 48px; border-radius: 50%; background: var(--c-proj-comp); color: var(--c-ink); display: grid; place-items: center; font-family: var(--proj-body); font-weight: 700; font-size: 1.4rem; }
+.badge { width: 48px; height: 48px; border-radius: 50%; background: var(--c-proj-comp); color: var(--c-ink); display: grid; place-items: center; font-family: var(--text); font-weight: 700; font-size: 1.4rem; }
 .h-sub { font-size: 1.6rem; margin-bottom: 20px; }
 .inner--mid { display: block; }
-.chips { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--proj-body); }
+.chips { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--text); }
 .col > h3 { margin-top: 10px; }
 
 /* Mosaic: pictures that belong together. --cols sets the columns; .wide spans the row; pictures keep their own proportions */
@@ -379,7 +380,7 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
 .proj-swatches span:nth-child(4) { background: var(--c-proj-comp); }
 .proj-go { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--c-ink); color: var(--c-paper); display: grid; place-items: center; font-family: var(--display); font-size: 16px; line-height: 1; }
 .browse-series { margin-top: 8px; display: flex; align-items: baseline; gap: 14px; font-weight: 400; font-size: 1.5rem; line-height: 1.15; text-transform: uppercase; }
-.browse-series .proj-year { font-family: var(--proj-body); }
+.browse-series .proj-year { font-family: var(--text); }
 .browse-list--small { gap: 8px; margin-top: 0; }
 .proj-card--small { gap: 16px; padding: 6px 20px 6px 6px; border-radius: 14px; }
 .proj-card--small img { width: 74px; height: 46px; border-radius: 8px; }
