@@ -490,6 +490,7 @@ editor for it (see `editor/README.md`).
   whose slides differ in height. `portfolio/nhb-games/` was re-checked against the old Readymag page's full-page screenshot (pilot screens per step, three result photos, the
   2024 / 2025 / 2026 slides, the Kai character mosaic and the guidelines carousel). Every image the old page used is already in `assets/images/nhb-games/` (the
   uploaded originals match them by id; the animated Kai images are already animated there), so none were added.
+- **Cache-busting.** The pages link `case-study.css?v=…` and `case-study.js?v=…` (the same value on every page): change it whenever either file changes, or visitors and reviewers keep the old stylesheet from their cache and see new markup unstyled.
 - **Grain** is `body::after`, the paper-texture tile at 563px, **multiplied** at 20% (not the homepage's overlay at 8%: the design was drawn with multiply, and it costs
   nothing per frame). It sits at z-index 5, under the frosted plates (6), which is what lifts them off it.
 - **Layout is content-box on purpose.** The design was drawn with the browser default, and its flex bases (`calc(50% - 8px)` cards, 320px cards …) only wrap the way
