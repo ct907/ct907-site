@@ -339,6 +339,19 @@ editor for it (see `editor/README.md`).
   every resize, and media-scoped values are just CSS. Rows show where their value comes from through `rangeField`'s optional `kind`. (An earlier version of this note said per-width worked; it
   did not until this was added.)
 
+- **Performance (Dec 2026, from a PageSpeed desktop run of 59: TBT 2,750 ms, Speed Index 4.9 s).** The shader was the cause: PageSpeed's servers have no GPU, so WebGL runs in software, and the old
+  fragment shader searched 25 cells per layer per pixel, 10 times a second (about 60 long tasks, 2.3 s of blocking in a software-rendered Chromium). Three changes, measured (median of 6 runs): **2,281 ms -> 260 ms**
+  blocking, 60 -> 2 long tasks; with WebGL off entirely the same page is about 60 ms.
+  (1) **The cell pattern is baked once into one shared tiling noise texture** (`NFS`, `bakeNoise`: 128px, 10 cells per tile, four time snapshots in the four colour channels, re-baked only when `--shade-soft` changes); each layer
+  reads it at its own `--shade-area` offset (`uNz`) and cross-fades between snapshots (`uNP`), so the per-pixel cost is three lookups, not 75 cell searches. Assets are still one leaf image plus this one generated noise
+  (no extra file). The tile repeats every 10 cells (`--shade-cell` x 10 px), which is visible only if `--shade-cell` is made very small.
+  (2) **Software rendering draws one still frame.** `initGL` reads the renderer name (`WEBGL_debug_renderer_info`: SwiftShader, llvmpipe, software...) and `animated()` is false then; the first four animated frames are also
+  timed (`gl.finish`) and a GPU slower than 22 ms a frame falls back to the still frame too. `ct907Shadows.mode()` says which ('animated', 'still (reduced motion | software rendering | GPU too slow)', 'off'), and
+  `window.ct907ShadesForce = 'animate' | 'still'` set before the script overrides the choice (for testing). Chromium in the dev sandbox is software, so it shows the still frame by default.
+  (3) **The canvas is capped at about 250,000 pixels** (`PIXELS`; a 1350x940 screen draws at 0.44, a 4K one at 0.17) and the leaf textures at 800px (`TEXMAX`), the textures are made one group per task, and the frosted-plate edge masks
+  (`paintAll`) now read every plate before writing any (they forced a layout per plate, three times at load).
+  What is left (about 200 ms in the sandbox) is one first-commit task that varies run to run (20-290 ms with identical settings); it is not the shader's drawing. Real GPUs are unaffected and still animate.
+
 ## Frosted glass and the title animation
 
 - **Two toggles in one flex row (homepage and portfolio).** `.toggles` (absolute, top right) holds **Reduce Motion** then **Dark Mode**, both `.motion-toggle` plates (the class is kept; it
