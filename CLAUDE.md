@@ -486,13 +486,20 @@ editor for it (see `editor/README.md`).
   homepage's cyan + magenta ring on pills, a colour bar of the project's swatches at the foot of the hero, 1rem radii. h1 is Signika 700 uppercase, h2 Signika 400,
   **with no riso plate** (the Token-Review type row says so; the Main sheet's wording "misregistered headings" contradicts it; only Mapletree's "Design System" h2 carries
   the flat plates, as drawn). No graph-paper grid, no leaf shadows, no liquid effect, no Reduce Motion / Dark Mode buttons.
-- **Pictures that belong together** use `.mosaic` (`--cols`, `.wide`; photos `.mosaic--photos`, characters `.mosaic--chars`) or a `.carousel`; add `data-fit` to a carousel
+- **Pictures that belong together** use `.mosaic` (`--cols`, `.wide`; photos `.mosaic--photos`) or a `.carousel`; add `data-fit` to a carousel
   whose slides differ in height. `portfolio/nhb-games/` was re-checked against the old Readymag page's full-page screenshot (pilot screens per step, three result photos, the
   2024 / 2025 / 2026 slides, the Kai character mosaic and the guidelines carousel). Every image the old page used is already in `assets/images/nhb-games/` (the
   uploaded originals match them by id; the animated Kai images are already animated there), so none were added.
 - **Mosaic on desktop, carousel on phones.** Wrap grouped pictures in `.carousel.mosaic-carousel` (the `.mosaic` element is the `[data-track]`) or, for captioned groups, `.shots-carousel`
   (`.shot-group` plates of `figure.shot-slide[data-slide]`, one caption per picture): the controls only show below 720px, where the track scrolls. A carousel's slides are its
   children or the `[data-slide]` elements inside it. In a real carousel (NHB's by-year one) each slide holds one picture and repeats its caption.
+- **Decorative vs content pictures (the owner's system for every portfolio project page).** The owner says which pictures are *decorative* by uploading them separately (for NHB: the four cut-out Kai
+  characters); **every other picture in `assets/images/<slug>/` is content** and belongs in a slide, mosaic or carousel. Decorative pictures are **pinned**: `img.pin` (`.pin--sticker` a cut-out with a soft
+  drop shadow, `.pin--card` a tilted rounded card like the album cover on the homepage's Slow Food banner), `alt=""` and `aria-hidden`, placed **on top of a carousel** (first child of a `.pin-host` that wraps it) or
+  **around a text section**, tilted a few degrees, hanging over a corner or edge. Never put a decorative picture in a slide. Position and rotate each pin in the page's own CSS (`.pin-x { top; right; width; rotate }`, smaller
+  and with `.pin-host { margin }` room on phones so pins don't cover text or the arrows). The uploaded files are saved as `assets/images/<slug>/deco-*.webp`, cropped to the drawing and at most ~800px wide.
+  NHB's pins: the Kai cheering and the sparrow-and-Kai pair on the by-year carousel, Kai puzzled and the pair with the map on the mascot carousel.
+- **NLB (`research-gateway-design`)** has no decorative pictures. Its 24 pictures follow the old page: scope diagram; a 3-slide research carousel; the existing search picture; BookSG / MusicSG / PictureSG pictures inside the three "Disconnected Experience" cards; a 2-slide Stories carousel; a 7-slide templates carousel (`.slide-frame`, one template page per slide); a 2-slide sidebar carousel; the four item pages as a mosaic on desktop / carousel on phones.
 - **Cache-busting.** The pages link `case-study.css?v=…` and `case-study.js?v=…` (the same value on every page): change it whenever either file changes, or visitors and reviewers keep the old stylesheet from their cache and see new markup unstyled.
 - **Grain** is `body::after`, the paper-texture tile at 563px, **multiplied** at 20% (not the homepage's overlay at 8%: the design was drawn with multiply, and it costs
   nothing per frame). It sits at z-index 5, under the frosted plates (6), which is what lifts them off it.

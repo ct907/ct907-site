@@ -38,7 +38,7 @@
       if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
     })();
   </script>
-  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201c">
+  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201h">
   <style>
     :root {
       --proj-1: #87b7d7;
@@ -124,6 +124,10 @@
     @media (max-width: 719px) { .h51 { font-size: 1.27rem; } }
     .b52 { background: var(--c-paper); color: var(--c-ink); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
     @media (max-width: 719px) { .b52 { padding: 18px; } }
+    .item-pages { flex: 1 1 100%; }
+    .item-pages .mosaic img { max-height: 30rem; }
+    .card-pic { border-radius: 10px; }
+    .scope-pic { max-width: 36rem; }
   </style>
 </head>
 <body>
@@ -190,6 +194,7 @@
     <div class="b6">
       <h2>Project Scope</h2>
       <p>Build a consolidated Research Gateway that surfaces NLB’s collection of resources.</p>
+      <img class="pic card-pic scope-pic" src="/assets/images/research-gateway-design/ima-163e8e9b-099785.webp" alt="Diagram of ten-plus NLB microsites such as BookSG, MusicSG and Infopedia orbiting Phase 2 Resources" width="1047" height="812" loading="lazy" decoding="async">
       <h3 class="h7">Stakeholder Alignment</h3>
       <p>A series of workshops aligned the diverse stakeholder group around the following question framework.</p>
     </div>
@@ -241,8 +246,15 @@
           <p>Although content types and subjects differ, researchers tend to perform either Focused Searches or Exploratory Searches.</p>
         </div>
         <div class="b12">
-          <div class="b3"><img class="pic i13" src="/assets/images/research-gateway-design/ima-cbf056cb-4348d0.webp" alt="Team members in a stakeholder workshop around a table" width="903" height="504" loading="lazy" decoding="async"></div>
-        </div>
+<div class="carousel" role="group" aria-roledescription="carousel" aria-label="User research pictures" data-carousel>
+<div class="carousel-track" data-track tabindex="0">
+<img class="slide-img" src="/assets/images/research-gateway-design/ima-cbf056cb-4348d0.webp" alt="Team members in a stakeholder workshop around a table" width="903" height="504" loading="lazy" decoding="async">
+<img class="slide-img" src="/assets/images/research-gateway-design/ima-cbf056cb-62ff3f.webp" alt="Hand-drawn sketches of how researchers group NLB resources: Books, Catalogue, BookSG, E-resources and OneSearch" width="891" height="507" loading="lazy" decoding="async">
+<img class="slide-img" src="/assets/images/research-gateway-design/ima-cbf056cb-6aed53.webp" alt="Usability session results: pie charts of task completion for six tasks" width="903" height="507" loading="lazy" decoding="async">
+</div>
+<div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button></span><span class="count" data-count aria-live="polite">1 / 3</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+</div>
+</div>
       </div>
       <div class="grid grid--320">
         <div class="b14">
@@ -268,24 +280,27 @@
         <div class="glass b18"><strong class="st19">2. Exploratory Resource Browsing</strong><br><span class="s20">Browse the directory of NLB resources and collections, then enter a microsite that lists resources in one format only. Cross-searching between microsites is not supported.</span></div>
       </div>
       <div class="b21">
-        <div class="b3"><img class="pic i22" src="/assets/images/research-gateway-design/ima-163e8e9b-099785.webp" alt="Diagram of ten-plus NLB microsites such as BookSG, MusicSG and Infopedia orbiting Phase 2 Resources" width="1047" height="812" loading="lazy" decoding="async"></div>
-      </div>
+<img class="pic" src="/assets/images/research-gateway-design/ima-35e09472-c4b0d3.webp" alt="The existing NLB search: the One Search, many sources page above the resources directory" width="810" height="890" loading="lazy" decoding="async">
+</div>
     </div>
     <div class="b23">
       <p class="t24">Overall, a Disconnected Experience</p>
       <div class="grid grid--260">
         <div class="glass b25">
+          <img class="pic card-pic" src="/assets/images/research-gateway-design/ima-b389c945-ca53a6.webp" alt="BookSG home page, one of the separate NLB microsites" width="813" height="596" loading="lazy" decoding="async">
           <p class="t26">1. Content Navigation</p>
           <p class="fine t27">NLB resources were spread across more than ten microsites.</p>
           <p class="fine">Each microsite functioned as a specialised repository for one library item type, with no shared resources or cross-links between microsites when users searched (for example BookSG, MusicSG and Infopedia).</p>
           <p class="fine t28">In effect, items sat behind many separate entry points, each reachable only if the user knew its name. This added unnecessary cognitive load for researchers who prioritise quick information retrieval.</p>
         </div>
         <div class="glass b25">
+          <img class="pic card-pic" src="/assets/images/research-gateway-design/ima-7c18f95c-897dfb.webp" alt="MusicSG home page, a microsite with its own look and behaviour" width="816" height="600" loading="lazy" decoding="async">
           <p class="t26">2. A Fragmented Experience</p>
           <p class="fine t27">This resulted in a fragmented experience throughout NLB’s offerings.</p>
           <p class="fine">Individual sites looked and behaved inconsistently, for example with sorting methods and terms specific to each item type. Each microsite operated as its own brand, so browsing NLB’s offerings was not seamless.</p>
         </div>
         <div class="glass b25">
+          <img class="pic card-pic" src="/assets/images/research-gateway-design/ima-e8017a23-ddc832.webp" alt="PictureSG home page, a microsite curating its own collection" width="820" height="637" loading="lazy" decoding="async">
           <p class="t26">3. Content Visibility</p>
           <p class="fine t27">Each microsite curated its own library content separately.</p>
           <p class="fine">These collections help users discover content and continue learning. Siloed across microsites, they lacked a central point of discovery.</p>
@@ -315,7 +330,7 @@
         <p>In testing, researchers found the Collections page visually engaging and promising.</p>
       </div>
       <div class="b37">
-        <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Image carousel" data-carousel>
+        <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Collections pictures" data-carousel>
           <div class="carousel-track" data-track tabindex="0"><img class="slide-img slide-img--tall" src="/assets/images/research-gateway-design/ima-58e6b999-40adc3.webp" alt="Specially Curated Stories page with era cards" width="939" height="1050" loading="lazy" decoding="async"> <img class="slide-img slide-img--tall" src="/assets/images/research-gateway-design/ima-ab8e20a4-6a8e3e.webp" alt="Collections Directory page" width="939" height="1050" loading="lazy" decoding="async"></div>
           <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button></span><span class="count" data-count aria-live="polite">1 / 2</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
         </div>
@@ -332,6 +347,18 @@
         <p class="sm">User testing was also positive: 75% of participants (3 of 4 researchers) found the template pages more engaging and the topic clearer.</p>
       </div>
     </div>
+    <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Template pages" data-carousel>
+    <div class="carousel-track" data-track tabindex="0">
+    <div class="slide-frame"><img src="/assets/images/research-gateway-design/ima-6f1deda3-1b4e39.webp" alt="Template page: Era of Nation Building, with a timeline of photos" width="942" height="874" loading="lazy" decoding="async"></div>
+    <div class="slide-frame"><img src="/assets/images/research-gateway-design/ima-ca1a195b-67b31b.webp" alt="Template page: The 1940s, World War II, with a featured story and articles" width="905" height="841" loading="lazy" decoding="async"></div>
+    <div class="slide-frame"><img src="/assets/images/research-gateway-design/ima-d955dfba-bc21cb.webp" alt="Template page: Donors Collection, with featured and other collections" width="829" height="1354" loading="lazy" decoding="async"></div>
+    <div class="slide-frame"><img src="/assets/images/research-gateway-design/ima-d955dfba-69e431.webp" alt="Template page: Donors Collection, the top of the page" width="829" height="895" loading="lazy" decoding="async"></div>
+    <div class="slide-frame"><img src="/assets/images/research-gateway-design/ima-f6ee0e35-a0a82e.webp" alt="Template page: Spotlight on a story, with featured collections" width="879" height="564" loading="lazy" decoding="async"></div>
+    <div class="slide-frame"><img src="/assets/images/research-gateway-design/ima-f6ee0e35-edaa8d.webp" alt="Template banner: Everyday Life in the 1800s" width="930" height="369" loading="lazy" decoding="async"></div>
+    <div class="slide-frame"><img src="/assets/images/research-gateway-design/ima-a272a44a-e5df1a.webp" alt="Template page: From the War, with Cultural Medallion Recipients cards" width="908" height="563" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 6"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 7"></button></span><span class="count" data-count aria-live="polite">1 / 7</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+    </div>
   </section>
 
   <section class="band fill-3" id="search">
@@ -339,8 +366,14 @@
       <h2>2. Consolidated Search and Filter Sidebar Behaviour</h2>
       <div class="b11">
         <div class="b37">
-          <div class="b3"><img class="pic" src="/assets/images/research-gateway-design/ima-414b787c-08e371.webp" alt="Search results page with the persistent filter sidebar" width="945" height="777" loading="lazy" decoding="async"></div>
-        </div>
+<div class="carousel" role="group" aria-roledescription="carousel" aria-label="Filter sidebar pictures" data-carousel>
+<div class="carousel-track" data-track tabindex="0">
+<img class="slide-img slide-img--tall" src="/assets/images/research-gateway-design/ima-dc62ff16-5fea3b.webp" alt="Sidebar states from collapsed to fully expanded" width="945" height="546" loading="lazy" decoding="async">
+<img class="slide-img slide-img--tall" src="/assets/images/research-gateway-design/ima-414b787c-08e371.webp" alt="Search results page with the persistent filter sidebar" width="945" height="777" loading="lazy" decoding="async">
+</div>
+<div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button></span><span class="count" data-count aria-live="polite">1 / 2</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+</div>
+</div>
         <div class="b42">
           <div class="glass b43">
             <h3 class="h44">2A. Deep Filtering</h3>
@@ -360,7 +393,15 @@
           <p class="sm b">The item detail pages shown below are the end point of the researcher journey. They consolidate all content types provided by NLB in a standard layout for consistency.</p>
           <p class="sm">Key functions such as saving favourites, citation and downloads are placed on the first fold for easy access.</p>
         </div>
-        <img class="pic i47" src="/assets/images/research-gateway-design/ima-dc62ff16-5fea3b.webp" alt="Sidebar states from collapsed to fully expanded" width="945" height="546" loading="lazy" decoding="async">
+        <div class="carousel mosaic-carousel item-pages" role="group" aria-roledescription="carousel" aria-label="Item detail pages" data-carousel>
+<div class="mosaic" style="--cols: 4" data-track>
+<img src="/assets/images/research-gateway-design/ima-0e54579d-82125c.webp" alt="Item detail page for a photograph: Sembawang houses, general view" width="702" height="1146" loading="lazy" decoding="async">
+<img src="/assets/images/research-gateway-design/ima-90ddabb8-900b14.webp" alt="Item detail page for Sandes Soldiers Home, with its record details" width="702" height="1146" loading="lazy" decoding="async">
+<img src="/assets/images/research-gateway-design/ima-9f37df06-fd65bc.webp" alt="Item detail page for an audio recording, with its record details" width="702" height="1146" loading="lazy" decoding="async">
+<img src="/assets/images/research-gateway-design/ima-e7bd1e4b-1863ed.webp" alt="Item detail page for a book, with related items" width="702" height="1146" loading="lazy" decoding="async">
+</div>
+<div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button></span><span class="count" data-count aria-live="polite">1 / 4</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+</div>
       </div>
     </div>
   </section>
@@ -385,6 +426,6 @@
 
 <footer class="case-footer"><a class="glass tint-prev tile" href="/portfolio/private-capital-management-website/"><span class="eyebrow">Previous project</span><span class="tile-title">Mapletree Private Capital Management Website ←</span></a> <a class="glass tint-next tile" href="/portfolio/aria-driverless-car-app/"><span class="eyebrow">Next project</span><span class="tile-title">ARIA Autonomous Car Ridesharing App →</span></a> <a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
 
-<script src="/assets/js/case-study.js?v=20261201c" defer></script>
+<script src="/assets/js/case-study.js?v=20261201h" defer></script>
 </body>
 </html>

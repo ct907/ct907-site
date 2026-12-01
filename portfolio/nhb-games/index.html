@@ -38,7 +38,7 @@
       if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
     })();
   </script>
-  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201c">
+  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201h">
   <style>
     :root {
       --proj-1: #ee9aa9;
@@ -91,6 +91,32 @@
     @media (max-width: 719px) {
       .b12, .b15, .b16 { grid-template-columns: 1fr; }
       .slide-pic { grid-column: 1; grid-row: auto; max-height: 22rem; }
+    }
+
+    /* Decorative pictures (the cut-out Kai characters) are pinned on carousels and beside text, never in the slides (see CLAUDE.md, "Pins") */
+    .b19 { max-width: 44rem; }
+    .pin-c { top: -7.5rem; right: 5%; width: 8.5rem; rotate: 5deg; }
+    .pin-d { left: -1.2rem; bottom: -2.4rem; width: 10rem; rotate: -4deg; }
+    .pin-y1 { top: -7.5rem; right: 3%; width: 8.5rem; rotate: 6deg; }
+    .pin-y2 { right: -.8rem; bottom: -2.6rem; width: 9rem; rotate: -3deg; }
+    @media (max-width: 719px) {
+      .pin-host { margin: 3.2rem 0 3rem; }
+      .pin-c { top: -4.4rem; right: 4%; width: 4.6rem; }
+      .pin-d { left: -.6rem; bottom: -3.2rem; width: 5.4rem; }
+      .pin-y1 { top: -4.2rem; right: 3%; width: 4.8rem; }
+      .pin-y2 { right: -.4rem; bottom: -3.2rem; width: 5.2rem; }
+    }
+    /* Desktop: four rows of two, each step's text on the left and its screens on the right (phones keep the text cards, then the screens carousel) */
+    @media (min-width: 720px) {
+      .pilot-steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; align-items: stretch; }
+      .pilot-steps .grid, .pilot-steps .shots-carousel, .pilot-steps .shots { display: contents; }
+      .pilot-steps .grid > .card:nth-child(1), .pilot-steps .shot-group:nth-child(1) { grid-row: 1; }
+      .pilot-steps .grid > .card:nth-child(2), .pilot-steps .shot-group:nth-child(2) { grid-row: 2; }
+      .pilot-steps .grid > .card:nth-child(3), .pilot-steps .shot-group:nth-child(3) { grid-row: 3; }
+      .pilot-steps .grid > .card:nth-child(4), .pilot-steps .shot-group:nth-child(4) { grid-row: 4; }
+      .pilot-steps .grid > .card { grid-column: 1; }
+      .pilot-steps .shot-group { grid-column: 2; align-items: center; justify-items: center; }
+      .pilot-steps .shot-slide img { max-height: 20rem; }
     }
   </style>
 </head>
@@ -187,6 +213,7 @@
   <section class="band fill-3" id="pilot">
     <div class="inner inner--gap32">
       <h2>Pilot Version</h2>
+      <div class="pilot-steps">
       <div class="grid">
         <div class="glass card tint-paper" style="--gap: 12px">
           <span class="badge">1</span>
@@ -226,6 +253,7 @@
           </div>
         </div>
         <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button></span><span class="count" data-count aria-live="polite">1 / 5</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+      </div>
       </div>
       <div class="b7"><span class="tag tag--lg">Mobile-only web app (entry points)</span> <span class="tag tag--lg">Flexible and modular (geofence, highlight location, reskinning)</span> <span class="tag tag--lg">Incentives (unlockable content, rewards)</span></div>
     </div>
@@ -280,6 +308,9 @@
       <p>Following the pilot's success and strong interest, the team expanded the web app into a reusable platform that supports different events and campaigns beyond Singapore Night Festival.</p>
       <p>Work is under way to extend the CMS front end for easier handoff to business units, and to explore new game formats.</p>
     </div>
+    <div class="pin-host pin-host--year">
+      <img class="pin pin--sticker pin-y1" src="/assets/images/nhb-games/deco-kai-cheer.webp" alt="" aria-hidden="true" width="780" height="861" loading="lazy" decoding="async">
+      <img class="pin pin--sticker pin-y2" src="/assets/images/nhb-games/deco-kai-sparrow-cheer.webp" alt="" aria-hidden="true" width="578" height="360" loading="lazy" decoding="async">
     <div class="carousel" role="group" aria-roledescription="carousel" aria-label="NHB Games by year" data-carousel data-fit>
       <div class="carousel-track" data-track tabindex="0">
         <div class="glass b12" data-slide>
@@ -291,16 +322,6 @@
           <p class="t13">NHB Games in 2024</p>
           <p class="sm">Added theming and custom reward redemption methods</p>
           <img class="slide-pic" src="/assets/images/nhb-games/ima-491baf23-796ecc.webp" alt="Blue themed HAN Explorer screens: map, Get Started, pre-walk checklist and thank-you pages" width="1020" height="1223" loading="lazy" decoding="async">
-        </div>
-        <div class="glass b12" data-slide>
-          <p class="t13">NHB Games in 2024</p>
-          <p class="sm">Added theming and custom reward redemption methods</p>
-          <img class="slide-pic" src="/assets/images/nhb-games/ima-10e96e76-d53083.webp" alt="Kai the Brahminy Kite cheering with both arms up" width="514" height="309" loading="lazy" decoding="async">
-        </div>
-        <div class="glass b12" data-slide>
-          <p class="t13">NHB Games in 2024</p>
-          <p class="sm">Added theming and custom reward redemption methods</p>
-          <img class="slide-pic" src="/assets/images/nhb-games/ima-8ebe2e4c-f98c23.webp" alt="Kai and a sparrow companion in pith helmets" width="552" height="327" loading="lazy" decoding="async">
         </div>
         <div class="glass b15" data-slide>
           <p class="t13">NHB Games in 2025</p>
@@ -328,7 +349,8 @@
           <img class="slide-pic" src="/assets/images/nhb-games/ima-9e82a69d-478326.webp" alt="A visitor at a vending machine of Hongbao prizes" width="474" height="918" loading="lazy" decoding="async">
         </div>
       </div>
-      <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 6"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 7"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 8"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 9"></button></span><span class="count" data-count aria-live="polite">1 / 9</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+      <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 6"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 7"></button></span><span class="count" data-count aria-live="polite">1 / 7</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+    </div>
     </div>
     <p class="t17">In 2025, three gamification projects saved an estimated 10 months of setup time compared with building each game from scratch.</p>
   </section>
@@ -360,26 +382,21 @@
         <p>To suit different events, Kai can be rendered in different art styles while keeping his defining features and mannerisms consistent. Care was taken to preserve his proportions and mannerisms across styles.</p>
         <p>I oversaw a detailed mascot brand guide so that future collaborators can apply Kai consistently across events, interactive media and game formats.</p>
       </div>
-      <div class="b20">
-        <div class="carousel mosaic-carousel" role="group" aria-roledescription="carousel" aria-label="Kai, the NHB Games mascot" data-carousel>
-        <div class="mosaic mosaic--chars" style="--cols: 2" data-track>
-          <img src="/assets/images/nhb-games/ima-b6a1cc01-669283.webp" alt="Kai in a pith helmet beside a sparrow companion" width="327" height="194" loading="lazy" decoding="async">
-          <img src="/assets/images/nhb-games/ima-51df3d85-84851c.webp" alt="Kai and a sparrow in front of colourful shophouses" width="552" height="327" loading="lazy" decoding="async">
-          <img src="/assets/images/nhb-games/ima-e1c234e8-a96326.webp" alt="Kai in overalls looking puzzled at a green book" width="549" height="345" loading="lazy" decoding="async">
-          <img src="/assets/images/nhb-games/ima-614d527f-55f4eb.webp" alt="Kai running across a bridge towards a dragon playground, with the words Jalan Jalan" width="549" height="345" loading="lazy" decoding="async">
-        </div>
-        <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button></span><span class="count" data-count aria-live="polite">1 / 4</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
-      </div>
-      </div>
     </div>
     <div class="inner inner--tail">
-      <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Kai character guidelines" data-carousel>
+      <div class="pin-host">
+      <img class="pin pin--sticker pin-c" src="/assets/images/nhb-games/deco-kai-puzzled.webp" alt="" aria-hidden="true" width="272" height="390" loading="lazy" decoding="async">
+      <img class="pin pin--sticker pin-d" src="/assets/images/nhb-games/deco-kai-sparrow-map.webp" alt="" aria-hidden="true" width="800" height="634" loading="lazy" decoding="async">
+      <div class="carousel" role="group" aria-roledescription="carousel" aria-label="Kai in different art styles, and the character guidelines" data-carousel>
         <div class="carousel-track" data-track tabindex="0">
+          <div class="slide-frame"><img src="/assets/images/nhb-games/ima-51df3d85-84851c.webp" alt="Kai and a sparrow in front of colourful shophouses, in an illustrated art style" width="552" height="327" loading="lazy" decoding="async"></div>
+          <div class="slide-frame"><img src="/assets/images/nhb-games/ima-614d527f-55f4eb.webp" alt="Kai running across a bridge towards a dragon playground, with the words Jalan Jalan" width="549" height="345" loading="lazy" decoding="async"></div>
           <img class="slide-img" src="/assets/images/nhb-games/ima-14da79a3-e60185.webp" alt="Kai character usage guidelines cover" width="921" height="513" loading="lazy" decoding="async">
-          <img class="slide-img" src="/assets/images/nhb-games/ima-49b1be6a-34c8f5.webp" alt="Kai guidelines: do and don"t examples" width="918" height="510" loading="lazy" decoding="async">
+          <img class="slide-img" src="/assets/images/nhb-games/ima-49b1be6a-34c8f5.webp" alt="Kai guidelines: do and don't examples" width="918" height="510" loading="lazy" decoding="async">
           <img class="slide-img" src="/assets/images/nhb-games/ima-5a965f80-ca0d91.webp" alt="Kai guidelines: applications" width="918" height="510" loading="lazy" decoding="async">
         </div>
-        <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button></span><span class="count" data-count aria-live="polite">1 / 3</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+        <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button></span><span class="count" data-count aria-live="polite">1 / 5</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+      </div>
       </div>
     </div>
   </section>
@@ -387,6 +404,6 @@
 
 <footer class="case-footer"><a class="glass tint-bg tile" href="/portfolio/projects/"><span class="eyebrow">Browse Projects</span><span class="tile-title">All projects </span></a> <a class="glass tint-next tile" href="/portfolio/private-capital-management-website/"><span class="eyebrow">Next project</span><span class="tile-title">Mapletree Private Capital Management Website →</span></a> <a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
 
-<script src="/assets/js/case-study.js?v=20261201c" defer></script>
+<script src="/assets/js/case-study.js?v=20261201h" defer></script>
 </body>
 </html>
