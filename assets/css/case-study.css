@@ -20,7 +20,7 @@
   --blur: 4px;                  /* clickable plates */
   --blur-static: 24px;          /* every other frosted plate */
   --glass-a: 65%;               /* how much of a pastel fill a frosted plate keeps */
-  --grain: .2;                  /* half the homepage's strength ... */
+  --grain: .1;                  /* a quarter of the homepage's base strength (was .2) ... */
   --grain-size: 563px;          /* ... and half its tile size (the 563px file at its own size) */
   --pad: clamp(20px, 5vw, 72px);
   --display: "Signika", "Segoe UI", system-ui, -apple-system, sans-serif;

@@ -38,7 +38,7 @@
       if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
     })();
   </script>
-  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201o">
+  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201p">
   <style>
     :root {
       --proj-1: #ee9aa9;
@@ -114,6 +114,9 @@
     .step-shots { display: flex; justify-content: center; align-items: flex-start; gap: 4px; margin-top: auto; padding-top: 6px; }
     .step-shots img { width: auto; max-width: 100%; height: auto; max-height: 24rem; min-width: 0; border-radius: 10px; flex: 0 1 auto; }
     @media (min-width: 720px) { .pilot-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .step { padding: 28px; } }
+    .jump-title { font-size: 1.6rem; margin-top: 40px; }
+    .jump .chips { margin-top: 16px; }
+    @media (max-width: 719px) { .jump-title { font-size: 28px; margin-top: 28px; } .jump .chips { margin-top: 12px; } }
   </style>
 </head>
 <body>
@@ -185,7 +188,10 @@
         <p class="sm">An estimated 10 months of project setup time saved in 2025</p>
       </div>
     </div>
-    <nav class="nav chips" aria-label="Sections"><a class="pill pill--chip" href="#requirements"><span class="pill-num">1</span>Requirements</a> <a class="pill pill--chip" href="#pilot"><span class="pill-num">2</span>Pilot Version</a> <a class="pill pill--chip" href="#results"><span class="pill-num">3</span>Pilot Results</a> <a class="pill pill--chip" href="#improvements"><span class="pill-num">4</span>Improvements</a> <a class="pill pill--chip" href="#mascot"><span class="pill-num">5</span>NHB Games Mascot</a></nav>
+    <div class="jump">
+      <h2 class="jump-title" id="jump-h">Jump To Section</h2>
+      <nav class="nav chips" aria-labelledby="jump-h"><a class="pill pill--chip" href="#requirements"><span class="pill-num">1</span>Requirements</a> <a class="pill pill--chip" href="#pilot"><span class="pill-num">2</span>Pilot Version</a> <a class="pill pill--chip" href="#results"><span class="pill-num">3</span>Pilot Results</a> <a class="pill pill--chip" href="#improvements"><span class="pill-num">4</span>Improvements</a> <a class="pill pill--chip" href="#mascot"><span class="pill-num">5</span>NHB Games Mascot</a></nav>
+    </div>
   </section>
 
   <section class="sec2" id="requirements">
@@ -380,6 +386,6 @@
 
 <footer class="case-footer"><a class="glass tint-bg tile" href="/portfolio/projects/"><span class="eyebrow">Browse Projects</span><span class="tile-title">All projects </span></a> <a class="glass tint-next tile" href="/portfolio/private-capital-management-website/"><span class="eyebrow">Next project</span><span class="tile-title">Mapletree Private Capital Management Website →</span></a> <a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
 
-<script src="/assets/js/case-study.js?v=20261201o" defer></script>
+<script src="/assets/js/case-study.js?v=20261201p" defer></script>
 </body>
 </html>
