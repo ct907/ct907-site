@@ -378,14 +378,16 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
 /* ===== Phones (the 390px artboards) ===== */
 @media (max-width: 719px) {
   :root { --pad: 20px; }
-  body { font-size: 15px; line-height: 1.6; }
-  h1 { font-size: var(--h1-phone, 36px); }
-  h2 { font-size: 30px; }
+  /* Text is scaled up by 15/13 on phones (the smallest body text is 15px, not 13px): rem sizes follow the root, px sizes below are already multiplied */
+  html { font-size: 18.46px; }
+  body { font-size: 17.3px; line-height: 1.6; }
+  h1 { font-size: var(--h1-phone, 41.5px); }
+  h2 { font-size: 34.6px; }
   h3 { font-size: 1.2rem; }
   .case-header { padding: 14px 20px; gap: 8px; }
-  .logo { font-size: 22px; }
+  .logo { font-size: 25.4px; }
   .nav { gap: 6px; }
-  .pill { padding: 16px 12px; font-size: 12px; line-height: 1; }
+  .pill { padding: 16px 12px; font-size: 13.8px; line-height: 1; }
   .hero-inner { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 18px; padding: 40px var(--pad) 36px; }
   .hero-text { display: contents; }
   .hero-media { order: 2; flex: none; }
@@ -394,7 +396,7 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
   .hero-copy { order: 3; max-width: none; gap: 12px; }
   .hero-text > .hero-copy { order: 3; }
   .chip { font-size: .8rem; padding: 5px 12px; }
-  .subtitle { font-size: 22px; line-height: 1.25; }
+  .subtitle { font-size: 25.4px; line-height: 1.25; }
   .inner { padding: 44px var(--pad); gap: 18px; }
   .inner--intro { padding-block: 36px 8px; gap: 14px; }
   .inner--lead { padding-block: 24px 44px; gap: 14px; }
@@ -406,24 +408,23 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
   .card { border-radius: 16px; padding: 16px; }
   /* Cards sit two to a row on phones (the wide ones, --grow 2, take the whole row), at a smaller size */
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .cards > .card { font-size: 14px; }
+  .cards > .card { font-size: 16.2px; }
   .cards > .card[style*="--grow"] { grid-column: 1 / -1; }
-  .card .sm, .card .fine { font-size: 13px; line-height: 1.5; }
+  .card .sm, .card .fine { font-size: 15.0px; line-height: 1.5; }
   .cards:has(> .card:nth-child(2):last-child) { grid-template-columns: 1fr; }
-  .cards:has(> .card:nth-child(2):last-child) .sm { font-size: 14px; line-height: 1.6; }
+  .cards:has(> .card:nth-child(2):last-child) .sm { font-size: 16.2px; line-height: 1.6; }
   .tags { gap: 8px; }
-  .tag, .tag--lg { padding: 7px 12px; font-size: 13px; }
-  .numeral { font-size: 28px; }
+  .tag, .tag--lg { padding: 7px 12px; font-size: 15.0px; }
+  .numeral { font-size: 32.3px; }
   .list { gap: 8px; }
   .grid:has(.numeral) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid, .grid--220 { grid-template-columns: 1fr; gap: 10px; }
   .grid:has(.numeral) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .grid--260, .grid--280, .grid--300, .grid--320, .grid--340 { gap: 10px; }
-  .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--pad) * -1); padding: 4px var(--pad); gap: 8px; font-size: 14px; scrollbar-width: none; }
-  .chips::-webkit-scrollbar { display: none; }
-  .pill--chip { flex: none; gap: 8px; padding: 8px 14px 8px 8px; font-size: 14px; white-space: nowrap; }
-  .pill-num { width: 26px; height: 26px; font-size: 12px; }
+  .chips { flex-wrap: wrap; overflow: visible; margin: 28px 0 0; padding: 0; gap: 12px; }
+  .pill--chip { flex: none; gap: 12px; padding: 12px 22px 12px 12px; white-space: normal; }
+  .pill-num { width: 26px; height: 26px; font-size: 13.8px; }
   .note { border-radius: 12px; padding: 12px 14px; }
   .phone-pair { border-radius: 12px; padding: 16px; gap: 12px; }
   .phone-shot { height: 250px; border-radius: 14px; }
@@ -450,13 +451,13 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
   .proj-year { font-size: .68rem; }
   .proj-name { font-size: 1.02rem; }
   .proj-swatches { display: none; }
-  .proj-go { width: 28px; height: 28px; font-size: 14px; }
+  .proj-go { width: 28px; height: 28px; font-size: 16.2px; }
   .browse-series { font-size: 1.15rem; }
   .browse-list--small { gap: 6px; }
   .proj-card--small { gap: 12px; padding: 6px 12px 6px 6px; }
   .proj-card--small img { width: 40px; height: 40px; }
   .proj-card--small .proj-name { font-size: .95rem; }
-  .proj-card--small .proj-go { width: 22px; height: 22px; font-size: 11px; }
+  .proj-card--small .proj-go { width: 22px; height: 22px; font-size: 12.7px; }
   .case-footer { padding: 24px 20px 44px; grid-template-columns: 1fr; gap: 10px; }
   .tile { padding: 20px; gap: 24px; min-height: 110px; }
   .tile-title { font-size: 1.25rem; }
