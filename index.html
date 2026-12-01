@@ -1639,11 +1639,15 @@
       for (var i = 0; i < a.length; i++) { var t = a[i].effect && a[i].effect.getTiming && a[i].effect.getTiming(); if (t && t.iterations === Infinity) return true; }
       return false;
     }
-    function paint(g, exact) {
-      var cs = getComputedStyle(g), E = parseFloat(cs.getPropertyValue('--edge')) || 0;
-      var blur = cs.backdropFilter || cs.webkitBackdropFilter || 'none';
-      var border = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderRightWidth) + parseFloat(cs.borderBottomWidth) + parseFloat(cs.borderLeftWidth);
-      var w = g.offsetWidth, h = g.offsetHeight;
+    function measure(g) {   // reads only (layout and styles), so many plates can be measured before any is written
+      var cs = getComputedStyle(g);
+      return { E: parseFloat(cs.getPropertyValue('--edge')) || 0, blur: cs.backdropFilter || cs.webkitBackdropFilter || 'none',
+               border: parseFloat(cs.borderTopWidth) + parseFloat(cs.borderRightWidth) + parseFloat(cs.borderBottomWidth) + parseFloat(cs.borderLeftWidth),
+               w: g.offsetWidth, h: g.offsetHeight, r: parseFloat(cs.borderTopLeftRadius) || 0 };
+    }
+    function paint(g, exact, m) {
+      m = m || measure(g);
+      var E = m.E, blur = m.blur, border = m.border, w = m.w, h = m.h;
       if (E <= 0 || blur === 'none' || border > 0 || w < 2 * E + 2 || h < 2 * E + 2) { if (g.style.getPropertyValue('--edge-mask')) g.style.removeProperty('--edge-mask'); return; }
       var drawn = g.__edge;
       if (!exact && drawn && g.style.getPropertyValue('--edge-mask') && Math.abs(w - drawn.w) <= .06 * drawn.w && Math.abs(h - drawn.h) <= .06 * drawn.h) {
@@ -1651,7 +1655,7 @@
         if (!endless(g)) g.__edgeT = setTimeout(function () { paint(g, true); }, 250);
         return;
       }
-      var R = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, w / 2, h / 2), inset = E / 2;
+      var R = Math.min(m.r, w / 2, h / 2), inset = E / 2;
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
         '<filter id="f" filterUnits="userSpaceOnUse" x="0" y="0" width="' + w + '" height="' + h + '"><feGaussianBlur stdDeviation="' + (E / 4) + '"/></filter>' +
         '<rect x="' + inset + '" y="' + inset + '" width="' + (w - E) + '" height="' + (h - E) + '" rx="' + Math.max(R - inset, 0) + '" fill="#000" filter="url(#f)"/></svg>';
@@ -1660,8 +1664,9 @@
       if (g.style.getPropertyValue('--edge-mask') !== url) g.style.setProperty('--edge-mask', url);   // only touch the DOM when the shape changed
     }
     function paintAll() {
-      var list = document.querySelectorAll('.glass');
-      for (var i = 0; i < list.length; i++) { paint(list[i], true); if (ro) ro.observe(list[i]); }
+      var list = document.querySelectorAll('.glass'), ms = [], i;
+      for (i = 0; i < list.length; i++) ms.push(measure(list[i]));                      // all the reads first,
+      for (i = 0; i < list.length; i++) { paint(list[i], true, ms[i]); if (ro) ro.observe(list[i]); }   // then all the writes: one layout, not one per plate
     }
     window.ct907Feather = paintAll;   // call again after plates are added or --edge / --blur change (the page editor does)
     paintAll();
@@ -1883,12 +1888,32 @@
   'use strict';
   var root = document.documentElement, cv = document.createElement('canvas');
   cv.id = 'shades'; cv.setAttribute('aria-hidden', 'true'); cv.style.display = 'none'; document.body.appendChild(cv);
-  var NATIVE = 'filter' in CanvasRenderingContext2D.prototype, RENDER = .5, MARGIN = 150, NG = 3, NL = 4, STATIC_T = 9;
+  var NATIVE = 'filter' in CanvasRenderingContext2D.prototype, RENDER = .5, PIXELS = 250000, MARGIN = 150, NG = 3, NL = 4, STATIC_T = 9, TEX = 128, NCELL = 10, PH = 3, TEXMAX = 800;
+  var SOFT = false, SLOW = false, probe = 0, probeMs = 0;   // software rendering / a measured-slow GPU: the shadows are drawn once, still (see animated())
   var MOTION = [[17, 23, 0], [23, 31, 2.1], [31, 41, 4.2]];   // per group: sway period, drift period (seconds), phase
   var VS = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}';
   var FS = '#version 300 es\nprecision highp float;\n' +
     'uniform vec2 uView; uniform float uScale,uTime,uStrength,uCell,uHole,uMstr,uSoft;\n' +
-    'uniform sampler2D uT0,uT1,uT2; uniform vec4 uA[3],uB[3],uC[3];\n' +   // A: pivot x,y (px), unused, sway. B: drift x,y, texture width, height (px). C: opacity, mask x, mask y, texture margin (px)
+    'uniform sampler2D uT0,uT1,uT2,uNz; uniform vec4 uA[3],uB[3],uC[3]; uniform vec3 uNP; uniform float uNN;\n' +   // A: pivot x,y (px), unused, sway. B: drift x,y, texture width, height (px). C: opacity, mask x, mask y, texture margin (px)
+    'out vec4 o;\n' +
+    'float layer(sampler2D T,vec4 A,vec4 B,vec4 C,vec2 p){\n' +
+    '  vec2 u=p-B.xy-A.xy; float cs=cos(-A.w),ss=sin(-A.w); u=vec2(cs*u.x-ss*u.y,ss*u.x+cs*u.y); u+=A.xy;\n' +    // undo the drift, then the sway about the pivot
+    '  vec2 uv=(u+C.w)/B.zw; if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return 0.;\n' +                                // the texture is the screen plus a margin C.w
+    '  float a=texture(T,uv).a; if(a<.002)return 0.;\n' +
+    '  vec4 nz=texture(uNz,(p/uCell+C.yz)/uNN); float v=mix(nz[int(uNP.x)],nz[int(uNP.y)],uNP.z);\n' +   // the shared pattern, read at this layer's own offset (C.yz)
+    '  float hw=.05+.3*uSoft; float m=smoothstep(uHole-hw,uHole+hw,v);\n' +
+    '  return a*C.x*uStrength*mix(1.-uMstr,1.,m);}\n' +
+    'void main(){\n' +
+    '  vec2 p=vec2(gl_FragCoord.x,uView.y*uScale-gl_FragCoord.y)/uScale;\n' +
+    '  float t=1.;\n' +
+    '  t*=1.-clamp(layer(uT0,uA[0],uB[0],uC[0],p),0.,1.);\n' +
+    '  t*=1.-clamp(layer(uT1,uA[1],uB[1],uC[1],p),0.,1.);\n' +
+    '  t*=1.-clamp(layer(uT2,uA[2],uB[2],uC[2],p),0.,1.);\n' +
+    '  o=vec4(0.,0.,0.,1.-t);}\n';
+  /* The cell pattern is worked out ONCE into a small tiling texture, not per pixel per layer: four snapshots of it in time (one per colour channel). The draw shader
+     reads it at each layer's own offset and cross-fades between snapshots as time passes, which is far cheaper than searching 25 cells per layer per pixel. */
+  var NFS = '#version 300 es\nprecision highp float;\n' +
+    'uniform float uSoft,uN,uPx; uniform vec4 uTs;\n' +
     'out vec4 o;\n' +
     'vec2 h22(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}\n' +
     'float h21(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}\n' +
@@ -1899,7 +1924,7 @@
     'float cells(vec2 q,float t){\n' +
     '  vec2 ip=floor(q),fp=fract(q); float D[25],V[25],A[25],dm=9.; int n=0;\n' +
     '  for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){\n' +
-    '    vec2 g=vec2(float(i),float(j)),id=ip+g,r=h22(id); float ph=h21(id);\n' +
+    '    vec2 g=vec2(float(i),float(j)),id=mod(ip+g,uN),r=h22(id); float ph=h21(id);\n' +
     '    vec2 pos=.5+.35*sin(t*.4+6.2831*r);\n' +
     '    float d=length(g+pos-fp);\n' +
     '    A[n]=smoothstep(.25,.75,.5+.5*sin(t*.12+6.2831*ph));\n' +
@@ -1909,25 +1934,14 @@
     '  for(int m=0;m<25;m++){float w=A[m]*exp(-k*(D[m]-dm)); sw+=w; sv+=w*V[m];}\n' +
     '  float v=sw>1e-4?sv/sw:.5;\n' +
     '  return clamp(.5+(v-.5)*mix(1.,2.2,uSoft),0.,1.);}\n' +
-    'float layer(sampler2D T,vec4 A,vec4 B,vec4 C,vec2 p){\n' +
-    '  vec2 u=p-B.xy-A.xy; float cs=cos(-A.w),ss=sin(-A.w); u=vec2(cs*u.x-ss*u.y,ss*u.x+cs*u.y); u+=A.xy;\n' +    // undo the drift, then the sway about the pivot
-    '  vec2 uv=(u+C.w)/B.zw; if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return 0.;\n' +                                // the texture is the screen plus a margin C.w
-    '  float a=texture(T,uv).a; if(a<.002)return 0.;\n' +
-    '  float v=cells(p/uCell+C.yz,uTime);\n' +
-    '  float hw=.05+.3*uSoft; float m=smoothstep(uHole-hw,uHole+hw,v);\n' +
-    '  return a*C.x*uStrength*mix(1.-uMstr,1.,m);}\n' +
-    'void main(){\n' +
-    '  vec2 p=vec2(gl_FragCoord.x,uView.y*uScale-gl_FragCoord.y)/uScale;\n' +
-    '  float t=1.;\n' +
-    '  t*=1.-clamp(layer(uT0,uA[0],uB[0],uC[0],p),0.,1.);\n' +
-    '  t*=1.-clamp(layer(uT1,uA[1],uB[1],uC[1],p),0.,1.);\n' +
-    '  t*=1.-clamp(layer(uT2,uA[2],uB[2],uC[2],p),0.,1.);\n' +
-    '  o=vec4(0.,0.,0.,1.-t);}\n';
-  var gl = null, U = {}, tex = [], cfg = null, sils = {}, st = [], tm = STATIC_T, raf = 0, last = 0, vsig = '';
+    'void main(){vec2 q=gl_FragCoord.xy/uPx*uN; o=vec4(cells(q,uTs.x),cells(q,uTs.y),cells(q,uTs.z),cells(q,uTs.w));}\n';
+  var gl = null, U = {}, NU = {}, prog = null, nprog = null, ntex = null, nfb = null, nsig = null, tex = [], cfg = null, sils = {}, st = [], tm = STATIC_T, raf = 0, last = 0, vsig = '';
   for (var i = 0; i < NG; i++) st.push({ p1: 0, p2: 0, sig: '', W: 1, H: 1 });
 
   function mq(q) { return !!(window.matchMedia && matchMedia(q).matches); }
   function motionOn() { return root.getAttribute('data-motion') !== 'reduced'; }
+  /* Animated only with motion on AND a GPU that can afford it: software rendering (PageSpeed's servers, GPU-less machines) or a GPU measured too slow gets one still frame. */
+  function animated() { return motionOn() && !SOFT && !SLOW; }
   function viewW() { return cv.clientWidth || innerWidth; }   // the canvas's own size (see the CSS): steady while a phone's address bar moves
   function viewH() { return cv.clientHeight || innerHeight; }
   function baseWidth() { return Math.max(.9 * Math.min(viewW(), viewH()), 380); }   // CSS px width of a leaf at 100%
@@ -2004,12 +2018,19 @@
     try {
       gl = cv.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'low-power' });
       if (!gl) return false;
-      var prog = gl.createProgram();
-      gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      var ext = gl.getExtension('WEBGL_debug_renderer_info'), force = window.ct907ShadesForce;   // force: 'animate' or 'still' (for testing)
+      SOFT = force === 'still' || (force !== 'animate' && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : ''));
+      function program(fs) {
+        var pg = gl.createProgram();
+        gl.attachShader(pg, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, shader(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pg);
+        if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pg));
+        return pg;
+      }
+      prog = program(FS); nprog = program(NFS);
+      gl.useProgram(nprog);
+      ['uSoft', 'uN', 'uPx', 'uTs'].forEach(function (n) { NU[n] = gl.getUniformLocation(nprog, n); });
       gl.useProgram(prog);
-      ['uView', 'uScale', 'uTime', 'uStrength', 'uCell', 'uHole', 'uMstr', 'uSoft', 'uT0', 'uT1', 'uT2', 'uA', 'uB', 'uC'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+      ['uView', 'uScale', 'uTime', 'uStrength', 'uCell', 'uHole', 'uMstr', 'uSoft', 'uT0', 'uT1', 'uT2', 'uNz', 'uNP', 'uNN', 'uA', 'uB', 'uC'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
       for (var i = 0; i < NG; i++) {
         gl.activeTexture(gl.TEXTURE0 + i);
         var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -2018,18 +2039,39 @@
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
         tex.push(t); gl.uniform1i(U['uT' + i], i);
       }
+      gl.activeTexture(gl.TEXTURE0 + NG);   // the shared noise: REPEAT, so it tiles; it is also the target of the one-time bake
+      ntex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, ntex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, TEX, TEX, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      nfb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, nfb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ntex, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.uniform1i(U.uNz, NG);
       return true;
     } catch (e) { gl = null; return false; }
   }
   function sizeCanvas() {
-    cv.width = Math.max(1, Math.round(viewW() * RENDER)); cv.height = Math.max(1, Math.round(viewH() * RENDER));
+    var r = Math.min(RENDER, Math.sqrt(PIXELS / (viewW() * viewH())));   // at most about PIXELS drawn, whatever the screen: the shadows are soft and are scaled up by the browser
+    cv.width = Math.max(1, Math.round(viewW() * r)); cv.height = Math.max(1, Math.round(viewH() * r));
     if (gl) gl.viewport(0, 0, cv.width, cv.height);
+  }
+
+  /* Work the shared noise out once (again only when --shade-soft changes). Four snapshots, PH time units apart, the first being the still frame's moment. */
+  function bakeNoise() {
+    if (nsig === cfg.soft) return; nsig = cfg.soft;
+    gl.activeTexture(gl.TEXTURE0 + NG); gl.bindTexture(gl.TEXTURE_2D, null);   // not bound as a sampler while it is the render target
+    gl.useProgram(nprog); gl.bindFramebuffer(gl.FRAMEBUFFER, nfb); gl.viewport(0, 0, TEX, TEX);
+    gl.uniform1f(NU.uSoft, cfg.soft); gl.uniform1f(NU.uN, NCELL); gl.uniform1f(NU.uPx, TEX);
+    gl.uniform4f(NU.uTs, STATIC_T, STATIC_T + PH, STATIC_T + 2 * PH, STATIC_T + 3 * PH);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(prog); gl.viewport(0, 0, cv.width, cv.height);
+    gl.activeTexture(gl.TEXTURE0 + NG); gl.bindTexture(gl.TEXTURE_2D, ntex);
   }
 
   /* One texture per group: the screen plus a margin (so the sway never shows an edge), every leaf drawn at its own place, then blurred. */
   function bake(g, i, sil) {
     var vw = viewW(), vh = viewH(), Wb = baseWidth() * g.size / 100, s = st[i];
-    var tw = vw + 2 * MARGIN, th = vh + 2 * MARGIN, k = Math.min(1, 1280 / Math.max(tw, th));
+    var tw = vw + 2 * MARGIN, th = vh + 2 * MARGIN, k = Math.min(1, TEXMAX / Math.max(tw, th));   // the shadows are drawn at about half the screen size, so a texture much bigger than that is wasted upload and memory
     var cw = Math.max(2, Math.ceil(tw * k)), ch = Math.max(2, Math.ceil(th * k));
     var tmp = s.tmp || (s.tmp = document.createElement('canvas')), out = s.out || (s.out = document.createElement('canvas'));
     tmp.width = out.width = cw; tmp.height = out.height = ch;
@@ -2055,7 +2097,10 @@
       if (sil === undefined) { loadSil(url); return; }
       if (!sil || sil === 'loading') return;
       var sig = JSON.stringify([g.size, g.blur, url, g.leaves, viewW(), viewH()]);
-      if (sig !== st[i].sig) { st[i].sig = sig; bake(g, i, sil); }
+      if (sig === st[i].sig) return;
+      st[i].sig = sig;
+      /* One group per task (each is a blur of a big canvas), so the page stays responsive while they are made; a group that is changed again before its turn is skipped. */
+      setTimeout(function () { if (cfg && st[i].sig === sig && gl) { bake(g, i, sil); requestDraw(); } }, i * 4);
     });
   }
 
@@ -2063,7 +2108,7 @@
   var UA = new Float32Array(12), UB = new Float32Array(12), UC = new Float32Array(12);
   function draw() {
     if (!gl || !cfg) return;
-    var sw = motionOn(), vw = viewW(), vh = viewH();
+    var sw = animated(), vw = viewW(), vh = viewH();
     cfg.groups.forEach(function (g, i) {
       var s = st[i], ph = MOTION[i][2], n = g.leaves.length, cx = vw / 2, cy = vh / 2;
       var sway = sw ? g.sway * 1.2 * Math.PI / 180 * Math.sin(6.2831853 * s.p1 + ph) : 0;
@@ -2073,6 +2118,8 @@
       UB.set([dx, dy, s.W, s.H], i * 4);
       UC.set([n ? g.op : 0, g.area * .41 + i * 7.3, g.area * .27 + i * 13.1, MARGIN], i * 4);
     });
+    var ph = (((tm - STATIC_T) / PH) % 4 + 4) % 4, i0 = Math.floor(ph), f = ph - i0;   // which two snapshots, and how far between them
+    gl.uniform3f(U.uNP, i0, (i0 + 1) % 4, f * f * (3 - 2 * f)); gl.uniform1f(U.uNN, NCELL);
     gl.uniform2f(U.uView, vw, vh); gl.uniform1f(U.uScale, cv.width / vw);
     gl.uniform1f(U.uTime, tm); gl.uniform1f(U.uStrength, cfg.strength); gl.uniform1f(U.uCell, cfg.cell);
     gl.uniform1f(U.uHole, cfg.hole); gl.uniform1f(U.uMstr, cfg.mask); gl.uniform1f(U.uSoft, cfg.soft);
@@ -2089,15 +2136,19 @@
   function tick(now) {
     raf = 0;
     if (!active()) return;
-    if (motionOn()) {
+    if (animated()) {
       if (scrolling && cfg.pauseScroll) { last = 0; return; }    // only with --shade-scroll-pause: asleep until the scroll ends (see below)
       if (!last) last = now;                                    // first frame after a pause: no time has passed
       if (now - last < 1000 / cfg.fps - 4) { raf = requestAnimationFrame(tick); return; }
       var dt = Math.min(.5, (now - last) / 1000 || 0); last = now;
       tm += dt * cfg.mspeed;
       st.forEach(function (s, i) { s.p1 += dt * cfg.groups[i].speed / MOTION[i][0]; s.p2 += dt * cfg.groups[i].speed / MOTION[i][1]; });
-      draw(); schedule();
-    } else draw();
+      if (probe < 5 && window.ct907ShadesForce !== 'animate') {   // the first frames are timed (the first one compiles and is ignored): too slow means a still frame
+        var t0 = performance.now(); draw(); gl.finish(); if (probe++) probeMs += performance.now() - t0;
+        if (probe === 5 && probeMs / 4 > 22) { SLOW = true; tm = STATIC_T; draw(); return; }
+      } else draw();
+      schedule();
+    } else { tm = STATIC_T; draw(); }
   }
   function requestDraw() { if (!raf && !timer) raf = requestAnimationFrame(tick); }
   addEventListener('scroll', function () {
@@ -2114,12 +2165,12 @@
     if (!gl && !initGL()) { cv.style.display = 'none'; return; }
     var v = viewW() + 'x' + viewH();
     if (v !== vsig) { vsig = v; sizeCanvas(); }
-    bakeChanged(); last = 0; requestDraw();
+    bakeNoise(); bakeChanged(); last = 0; requestDraw();
   }
   var rt = 0;
   addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(refresh, 150); });
   new MutationObserver(function () { refresh(); }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-motion'] });
-  window.ct907Shadows = { refresh: refresh };
+  window.ct907Shadows = { refresh: refresh, mode: function () { return !active() ? 'off' : animated() ? 'animated' : !motionOn() ? 'still (reduced motion)' : SOFT ? 'still (software rendering)' : 'still (GPU too slow)'; } };
   refresh();
 })();
 </script>
