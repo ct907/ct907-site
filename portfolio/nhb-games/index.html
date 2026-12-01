@@ -38,7 +38,7 @@
       if (q && q.addEventListener) q.addEventListener('change', function () { if (t !== 'light' && t !== 'dark') paint(q.matches ? 'dark' : 'light'); });
     })();
   </script>
-  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201g">
+  <link rel="stylesheet" href="/assets/css/case-study.css?v=20261201h">
   <style>
     :root {
       --proj-1: #ee9aa9;
@@ -105,6 +105,18 @@
       .pin-d { left: -.6rem; bottom: -3.2rem; width: 5.4rem; }
       .pin-y1 { top: -4.2rem; right: 3%; width: 4.8rem; }
       .pin-y2 { right: -.4rem; bottom: -3.2rem; width: 5.2rem; }
+    }
+    /* Desktop: four rows of two, each step's text on the left and its screens on the right (phones keep the text cards, then the screens carousel) */
+    @media (min-width: 720px) {
+      .pilot-steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; align-items: stretch; }
+      .pilot-steps .grid, .pilot-steps .shots-carousel, .pilot-steps .shots { display: contents; }
+      .pilot-steps .grid > .card:nth-child(1), .pilot-steps .shot-group:nth-child(1) { grid-row: 1; }
+      .pilot-steps .grid > .card:nth-child(2), .pilot-steps .shot-group:nth-child(2) { grid-row: 2; }
+      .pilot-steps .grid > .card:nth-child(3), .pilot-steps .shot-group:nth-child(3) { grid-row: 3; }
+      .pilot-steps .grid > .card:nth-child(4), .pilot-steps .shot-group:nth-child(4) { grid-row: 4; }
+      .pilot-steps .grid > .card { grid-column: 1; }
+      .pilot-steps .shot-group { grid-column: 2; align-items: center; justify-items: center; }
+      .pilot-steps .shot-slide img { max-height: 20rem; }
     }
   </style>
 </head>
@@ -201,6 +213,7 @@
   <section class="band fill-3" id="pilot">
     <div class="inner inner--gap32">
       <h2>Pilot Version</h2>
+      <div class="pilot-steps">
       <div class="grid">
         <div class="glass card tint-paper" style="--gap: 12px">
           <span class="badge">1</span>
@@ -240,6 +253,7 @@
           </div>
         </div>
         <div class="carousel-controls"><button class="pill" type="button" data-prev aria-label="Previous slide">←</button><span class="dots"><button class="dot-btn" type="button" data-dot aria-label="Go to slide 1" aria-current="true"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 2"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 3"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 4"></button><button class="dot-btn" type="button" data-dot aria-label="Go to slide 5"></button></span><span class="count" data-count aria-live="polite">1 / 5</span><button class="pill" type="button" data-next aria-label="Next slide">→</button></div>
+      </div>
       </div>
       <div class="b7"><span class="tag tag--lg">Mobile-only web app (entry points)</span> <span class="tag tag--lg">Flexible and modular (geofence, highlight location, reskinning)</span> <span class="tag tag--lg">Incentives (unlockable content, rewards)</span></div>
     </div>
@@ -390,6 +404,6 @@
 
 <footer class="case-footer"><a class="glass tint-bg tile" href="/portfolio/projects/"><span class="eyebrow">Browse Projects</span><span class="tile-title">All projects </span></a> <a class="glass tint-next tile" href="/portfolio/private-capital-management-website/"><span class="eyebrow">Next project</span><span class="tile-title">Mapletree Private Capital Management Website →</span></a> <a class="glass tint-btn tile" href="https://ct907.com/portfolio/"><span class="eyebrow">Portfolio home</span><span class="tile-title">Back To Home ↖</span></a></footer>
 
-<script src="/assets/js/case-study.js?v=20261201g" defer></script>
+<script src="/assets/js/case-study.js?v=20261201h" defer></script>
 </body>
 </html>
