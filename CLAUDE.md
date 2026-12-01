@@ -486,13 +486,14 @@ editor for it (see `editor/README.md`).
   homepage's cyan + magenta ring on pills, a colour bar of the project's swatches at the foot of the hero, 1rem radii. h1 is Signika 700 uppercase, h2 Signika 400,
   **with no riso plate** (the Token-Review type row says so; the Main sheet's wording "misregistered headings" contradicts it; only Mapletree's "Design System" h2 carries
   the flat plates, as drawn). No graph-paper grid, no leaf shadows, no liquid effect, no Reduce Motion / Dark Mode buttons.
-- **Pictures that belong together** use `.mosaic` (`--cols`, `.wide`; photos `.mosaic--photos`, characters `.mosaic--chars`) or a `.carousel`; add `data-fit` to a carousel
+- **Pictures that belong together** use `.mosaic` (`--cols`, `.wide`; photos `.mosaic--photos`) or a `.carousel`; add `data-fit` to a carousel
   whose slides differ in height. `portfolio/nhb-games/` was re-checked against the old Readymag page's full-page screenshot (pilot screens per step, three result photos, the
   2024 / 2025 / 2026 slides, the Kai character mosaic and the guidelines carousel). Every image the old page used is already in `assets/images/nhb-games/` (the
   uploaded originals match them by id; the animated Kai images are already animated there), so none were added.
 - **Mosaic on desktop, carousel on phones.** Wrap grouped pictures in `.carousel.mosaic-carousel` (the `.mosaic` element is the `[data-track]`) or, for captioned groups, `.shots-carousel`
   (`.shot-group` plates of `figure.shot-slide[data-slide]`, one caption per picture): the controls only show below 720px, where the track scrolls. A carousel's slides are its
   children or the `[data-slide]` elements inside it. In a real carousel (NHB's by-year one) each slide holds one picture and repeats its caption.
+- **Pins.** Decorative pictures (NHB's Kai characters) are `img.pin` (`.pin--card` a tilted rounded card, `.pin--sticker` a cut-out) with `alt=""`, first inside a `.pin-host`, positioned and rotated in the page's own CSS, as the album cover is pinned on the homepage's Slow Food banner.
 - **Cache-busting.** The pages link `case-study.css?v=…` and `case-study.js?v=…` (the same value on every page): change it whenever either file changes, or visitors and reviewers keep the old stylesheet from their cache and see new markup unstyled.
 - **Grain** is `body::after`, the paper-texture tile at 563px, **multiplied** at 20% (not the homepage's overlay at 8%: the design was drawn with multiply, and it costs
   nothing per frame). It sits at z-index 5, under the frosted plates (6), which is what lifts them off it.

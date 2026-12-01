@@ -288,6 +288,12 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
 @media (min-width: 720px) { .js .mosaic-carousel .carousel-controls, .js .shots-carousel .carousel-controls { display: none; } }
 .inner--tail { padding-top: 0; }
 
+/* Pins: decorative pictures laid over the corner of a plate (a tilted card, or a cut-out sticker). Put them first inside a .pin-host and position each in the page's own CSS. */
+.pin-host { position: relative; }
+.pin { position: absolute; z-index: 8; margin: 0; height: auto; pointer-events: none; user-select: none; }
+.pin--card { border-radius: .6rem; box-shadow: 0 4px 12px 4px rgb(0 0 0 / .25); }
+.pin--sticker { filter: drop-shadow(0 .35rem .5rem rgb(0 0 0 / .22)); }
+
 /* ===== Carousel (case-study.js drives the buttons; without JS the track still scrolls) ===== */
 .carousel { min-width: 0; }
 .carousel-track {
