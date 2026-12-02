@@ -14,7 +14,8 @@ body.album{--a-head:'Young Serif',Georgia,serif;--a-body:'Karla',system-ui,sans-
 .album .cta{font-family:var(--a-head);font-weight:400}
 .chev{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);color:#f4ccb2;z-index:2;pointer-events:none;animation:chev 1.8s var(--ease) infinite}
 @keyframes chev{0%,100%{transform:translate(-50%,0);opacity:.9}50%{transform:translate(-50%,8px);opacity:.5}}
-@media (prefers-reduced-motion:reduce){.chev{animation:none}}
+html[data-motion="reduced"] .chev{animation:none}
+@media (prefers-reduced-motion:reduce){html:not([data-motion]) .chev{animation:none}}
 
 /* lead + portrait */
 .a-intro{display:grid;grid-template-columns:858fr 578fr;gap:22px;padding:calc(56*var(--k)) calc(20*var(--k)) 0;max-width:none}
@@ -159,6 +160,8 @@ body.album{background:#f7f2ef}
 .album .coursemenu summary .lbl,.album .coursemenu summary>svg:last-child{display:none}
 .album .coursemenu summary .hb{display:block}
 .album .coursemenu ul{top:44px;background:#f4c27d}
+.album .motion{height:36px;min-height:0;padding:0 12px 0 11px;font-size:14px}
+@media (max-width:720px){.album .motion{width:36px;padding:0}}
 /* hero + call to action */
 .album .hero{height:calc(100svh - 56px);min-height:480px;max-height:none}
 .album .ticket{top:39%;width:min(91.7%,560px)}

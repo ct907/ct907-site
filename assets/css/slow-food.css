@@ -108,7 +108,20 @@ ul.ing{margin:0;padding:0;list-style:none}
 /* motion: fade in on scroll (Motion board M1) */
 .js .rv{opacity:0;transform:translateY(16px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
 .js .rv.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+/* Motion: <html data-motion="full|reduced"> is set before first paint (saved choice, key ct907-motion shared with the homepage, else the OS setting) and the Reduce motion button flips it. */
+html[data-motion="reduced"].js .rv{opacity:1;transform:none;transition:none}html[data-motion="reduced"]{scroll-behavior:auto}
+@media (prefers-reduced-motion:reduce){html:not([data-motion]).js .rv{opacity:1;transform:none;transition:none}html:not([data-motion]){scroll-behavior:auto}}
+.topright{display:flex;align-items:flex-start;gap:8px}
+.motion{display:none;gap:10px;padding:0 16px 0 14px;min-height:44px;border:0;cursor:pointer;font:600 15px var(--sf-sans);color:var(--sf-navy);white-space:nowrap}
+.js .motion{display:inline-flex}
+.motion .ic{display:none;width:18px;height:18px}
+.motion .sw{position:relative;flex:none;width:30px;height:18px;border-radius:999px;background:#16366c33;transition:background-color .2s}
+.motion .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--sf-navy);transition:transform .2s,background-color .2s}
+.motion[aria-pressed="true"] .sw{background:var(--sf-navy)}
+.motion[aria-pressed="true"] .sw::after{transform:translateX(12px);background:var(--sf-sand)}
+.motion:focus-visible{outline:2px solid var(--sf-navy);outline-offset:2px}
+html[data-motion="reduced"] .motion .sw,html[data-motion="reduced"] .motion .sw::after{transition:none}
+@media (forced-colors:active){.motion{border:1px solid ButtonText}.motion .sw{border:1px solid ButtonText}}
 @media (max-width:1000px){
 .part,.credits{grid-template-columns:1fr;gap:24px}
 .parthead{position:static;padding-top:0;align-items:center;text-align:center}
@@ -138,6 +151,7 @@ ul.ing{margin:0;padding:0;list-style:none}
 .next a{flex:1;justify-content:center}
 }
 
+@media (max-width:720px){.motion{width:44px;padding:0;justify-content:center}.motion .lbl,.motion .sw{display:none}.motion .ic{display:block}.motion[aria-pressed="true"]{background:var(--sf-navy);color:var(--sf-sand)}}
 @media (max-width:1000px){.credits .rc1,.credits .rc2,.credits .ring{display:none}.credits .fork{width:200px;right:-50px}.thanks{grid-column:1}}
 .credits{overflow:clip}
 
