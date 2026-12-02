@@ -572,10 +572,10 @@ function afterChange() {
 
 /* ---------- draft (survives an accidental reload) ---------- */
 let pendingDraft = null;   // a saved draft we're offering to restore: don't overwrite it until the user decides
-function draftOf() {   // what a reload can bring back of the page being edited (style tweaks and text; not pictures, new layers or link changes, which hold files or markup)
+function draftOf(path = settings.path, offscreen = false) {   // what a reload can bring back of the page being edited (style tweaks and text; not pictures, new layers or link changes, which hold files or markup)
   const all = diffCss(baseline, state.css), ops = { set: all.set.filter((x) => !newLayerSel(x[1])), del: all.del.filter((x) => !newLayerSel(x[1])) };
   if (!ops.set.length && !ops.del.length && !state.text.length && !(state.unanchored || []).length) return null;
-  return { path: settings.path, ops, text: state.text, originals: [...originals].filter(([el]) => el.isConnected).map(([el, v]) => [selectorFor(el), v]), fonts: state.fonts, anchors: state.anchors, unanchored: state.unanchored };
+  return { path, ops, text: state.text, originals: offscreen ? [] : [...originals].filter(([el]) => el.isConnected).map(([el, v]) => [selectorFor(el), v]), fonts: state.fonts, anchors: state.anchors, unanchored: state.unanchored };
 }
 function saveDraft() {
   if (pendingDraft) return;
@@ -3279,6 +3279,32 @@ const OK = {
     return '#' + OK.rgb(L, c, h).map((x) => Math.round(OK.fromLin(x)).toString(16).padStart(2, '0')).join('');
   },
 };
+/* The previous / next boxes at the foot of a project page are coloured by the NEIGHBOURING project's --proj-2 (--nav-prev / --nav-next on this page, copied by hand).
+   So when one project's colour changes, the boxes that point at it on the pages next to it change too. Those pages are not open, so their changes are written
+   into kept sessions (the same ones used for changes on several pages) and published with the rest in one pull request. */
+function sessionFor(path, text) {   // the kept session of a page, or a fresh one built from its file without opening it
+  if (parked.has(path)) return parked.get(path);
+  const bl = parseBlock(text), st = { css: clone(bl), text: [], images: [], attrs: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], unanchored: [], fonts: [] };
+  return { state: st, history: [JSON.stringify(st)], hIndex: 0, baseline: bl, source0: text, count: 0, mem: 0, draft: null };
+}
+async function setNeighbourBoxes(targets, value) {   // targets: [[path, '--nav-next' | '--nav-prev']]; value null = take the tweak off again
+  const done = [];
+  for (const [path, tok] of targets) {
+    const got = await fetchPage(path); if (!got.ok) continue;
+    const sess = sessionFor(path, got.text);
+    if (!new RegExp('(^|[\\s;{])' + tok.replace(/[-]/g, '\\-') + '\\s*:').test(sess.source0)) continue;   // that page does not colour its box from this token
+    const keep = [state, baseline, source0, history, hIndex];
+    [state, baseline, source0] = [sess.state, sess.baseline, sess.source0];
+    try {
+      if (value) setTweak(state.css, tokScope(tok), ':root', tok, value); else delTweak(state.css, tokScope(tok), ':root', tok);
+      const snap = JSON.stringify(state);
+      if (sess.history[sess.hIndex] !== snap) { sess.history = sess.history.slice(0, sess.hIndex + 1); sess.history.push(snap); sess.hIndex = sess.history.length - 1; }
+      sess.count = summary().count; sess.draft = draftOf(path, true);
+    } finally { [state, baseline, source0, history, hIndex] = keep; }
+    if (sess.count) { parked.set(path, sess); done.push(path); } else parked.delete(path);
+  }
+  persistParked(); afterChange(); return done;
+}
 function projectPalette(hex) {
   const { L, C, h } = OK.toLch(hex), up = (t) => L + (1 - L) * t;
   return {
@@ -3302,10 +3328,26 @@ function projectColourSection() {
       aria: 'Project colour (main colour of this page)',
       get: () => parseColor(win.getComputedStyle(root).getPropertyValue('--proj-1').trim()),
       on: own,
-      set: (hex) => { const p = projectPalette(hex); for (const n of PROJECT_TOKENS) setTweak(state.css, tokScope(n), ':root', n, p[n]); renderLive(); },
-      reset: () => { for (const n of PROJECT_TOKENS) delTweak(state.css, tokScope(n), ':root', n); renderLive(); },
+      set: (hex) => { const p = projectPalette(hex); for (const n of PROJECT_TOKENS) setTweak(state.css, tokScope(n), ':root', n, p[n]); renderLive(); neighbours(p['--proj-2']); },
+      reset: () => { for (const n of PROJECT_TOKENS) delTweak(state.css, tokScope(n), ':root', n); renderLive(); neighbours(null); },
     }),
   );
+  // the pages this one links to: its previous project shows this page's colour in its "next" box, its next project in its "previous" box
+  const hrefOf = (sel) => { const a = doc.querySelector(sel); const m = a && /^(?:https?:\/\/[^/]+)?(\/portfolio\/[^/?#]+\/)/.exec(a.getAttribute('href') || ''); return m ? normPage(m[1]) : ''; };
+  let neighbours = () => {};
+  const prev = hrefOf('.case-footer a.tint-prev'), next = hrefOf('.case-footer a.tint-next'), targets = [prev && [prev, '--nav-next'], next && [next, '--nav-prev']].filter(Boolean);
+  if (targets.length) {
+    const tick = h('input', { type: 'checkbox', checked: true, id: 'projNeighbours' });
+    body.append(h('label', { class: 'tick', for: 'projNeighbours', title: 'The previous / next boxes at the foot of a project page use the neighbouring project’s colour' }, tick,
+      h('span', { text: `Also update the link boxes on the neighbouring project pages (${targets.map((t) => t[0].split('/')[1]).join(', ')}). Their changes are kept and published with this one.` })));
+    let timer = 0, last;
+    neighbours = (v) => { last = v; clearTimeout(timer); timer = setTimeout(async () => {
+      if (!tick.checked && last) return;
+      const done = await setNeighbourBoxes(targets, tick.checked ? last : null);
+      if (done.length && last) toast(`Also changed the link box colour on ${done.join(', ')}. Review & push publishes them together.`, 5200);
+    }, 450); };
+    tick.addEventListener('change', () => { if (tick.checked && own()) neighbours(projectPalette(parseColor(win.getComputedStyle(root).getPropertyValue('--proj-1').trim()).hex)['--proj-2']); else if (!tick.checked) neighbours(null); });
+  }
   const d = h('details', {}, h('summary', { text: 'Project colour' }), body); d.open = true; return d;
 }
 function tokensSection() {
