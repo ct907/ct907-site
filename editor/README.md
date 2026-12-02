@@ -358,7 +358,7 @@ off or made visible so you can select everything.
 The **Page** drop-down in the top bar chooses which page of the site you are editing. It lists the site's HTML pages: the
 editor reads the repository's file list from GitHub (one request to `api.github.com`; no token is needed for a public
 repository) and checks each page on the live site. Pages that only **redirect** somewhere else (some of this site's folders, such as `nhb-games/`,
-are stubs that send visitors to `hello.ct907.com`) or that aren't published yet are shown, greyed out, under *Can't be
+are stubs that send visitors on to another page) or that aren't published yet are shown, greyed out, under *Can't be
 edited*, because there is nothing here to edit. **Another page…** takes a path such as `about/index.html` (a folder works too, as
 `about/`); the **Page file** box in Settings does the same. If GitHub can't be reached the list is just the page you're on.
 

@@ -162,8 +162,8 @@ editor for it (see `editor/README.md`).
 ## Riso print on pictures (live SVG filter)
 
 - A **live** alternative to baking: an SVG filter, `#riso-photo` (inline `<svg>` right after the footer), applied with CSS `filter` to the existing
-  `<img>`s. Nothing is baked or re-uploaded, and it works on the Readymag-hosted photos as they are: a CSS filter never reads the pixels, whereas
-  a canvas/WebGL version cannot (that host sends no CORS headers, so `getImageData` throws `SecurityError`).
+  `<img>`s. Nothing is baked or re-uploaded, and a CSS filter never reads the pixels, so it also worked when the photos were hosted on Readymag (no CORS headers there, so a canvas/WebGL version could not read them);
+  the homepage's photos are local files under `assets/images/` since 2026-12-02, so either approach would work now.
 - **Method** (read from the public bundle of instantrisograph.com, then rebuilt from SVG primitives): `K = min(1-R, 1-G, 1-B)` via `feBlend darken`;
   the colour plates are `(1-R)-K` etc. via `feBlend difference`; each plate is colourised by an `feColorMatrix` using that ink's densities and the
   site's gains (C 1.1, M 1.4, Y 1.1, K 0.7), moved by `feOffset`, and the four are multiplied onto a white `feFlood`; `feComposite arithmetic` mixes
@@ -205,8 +205,7 @@ editor for it (see `editor/README.md`).
   but it prints as a halftone screen. The tool uses synthetic speckle (shared across the three plates, like a real print) instead.
 - Grain compresses badly: baked photos come out roughly 1-3x the size of the originals. Check sizes (LCP, see the texture notes
   above) and use `--quality` / `--grain` if a file is too heavy. Keep the original as the source; commit only the baked WebP.
-- Not applied to the site yet: the homepage's photos are hosted on Readymag's CDN, so using one means committing the baked file under
-  `assets/images/` and swapping its `src` (the editor's **Replace image...** does both in one pull request).
+- Not applied to the site yet: using a baked photo means committing the baked file under `assets/images/` and swapping its `src` (the editor's **Replace image...** does both in one pull request). The homepage's photos are local files now (the portrait and the four earlier-release covers were copied from Readymag's CDN on 2026-12-02; the page has no Readymag-hosted assets left).
 
 ## Page editor: structural edits (`editor/index.html`)
 
@@ -470,7 +469,7 @@ editor for it (see `editor/README.md`).
 ## Case-study pages (`portfolio/<project>/` and `portfolio/projects/`) — live: in the sitemap and linked from `/portfolio/`
 
 - **Status: under review.** Eight project pages and a project selector, built from the Claude Design canvas "ct907 Case Studies — Riso Spot-Ink Adaptation"
-  (claude.ai/artifact/ffe554f1-3092-471e-a4c7-ed9ac22359f1; its **Token-Review** artboard is the spec). They are in `sitemap.xml` (added 2026-12-01 after the owner's review) and the 16 project links on `/portfolio/` point at `/portfolio/<slug>/` (since 2026-12-02). The old redirect stubs (`/nhb-games/` …) are kept as they were, so old links still go to hello.ct907.com; retarget them at `/portfolio/<slug>/` if the old addresses should land on the new pages.
+  (claude.ai/artifact/ffe554f1-3092-471e-a4c7-ed9ac22359f1; its **Token-Review** artboard is the spec). They are in `sitemap.xml` (added 2026-12-01 after the owner's review) and the 16 project links on `/portfolio/` point at `/portfolio/<slug>/` (since 2026-12-02). The old addresses (`/nhb-games/` …) are small redirect stubs that now forward to `/portfolio/<slug>/` (canonical to the new page), so old links and search results land on the new pages.
 - **Slugs are the old stub folder names** (so hello.ct907.com/<slug>/ and ct907.com/portfolio/<slug>/ pair up): `nhb-games`, `private-capital-management-website`
   (Mapletree), `research-gateway-design` (NLB), `aria-driverless-car-app`, `ai-interaction-design`, `ai-driver-interaction-surface`, `ai-driver-visual-language`,
   `ai-visual-identity`. Order (previous / next tiles) is the order listed here. Years: NHB 2023 - present, Mapletree and NLB 2022, the AI Driver series 2018 (selector: 2018 - 2021).
@@ -539,10 +538,8 @@ editor for it (see `editor/README.md`).
 ## Site structure
 
 - `index.html` (homepage), `portfolio/index.html`, the case-study pages and the **Slow Food album pages** (`slow-food-album/`, `slow-food-recipe-1/` … `4/`, live since 2026-12-02, see "Slow Food album pages") are real pages.
-  Every other folder besides `assets/` and `editor/` (`ai-*`, `nhb-games/`, …) is a ~400-byte redirect stub to `https://hello.ct907.com/<name>/`. The real pages
-  for those live on that other site (Readymag), outside this repo. Apply the typography rule above to any real page added
-  to this repo. To migrate another Readymag page, replace its stub with the real page (keep the same folder name, so old
-  links keep working).
+  Every other folder besides `assets/` and `editor/` (`ai-*`, `nhb-games/`, …) is a ~400-byte redirect stub to `/portfolio/<name>/`. **The Readymag migration is complete** (all 15 pages of the Readymag project now live in this repo; `welcome` became the homepage), so
+  hello.ct907.com can be switched off. Apply the typography rule above to any real page added to this repo. To add a page at an old address, replace its stub with the real page (keep the same folder name, so old links keep working).
 - **`portfolio/index.html`** was migrated from the Readymag page `hello.ct907.com/portfolio` (the CHRIS TAN landing page
   with the project list and contact details) and then restyled to **look like the homepage**. It is a standalone file with
   its own inline CSS. The editor can edit it too: pick it in the **Page** drop-down (tweaks go into a managed block like on the homepage).
