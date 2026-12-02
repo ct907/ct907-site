@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..800&family=Josefin+Sans:wght@300;400;500;600&family=Karla:ital,wght@0,300..700;1,300..700&display=swap">
 <script>(function(){var d=document.documentElement,m=null;try{m=localStorage.getItem("ct907-motion")}catch(e){}if(m!=="full"&&m!=="reduced")m="full";d.setAttribute("data-motion",m);;d.classList.add("js");var c=navigator.connection;if(!(c&&c.saveData)){d.classList.add("sf-loading");setTimeout(function(){d.classList.remove("sf-loading")},12000)}})()</script>
 <link rel="preload" href="/assets/fonts/young-serif-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/slow-food.css?v=20261203m">
-<link rel="stylesheet" href="/assets/css/slow-food-recipe.css?v=20261203m">
+<link rel="stylesheet" href="/assets/css/slow-food.css?v=20261203n">
+<link rel="stylesheet" href="/assets/css/slow-food-recipe.css?v=20261203n">
 </head>
 <body class="recipe">
 <a class="skip" href="#main">Skip to content</a>
@@ -75,15 +75,21 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();
 </script>
 <script>
 /* Loading screen: holds the page until the hero video has buffered (so it plays from the first frame), then fades out and starts it from 0.
-   Fails open: 10s cap, a video error, Data Saver, or no JS all show the page at once. */
-(function(){var root=document.documentElement,L=document.getElementById('sf-loader');if(!L||!root.classList.contains('sf-loading'))return;
-var bar=L.querySelector('.sfl-bar i'),dishes=L.querySelectorAll('.sfl-dishes img'),v=document.querySelector('video[data-hero]'),t0=performance.now(),done=false,vp=0,fp=0;
+   Fails open: 10s cap, a video error, Data Saver, or no JS all show the page at once.
+   If the browser refuses to start the video by itself (Data Saver, low-power modes), the pause button shows Play and the first tap anywhere else starts it. */
+(function(){var root=document.documentElement,L=document.getElementById('sf-loader'),v=document.querySelector('video[data-hero]'),armed=false;
 function reduced(){return root.getAttribute('data-motion')==='reduced'}
+function armTap(){if(armed||!v)return;armed=true;
+ document.addEventListener('pointerup',function h(e){if(e.target.closest&&e.target.closest('.pause,.motion'))return;document.removeEventListener('pointerup',h,true);armed=false;
+  if(v.paused&&!reduced()){var r=v.play();if(r&&r.catch)r.catch(function(){})}},true)}
+function tryPlay(){if(!v||reduced())return;var r=v.play();if(r&&r.catch)r.catch(function(){v.dispatchEvent(new Event('pause'));armTap()})}
+if(!L||!root.classList.contains('sf-loading')){addEventListener('load',function(){setTimeout(function(){if(v&&v.paused&&!reduced())armTap()},1200)});return}
+var bar=L.querySelector('.sfl-bar i'),dishes=L.querySelectorAll('.sfl-dishes img'),t0=performance.now(),done=false,vp=0,fp=0;
 function paint(p){bar.style.transform='scaleX('+p.toFixed(3)+')';for(var i=0;i<dishes.length;i++)dishes[i].classList.toggle('on',p>=(i+1)/dishes.length-.001)}
 function vprog(){if(!v)return 1;var d=v.duration;if(!(d>0))return 0;var b=v.buffered;return b.length?Math.min(1,b.end(b.length-1)/d):0}
 function check(){if(done)return;vp=vprog();var p=Math.min(1,.1*fp+.9*vp);paint(p);if(vp>=.98&&fp&&performance.now()-t0>=600)finish()}
 function finish(){if(done)return;done=true;paint(1);L.classList.add('sfl-out');root.classList.remove('sf-loading');
- if(v){try{v.currentTime=0}catch(e){}if(!reduced()){var r=v.play();if(r&&r.catch)r.catch(function(){})}}
+ if(v){try{v.currentTime=0}catch(e){}tryPlay()}
  setTimeout(function(){L.hidden=true},800)}
 if(v){['loadedmetadata','loadeddata','progress','canplay','canplaythrough'].forEach(function(e){v.addEventListener(e,check)});v.addEventListener('error',finish);v.addEventListener('playing',function(){if(!done)v.pause()})}
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){fp=1;check()});
