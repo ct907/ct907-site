@@ -10,9 +10,9 @@
 <meta property="og:type" content="music.album"><meta property="og:site_name" content="Chris Tan"><meta property="og:title" content="Course 4: Oreo Hill Garden Salad | Slow Food | Chris Tan"><meta property="og:description" content="Course 4 of Slow Food, a 4-course album by Chris Tan: the recipe for Oreo Hill Garden Salad, with lyrics for tracks 10, 11, 12."><meta property="og:url" content="https://hello.ct907.com/slow-food-recipe-4/"><meta property="og:image" content="https://ct907.com/assets/images/slow-food-hero-poster.webp"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f1e8e4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..800&family=Josefin+Sans:wght@300;400;500;600&family=Karla:ital,wght@0,300..700;1,300..700&display=swap">
-<script>(function(){var d=document.documentElement,m=null;try{m=localStorage.getItem("ct907-motion")}catch(e){}if(m!=="full"&&m!=="reduced")m=matchMedia("(prefers-reduced-motion: reduce)").matches?"reduced":"full";d.setAttribute("data-motion",m)})()</script>
-<link rel="stylesheet" href="/assets/css/slow-food.css?v=20261202w">
-<link rel="stylesheet" href="/assets/css/slow-food-recipe.css?v=20261202w">
+<script>(function(){var d=document.documentElement,m=null;try{m=localStorage.getItem("ct907-motion")}catch(e){}if(m!=="full"&&m!=="reduced")m=matchMedia("(prefers-reduced-motion: reduce)").matches?"reduced":"full";d.setAttribute("data-motion",m);d.classList.add("js")})()</script>
+<link rel="stylesheet" href="/assets/css/slow-food.css?v=20261202y">
+<link rel="stylesheet" href="/assets/css/slow-food-recipe.css?v=20261202y">
 </head>
 <body class="recipe g">
 <a class="skip" href="#main">Skip to content</a>
@@ -41,6 +41,20 @@ if(reduced())apply();
 if(v&&b){v.addEventListener('play',syncPause);v.addEventListener('pause',syncPause);syncPause();
 b.addEventListener('click',function(){if(v.paused){v.play()}else{v.pause()}})}
 if(mb){mb.setAttribute('aria-pressed',reduced());mb.addEventListener('click',function(){var m=reduced()?'full':'reduced';root.setAttribute('data-motion',m);try{localStorage.setItem('ct907-motion',m)}catch(e){}mb.setAttribute('aria-pressed',m==='reduced');apply();window.dispatchEvent(new Event('ct907-motion'))})}})();
+</script>
+<script>
+/* Scroll-in for the track header card and the jump-to-lyrics toolbar (see slow-food-recipe.css). Off when motion is reduced. */
+(function(){var card=document.querySelector('.rcard'),jump=document.querySelector('.jump');if(!card&&!jump)return;
+var root=document.documentElement,q=false;
+function c(x){return x<0?0:x>1?1:x}
+function reduced(){return root.getAttribute('data-motion')==='reduced'}
+function tick(){q=false;var vh=innerHeight;
+ if(reduced()){[card,jump].forEach(function(el){if(el){el.style.removeProperty('--sp');el.removeAttribute('data-hid')}});return}
+ if(card)card.style.setProperty('--sp',c((vh-card.getBoundingClientRect().top)/(vh*.3)).toFixed(3));
+ if(jump){var t=c(scrollY/(vh*.2));jump.style.setProperty('--sp',t.toFixed(3));if(t<.05)jump.setAttribute('data-hid','');else jump.removeAttribute('data-hid')}}
+function req(){if(!q){q=true;requestAnimationFrame(tick)}}
+addEventListener('scroll',req,{passive:true});addEventListener('resize',req);addEventListener('ct907-motion',tick);tick();
+})();
 </script>
 </body>
 </html>
