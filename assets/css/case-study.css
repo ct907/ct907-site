@@ -500,3 +500,8 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
   .pill::after { display: none; }
   a.glass:hover, a.glass:focus-visible { outline: 2px solid Highlight; }
 }
+
+/* 360 photo embeds (Kuula): two side by side from 720px, stacked on phones. The iframe is cross-origin, so it can only be sized and clipped. */
+.ku-embeds { flex: 1 1 100%; width: 100%; margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ku-embed { display: block; width: 100%; height: 520px; border: 0; border-radius: 1rem; background: var(--c-proj-3); }
+@media (max-width: 719px) { .ku-embeds { grid-template-columns: minmax(0, 1fr); } .ku-embed { height: 420px; } }
