@@ -8,7 +8,7 @@ body.album{--a-head:'Young Serif',Georgia,serif;--a-body:'Karla',system-ui,sans-
 .album main{overflow-x:clip}
 .album .hero{height:100svh;min-height:560px;max-height:1100px}
 .album .hero video{height:100%;aspect-ratio:auto;max-height:none;min-height:0;position:absolute;inset:0}
-.album .ticket{top:34%;width:clamp(300px,44vw,640px);will-change:opacity}
+.album .ticket{top:calc(34% + 250px);width:clamp(300px,44vw,640px);will-change:opacity}
 .album .ticket img{filter:none}
 .album .ctarow{margin-top:-24px}
 .album .cta{font-family:var(--a-head);font-weight:400}
@@ -82,9 +82,11 @@ html[data-motion="reduced"] .chev{animation:none}
 .a-ph h2{margin:calc(8*var(--k)) 0 0;font-weight:400;font-size:calc(58*var(--k));line-height:1.1}
 .a-part.salty .a-ph{color:#3a1900}.a-part.sweet .a-ph{color:#234a28}
 .a-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:calc(14*var(--k));position:relative}
-.a-burst{position:absolute;left:calc(32*var(--k));top:calc(-120*var(--k));width:calc(222*var(--k));height:calc(210*var(--k));z-index:0;background:var(--sf-signal);clip-path:polygon(50% 0,58.9% 8%,71.7% 4%,74.9% 15%,89.1% 15%,86% 28%,98.7% 36%,92% 50%,98.7% 64%,86% 72%,89.1% 85%,74.9% 85%,71.7% 96%,58.9% 92%,50% 100%,41.1% 92%,28.3% 96%,25.1% 85%,10.9% 85%,14% 72%,1.3% 64%,8% 50%,1.3% 36%,14% 28%,10.9% 15%,25.1% 15%,28.3% 4%,41.1% 8%);transform:rotate(-6deg)}
-.a-burstx{position:absolute;left:calc(32*var(--k));top:calc(-136*var(--k));width:calc(222*var(--k));z-index:0;padding:calc(46*var(--k)) calc(64*var(--k)) 0 calc(40*var(--k));color:#fff;font-family:var(--a-head);font-weight:400;font-size:calc(17*var(--k));line-height:1.2;transform:rotate(-8deg);pointer-events:none}
-.a-burstx svg{display:block;margin:calc(2*var(--k)) 0 0 auto;width:calc(46*var(--k));height:auto}
+/* "Click the dishes" burst: three free pieces laid out as in the original (Readymag coordinates measured from the top-left of the card grid; the page's units are the original's x 1.4648).
+   The rosette is rotated -13deg and tucked behind the cards, the words are rotated -4deg on top of it, the curved arrow -44deg beside them. */
+.a-burst{position:absolute;left:calc(6.3*var(--k));top:calc(-137*var(--k));width:calc(283*var(--k));height:calc(293*var(--k));z-index:0;background:url(/assets/images/slow-food/burst-rosette.webp) center/100% 100% no-repeat;transform:rotate(-13deg);pointer-events:none}
+.a-burstx{position:absolute;left:calc(72.3*var(--k));top:calc(-97.8*var(--k));width:calc(116*var(--k));z-index:0;color:#fff;font-family:var(--a-head);font-weight:400;font-size:calc(20.5*var(--k));line-height:calc(22*var(--k));transform:rotate(-4deg);pointer-events:none}
+.a-burstar{position:absolute;left:calc(176*var(--k));top:calc(-52*var(--k));width:calc(30*var(--k));height:calc(61.5*var(--k));z-index:0;background:url(/assets/images/slow-food/burst-arrow.webp) center/contain no-repeat;transform:rotate(-44deg);pointer-events:none}
 .a-card{position:relative;z-index:1;border-radius:calc(30*var(--k));min-height:calc(569*var(--k));overflow:visible;color:#f6dfc0}
 .a-card .top{height:calc(207*var(--k));border-radius:calc(30*var(--k)) calc(30*var(--k)) 0 0;padding:calc(40*var(--k)) calc(40*var(--k)) 0}
 .a-card .bot{position:absolute;left:0;right:0;top:calc(207*var(--k));bottom:0;border-radius:0 0 calc(30*var(--k)) calc(30*var(--k));padding:calc(20*var(--k)) calc(40*var(--k)) 0}
@@ -102,7 +104,7 @@ html[data-motion="reduced"] .chev{animation:none}
 .a-card .dish.c4{right:calc(16*var(--k));top:calc(100*var(--k));width:calc(388*var(--k))}
 .a-chips{position:absolute;left:calc(24*var(--k));bottom:calc(36*var(--k));display:flex;gap:calc(18*var(--k));align-items:center}
 .a-chip{position:relative;display:block;width:calc(var(--cw)*var(--k));height:calc(82*var(--k));border-radius:calc(41*var(--k));background:rgba(255,255,255,.07)}
-.a-chip img{position:absolute;display:block;height:auto;width:calc(var(--iw)*var(--k));left:50%;top:50%;transform:translate(-50%,-50%)}
+.a-chip img{position:absolute;display:block;height:auto;width:calc(var(--iw)*var(--k));left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--rot,0deg))}
 .a-card.k1,.a-card.k2{background:#240201}.a-card.k1 .top,.a-card.k2 .top{background:#3a1900}
 .a-card.k3,.a-card.k4{background:#112914}.a-card.k3 .top,.a-card.k4 .top{background:#224326;color:#c6f2c6}
 .a-card.k3,.a-card.k4{color:#c6f2c6}
@@ -230,9 +232,9 @@ body.album{background:#f7f2ef}
 .a-ph .ico{width:calc(11.5*var(--u));height:calc(11.5*var(--u))}
 .a-ph h2{margin:calc(5.5*var(--u)) 0 0;font-size:calc(27*var(--u));line-height:calc(36*var(--u))}
 .a-cards{grid-template-columns:minmax(0,1fr);gap:calc(29.5*var(--u))}.a-card{min-width:0}
-.a-burst{left:calc(4*var(--u));top:calc(-78*var(--u));width:calc(124*var(--u));height:calc(100*var(--u))}
-.a-burstx{left:calc(4*var(--u));top:calc(-84*var(--u));width:calc(124*var(--u));padding:calc(34*var(--u)) calc(14*var(--u)) 0 calc(8*var(--u));font-size:calc(11.5*var(--u));line-height:calc(14.5*var(--u))}
-.a-burstx svg{position:absolute;left:calc(80*var(--u));top:calc(70*var(--u));width:calc(19*var(--u));margin:0;transform:rotate(28deg)}
+.a-burst{left:calc(3*var(--u));top:calc(-82*var(--u));width:calc(150*var(--u));height:calc(155*var(--u))}
+.a-burstx{left:calc(20*var(--u));top:calc(-62*var(--u));width:calc(104*var(--u));font-size:calc(11.5*var(--u));line-height:calc(14.5*var(--u))}
+.a-burstar{left:calc(86*var(--u));top:calc(-36*var(--u));width:calc(20*var(--u));height:calc(41*var(--u))}
 .a-card{border-radius:calc(22*var(--u));min-height:0}
 .a-card .top{height:calc(142*var(--u));border-radius:calc(22*var(--u)) calc(22*var(--u)) 0 0;padding:calc(24*var(--u)) calc(22*var(--u)) 0}
 .a-card.k1 .top{height:calc(173*var(--u))}

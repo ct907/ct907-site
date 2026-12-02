@@ -66,14 +66,18 @@ body.g .rcard .ci,body.g .rcard .cl{color:#e9dc9a}
 .jump a:hover,.jump a:focus-visible{background:#fff}
 .jump a img{position:absolute;right:-12px;bottom:var(--sb,10px);width:var(--sw,70px);height:auto;pointer-events:none;filter:drop-shadow(0 2px 3px #0003);transition:transform .2s}
 .jump a:hover img{transform:rotate(-4deg) scale(1.05)}
-/* scroll-in: the track header card rises 84px into place and fades in as it comes up from the bottom of the screen; the toolbar does the same over the first scroll.
-   --sp (0..1) is written by the script at the end of the page; without it (no JS) both are simply shown. Reduce motion shows them at once. */
-.js .rcard{opacity:var(--sp,1);translate:0 calc((1 - var(--sp,1))*84px)}
+/* scroll-in: the video gets the first moment. The track header card is hidden at the top (it stays in the page for screen readers: only its opacity changes) and rises 84px into place
+   and fades in over the first scroll; the pulsing arrow hints at it and fades out as the scroll starts. The toolbar does the same. --sp (0..1) is written by the script at the end of
+   the page; without JS everything is simply shown. Reduce motion shows the card and toolbar at once and stops the pulse. */
+.js .rcard{--sp:0;opacity:var(--sp);translate:0 calc((1 - var(--sp))*84px)}
 .js .jump{--sp:0;opacity:var(--sp);translate:0 calc((1 - var(--sp))*84px)}
 .jump[data-hid]:not(:focus-within){pointer-events:none}
-.js .jump:focus-within{opacity:1;translate:none}
+.js .jump:focus-within,.js .rcard:focus-within{opacity:1;translate:none}
+.rh .chev{opacity:var(--chv,1);animation:chevp 1.8s ease-in-out infinite}
+@keyframes chevp{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
 html[data-motion="reduced"] .rcard,html[data-motion="reduced"] .jump{opacity:1;translate:none}
-@media (prefers-reduced-motion:reduce){html:not([data-motion]) .rcard,html:not([data-motion]) .jump{opacity:1;translate:none}}
+html[data-motion="reduced"] .rh .chev{animation:none;opacity:1}
+@media (prefers-reduced-motion:reduce){html:not([data-motion]) .rcard,html:not([data-motion]) .jump{opacity:1;translate:none}html:not([data-motion]) .rh .chev{animation:none}}
 /* course nav + footer */
 .rnext{display:flex;justify-content:center;gap:16px;margin:60px 0 0}
 .rnext a{min-height:48px;padding:0 28px;font:600 16px var(--body);gap:10px}
