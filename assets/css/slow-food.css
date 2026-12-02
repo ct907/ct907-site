@@ -76,12 +76,12 @@ a.trk:hover{text-decoration:underline;text-underline-offset:3px}
 .tags{list-style:none;margin:0;padding:24px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 28px}
 .tag{display:flex;flex-direction:column;gap:2px;background:var(--sf-band);border-radius:6px;padding:16px 14px;text-align:center;font-family:var(--sf-sans);font-size:14px;box-shadow:0 0 0 1px #0000000f;max-width:220px}
 .tag b{font-family:var(--sf-serif,inherit);font-size:17px}.tag a{color:var(--sf-navy);overflow-wrap:anywhere}
-.foot{max-width:1200px;margin:72px auto 0;padding:0 32px 40px;font-family:var(--sf-sans);font-size:14px}
+.foot{max-width:none;margin:72px 0 0;padding:0 0 40px;font-family:var(--sf-sans);font-size:14px}
 .foot{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:16px;color:#265507}
-.foot .fmark{display:flex;align-items:center;justify-content:center;gap:26px;margin:0 0 28px}
-.foot .fmark::before,.foot .fmark::after{content:"";flex:0 1 120px;height:2px;background:#f0c79a}
+.foot .fmark{display:flex;align-items:center;justify-content:center;gap:26px;margin:0 0 28px}   /* the lines run to the edges of the screen */
+.foot .fmark::before,.foot .fmark::after{content:"";flex:1 1 0;min-width:0;height:2px;background:#f0c79a}
 .foot .fmark svg{flex:none;display:block}
-.foot .fgrid{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
+.foot .fgrid{max-width:1200px;margin:0 auto;padding:0 32px;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
 .foot .fgrid span:last-child{text-align:right}.foot a{color:#265507}
 /* course pages */
 .titlerow{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin:48px 0 8px}
@@ -136,7 +136,7 @@ html[data-motion="reduced"] .motion .sw,html[data-motion="reduced"] .motion .sw:
 .tracksgrid{grid-template-columns:1fr}.rail{position:static;grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (max-width:720px){
-.wrap,.foot{padding-left:14px;padding-right:14px}
+.wrap{padding-left:14px;padding-right:14px}.foot .fgrid{padding:0 14px}
 .navwrap{display:none}.coursemenu{display:block}
 .hero video,.hero .ph{aspect-ratio:.8;min-height:420px}
 .ticket{width:min(88vw,420px)}
