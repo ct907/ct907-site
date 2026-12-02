@@ -24,7 +24,7 @@ html{scroll-padding-top:84px}
 .navlink:hover,.navlink[aria-current]{text-decoration:underline;text-underline-offset:4px}
 /* the dish cut-outs pinned on the course links like stickers */
 .navlink .dpin{position:absolute;right:-12px;top:-9px;width:var(--pw,30px);height:auto;transform:rotate(var(--pr,8deg));filter:drop-shadow(0 1px 2px #0006);pointer-events:none}
-.navlink:nth-child(1) .dpin{--pw:26px;--pr:9deg}.navlink:nth-child(2) .dpin{--pw:34px;--pr:-11deg}.navlink:nth-child(3) .dpin{--pw:25px;--pr:7deg}.navlink:nth-child(4) .dpin{--pw:34px;--pr:-8deg}
+.nv:nth-child(1) .dpin{--pw:26px;--pr:9deg}.nv:nth-child(2) .dpin{--pw:34px;--pr:-11deg}.nv:nth-child(3) .dpin{--pw:25px;--pr:7deg}.nv:nth-child(4) .dpin{--pw:34px;--pr:-8deg}
 .coursemenu{display:none;position:relative}
 .coursemenu summary{list-style:none;cursor:pointer;gap:8px;padding:0 18px;min-height:44px;font-weight:600;font-size:15px;font-family:var(--sf-sans)}
 .coursemenu summary::-webkit-details-marker{display:none}
@@ -208,3 +208,23 @@ html[data-motion="reduced"] .motion .sw,html[data-motion="reduced"] .motion .sw:
 .coursemenu summary .hb{display:block}
 }
 @media (forced-colors:active){.cm-panel{border:1px solid CanvasText}}
+/* Desktop course nav: each course link opens a card (picture, title, tracks) under the nav. The card is inside its .nv, so the pointer can move from the link onto it. */
+.navwrap{position:relative}
+.nv{display:flex}
+.nv-card{position:absolute;right:0;top:100%;width:min(24rem,calc(100vw - 28px));padding-top:8px;z-index:70;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .18s,transform .18s,visibility 0s linear .18s}
+.nv:is(:hover,:focus-within,.open)>.nv-card{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.navwrap[data-dismissed] .nv-card{opacity:0;visibility:hidden}
+.nv-in{overflow:hidden;background:var(--sf-sand);border-radius:16px;box-shadow:0 10px 28px #0006}
+.nv-eyebrow{margin:0;padding:14px 18px 10px;font:600 11px/1 Karla,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--sf-navy)}
+.nv-in img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;background:#060405}
+.nv-body{padding:14px 18px 18px}
+.nv-card a{color:var(--sf-ink-night);text-decoration:none}
+.nv-card .nv-title{font:400 19px/1.4 "Young Serif",Georgia,serif;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.2em}
+.nv-tracks{list-style:none;margin:8px 0 0;padding:0}
+.nv-card .nv-tracks a{display:inline-block;padding:3px 0;font:400 16px/1.6 Karla,system-ui,sans-serif;letter-spacing:.03em}
+.nv-card a:is(:hover,:focus-visible){color:var(--sf-navy)}
+.nv-card a:focus-visible{outline:2px solid var(--sf-navy);outline-offset:2px;border-radius:2px}
+@media (prefers-reduced-motion:reduce){.nv-card{transition:none;transform:none}}
+html[data-motion="reduced"] .nv-card{transition:none;transform:none}
+@media (forced-colors:active){.nv-in{border:1px solid CanvasText}}
+@media print{.nv-card{display:none}}

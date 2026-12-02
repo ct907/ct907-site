@@ -933,42 +933,6 @@
     }
     @media (forced-colors: active) { .banner { border-color: CanvasText; } .banner-pause { border-color: ButtonText; background: ButtonFace; color: ButtonText; } }
 
-    /* ---------- Explore Recipes and Tracks: a pill of the four courses; hovering (or focusing, or on touch tapping) one opens a card with its picture, name and tracks ----------
-       The pill and card keep the album site's own sand and navy in both themes (like the banner, they are a piece of that site), set in the homepage's faces.
-       The card is a child of its <li>, so the pointer can travel from the course onto the card without closing it; it is absolutely placed under the pill, so it covers
-       what follows rather than moving it. The editor's desktop `a` rule is !important, hence :root:root and !important on the link fonts and colours. */
-    .explore { position: relative; z-index: 4; margin: 1.8rem 0 0; --ex-sand: #ecd0a9; --ex-navy: #16366c; }
-    .explore-title { margin: 0 0 .7rem; font: 600 1.15rem/1.2 var(--display); letter-spacing: -.01em; color: var(--c-ink); }
-    :root .explore-title { text-shadow: none; }
-    .explore-menu { position: relative; width: fit-content; max-width: 100%; }
-    .explore-pill { list-style: none; margin: 0; padding: .3rem .45rem; display: flex; flex-wrap: wrap; gap: .1rem; background: var(--ex-sand); border: 1px solid var(--btn-ink-c); border-radius: 999px; }
-    .explore-pill > li { margin: 0; padding: 0; }
-    :root:root .explore .ex-link { display: block; padding: .5rem .85rem; border-radius: 999px; white-space: nowrap; text-decoration: none; transition: background-color .15s;
-      font: 500 1.05rem/1.2 var(--display) !important; color: var(--ex-navy) !important; }
-    :root:root .explore .ex:is(:hover, :focus-within, .open) > .ex-link { background-color: rgb(22 54 108 / .12); }
-    :root:root .explore .ex-link:focus-visible { outline: 2px solid var(--ex-navy); outline-offset: 1px; }
-    .ex-card { position: absolute; left: 0; top: 100%; width: min(24rem, calc(100vw - 2.5rem)); padding-top: .55rem; z-index: 2;
-      opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .18s, transform .18s, visibility 0s linear .18s; }
-    .ex:is(:hover, :focus-within, .open) > .ex-card { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-    .ex-in { overflow: hidden; background: var(--ex-sand); border-radius: 1rem; box-shadow: 0 10px 28px rgb(0 0 0 / .28); }
-    .ex-in img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; background: #060405; }
-    .ex-body { padding: .9rem 1.1rem 1.1rem; }
-    :root:root .explore .ex-title { display: inline; font: 700 1.15rem/1.45 var(--display) !important; color: var(--ex-navy) !important; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
-    .ex-tracks { list-style: none; margin: .55rem 0 0; padding: 0; }
-    .ex-tracks li { margin: 0; padding: 0; }
-    :root:root .explore .ex-tracks a { display: inline-block; padding: .22rem 0; text-decoration: none; font: 400 1rem/1.4 var(--text) !important; color: #2c1a0e !important; }
-    :root:root .explore .ex-tracks a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .2em; }
-    :root:root .explore .ex-title:focus-visible, :root:root .explore .ex-tracks a:focus-visible { outline: 2px solid var(--ex-navy); outline-offset: 2px; }
-    @media (max-width: 720px) {
-      .explore-pill { padding: .25rem .35rem; }
-      :root:root .explore .ex-link { padding: .45rem .55rem; font-size: 1rem !important; }   /* phone button text is 16px */
-    }
-    :root .explore[data-dismissed] .ex-card { opacity: 0; visibility: hidden; }   /* Escape closes the card until the pointer or focus moves again */
-    @media (prefers-reduced-motion: reduce) { .ex-card, .ex-link { transition: none; transform: none; } }
-    :root[data-motion="reduced"] .ex-card { transition: none; transform: none; }
-    @media (forced-colors: active) { .explore-pill, .ex-in { border: 1px solid CanvasText; } }
-    @media print { .ex-card { display: none; } }
-
     /* ---------- one left edge ----------
        The frosted plates are nearly invisible, so the eye lines up what is drawn on them: the first letter of a heading or paragraph, the edge of a pill or
        a framed component. A plate pads its text inwards, so it hangs out into the margin by its own padding (--gx) and the text starts exactly on the
@@ -1223,40 +1187,6 @@
         </div>
       </div>
     </article>
-
-    <!-- Explore Recipes and Tracks: the four Slow Food courses. Links go to the album site's course pages (/preview/ for now: change them to /slow-food-recipe-N/ when those pages ship).
-         Track lists are the "jump to lyrics" tracks of each course page; keep them in step. -->
-    <nav class="explore" aria-labelledby="explore-h">
-      <h3 id="explore-h" class="explore-title">Explore Recipes and Tracks</h3>
-      <div class="explore-menu">
-        <ul class="explore-pill">
-        <li class="ex"><a class="ex-link" href="/preview/slow-food-recipe-1/">Course 1</a>
-          <div class="ex-card"><div class="ex-in">
-            <img src="assets/images/slow-food/course-1-poster.webp" alt="" width="1280" height="720" loading="lazy">
-            <div class="ex-body"><a class="ex-title" href="/preview/slow-food-recipe-1/">Course 1: Coffee Choco Crunchy Bites with Kopi O Kosong+++</a>
-              <ul class="ex-tracks"><li><a href="/preview/slow-food-recipe-1/#track-2">Talk About You</a></li><li><a href="/preview/slow-food-recipe-1/#track-3">Midnight Calling</a></li><li><a href="/preview/slow-food-recipe-1/#track-4">Read Your Mind</a></li></ul></div>
-          </div></div></li>
-        <li class="ex"><a class="ex-link" href="/preview/slow-food-recipe-2/">Course 2</a>
-          <div class="ex-card"><div class="ex-in">
-            <img src="assets/images/slow-food/course-2-poster.webp" alt="" width="1280" height="720" loading="lazy">
-            <div class="ex-body"><a class="ex-title" href="/preview/slow-food-recipe-2/">Course 2: Homemade Potato Chips with Seafood Dip</a>
-              <ul class="ex-tracks"><li><a href="/preview/slow-food-recipe-2/#track-5">Fakecation</a></li><li><a href="/preview/slow-food-recipe-2/#track-7">Nostalgic</a></li><li><a href="/preview/slow-food-recipe-2/#track-9">Sail Away, Nomad!</a></li></ul></div>
-          </div></div></li>
-        <li class="ex"><a class="ex-link" href="/preview/slow-food-recipe-3/">Course 3</a>
-          <div class="ex-card"><div class="ex-in">
-            <img src="assets/images/slow-food/course-3-poster.webp" alt="" width="1280" height="720" loading="lazy">
-            <div class="ex-body"><a class="ex-title" href="/preview/slow-food-recipe-3/">Course 3: Overflowing Snack Chirashi Bowl</a>
-              <ul class="ex-tracks"><li><a href="/preview/slow-food-recipe-3/#track-11">Keep Warm</a></li><li><a href="/preview/slow-food-recipe-3/#track-12">Dessert Tummy</a></li><li><a href="/preview/slow-food-recipe-3/#track-14">Fade</a></li></ul></div>
-          </div></div></li>
-        <li class="ex"><a class="ex-link" href="/preview/slow-food-recipe-4/">Course 4</a>
-          <div class="ex-card"><div class="ex-in">
-            <img src="assets/images/slow-food/course-4-poster.webp" alt="" width="1280" height="720" loading="lazy">
-            <div class="ex-body"><a class="ex-title" href="/preview/slow-food-recipe-4/">Course 4: Oreo Hill Garden Salad</a>
-              <ul class="ex-tracks"><li><a href="/preview/slow-food-recipe-4/#track-15">The Lives Of Dogs</a></li><li><a href="/preview/slow-food-recipe-4/#track-16">Flower Girl</a></li><li><a href="/preview/slow-food-recipe-4/#track-17">Obituary</a></li></ul></div>
-          </div></div></li>
-        </ul>
-      </div>
-    </nav>
 
     <!-- TODO: confirm each cover links to the right Spotify album. -->
     <div class="earlier-grid glass" data-ed="earlier-grid-p1nk">
@@ -2249,25 +2179,6 @@
   new MutationObserver(function () { refresh(); }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-motion'] });
   window.ct907Shadows = { refresh: refresh, mode: function () { return !active() ? 'off' : animated() ? 'animated' : !motionOn() ? 'still (reduced motion)' : SOFT ? 'still (software rendering)' : 'still (GPU too slow)'; } };
   refresh();
-})();
-</script>
-
-<script>
-/* Explore Recipes and Tracks: hover and keyboard focus work in CSS. Touch screens have no hover, so the first tap on a course opens its card and the card's own links go on from there. */
-(function () {
-  var items = document.querySelectorAll('.explore .ex'); if (!items.length) return;
-  var touch = matchMedia('(hover: none)');
-  function closeAll(except) { items.forEach(function (li) { if (li !== except) li.classList.remove('open'); }); }
-  items.forEach(function (li) {
-    li.querySelector('.ex-link').addEventListener('click', function (e) {
-      if (!touch.matches) return;
-      if (!li.classList.contains('open')) { e.preventDefault(); closeAll(li); li.classList.add('open'); }
-    });
-  });
-  document.addEventListener('click', function (e) { if (!e.target.closest('.explore')) closeAll(); });
-  var box = document.querySelector('.explore');
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeAll(); box.setAttribute('data-dismissed', ''); } });
-  ['mouseover', 'focusin'].forEach(function (t) { box.addEventListener(t, function () { box.removeAttribute('data-dismissed'); }); });
 })();
 </script>
 
