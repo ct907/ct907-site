@@ -1,0 +1,36 @@
+# Chris Tan
+
+> Chris Tan is a singer-songwriter and UX designer based in Singapore. His music is chill singer-songwriter pop; his latest album, Slow Food (released 7 March 2026 on Chrispy Records), has 17 tracks. By day he is a UX designer on Singapore government digital services, and his professional work is listed under the name Tan Guan Yi (Chris). Both names are the same person.
+
+Two parts of the site, two voices: the homepage and the Slow Food pages are about the music (the name Chris Tan); the portfolio is about UX design work (the name Tan Guan Yi (Chris)). Most government project details are confidential, so the portfolio covers requirements, design systems, accessibility, and a set of case studies and research projects.
+
+## Music
+
+- [Chris Tan: singer-songwriter and UX designer](https://ct907.com/): the homepage. The Slow Food album, earlier releases (Midnight Calling, Chrispy FM, Solid State, Karen For Each Other), a short design intro and personal projects.
+- [Slow Food, the album](https://ct907.com/slow-food-album/): the 17-track album presented as a four-course meal, from Salty to Sweet, with every track linked to its course.
+- [Course 1: Coffee Choco Crunchy Bites with Kopi O Kosong+++](https://ct907.com/slow-food-recipe-1/): tongue-in-cheek recipe and lyrics for Talk About You, Midnight Calling and Read Your Mind.
+- [Course 2: Homemade Potato Chips with Seafood Dip](https://ct907.com/slow-food-recipe-2/): tongue-in-cheek recipe and lyrics for Fakecation, Nostalgic and Sail Away, Nomad!
+- [Course 3: Overflowing Snack Chirashi Bowl](https://ct907.com/slow-food-recipe-3/): tongue-in-cheek recipe and lyrics for Keep Warm, Dessert Tummy and Fade.
+- [Course 4: Oreo Hill Garden Salad](https://ct907.com/slow-food-recipe-4/): tongue-in-cheek recipe and lyrics for The Lives Of Dogs, Flower Girl and Obituary.
+
+The recipes on the Slow Food pages are jokes written to go with the songs; they are not real cooking instructions.
+
+## UX design portfolio (Tan Guan Yi (Chris))
+
+- [UX portfolio](https://ct907.com/portfolio/): UX designer for Singapore government services since 2022: experience, requirements, design systems, accessibility and SEO reviews.
+- [Browse projects](https://ct907.com/portfolio/projects/): the case studies at a glance.
+- [NHB gamification platform](https://ct907.com/portfolio/nhb-games/): how a location-based heritage game for Singapore's National Heritage Board became a reusable gamification platform, from requirements to the Singapore Night Festival 2023 pilot and results.
+- [Mapletree Private Capital Management website](https://ct907.com/portfolio/private-capital-management-website/): a design proposal for an ESG-led website, with the design system (WPH Digital, 2022).
+- [NLB Research Gateway](https://ct907.com/portfolio/research-gateway-design/): a design proposal for one Research Gateway across the National Library Board of Singapore's resources (WPH Digital, 2022).
+- [ARIA autonomous car rideshare app](https://ct907.com/portfolio/aria-driverless-car-app/): the mobile front end of a speculative driverless-car UX research project (2018).
+- [AI Driver interaction design](https://ct907.com/portfolio/ai-interaction-design/): how an AI driver without a body can show presence using a vehicle's interior surfaces (2018).
+- [AI Driver interaction surfaces](https://ct907.com/portfolio/ai-driver-interaction-surface/): coded visuals on the windshield and roof for AI and passenger interactions (2018).
+- [AI Driver visual language](https://ct907.com/portfolio/ai-driver-visual-language/): motion design based on Speech Act Theory for an AI driver's conversations (2018).
+- [AI visual identity](https://ct907.com/portfolio/ai-visual-identity/): a visual identity built from glyph-like patterns inspired by Speech Act Theory (2018).
+
+## Elsewhere
+
+- [Slow Food on Spotify](https://open.spotify.com/album/5vc92LFzFq0QPKQCdLHURy)
+- [Instagram](https://www.instagram.com/ct907/)
+- [GitHub](https://github.com/ct907)
+- [Linktree](https://linktr.ee/ct907)
