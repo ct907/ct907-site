@@ -1,0 +1,106 @@
+@font-face{font-family:'Young Serif';src:url('/assets/fonts/young-serif-wght.woff2') format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
+/* Slow Food recipe pages (course 1-4). Design space 1073px wide, measured from the Readymag pages; 1 design unit = var(--k). */
+body.recipe{--k:min(calc(100vw/1073),1.3px);--brown:#3c1a00;--green:#274529;--card:var(--brown);--tb:#523318;--panel:#d6d3ce;--page:#e7e2df;--ink:#090401;--tan:#ecd0a9;
+ --head:'Young Serif',Georgia,serif;--body:'Karla',system-ui,sans-serif;background:var(--page);color:var(--ink);font-family:var(--head);font-weight:300;padding-bottom:84px}
+body.recipe.g{--card:var(--green);--tb:#3d503c}
+.recipe .rv{opacity:1}
+/* hero */
+.rh{position:relative;width:100%;aspect-ratio:1073/788;max-height:100vh;min-height:420px;background:#0b0705;overflow:hidden;color:#fff}
+.rh video,.rh .rph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rph{display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;font-family:var(--body);font-weight:400;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ecd0a9;background:repeating-linear-gradient(135deg,#1a110b 0 18px,#201710 18px 36px);border:1px dashed #ecd0a966}
+.rh .pause{position:absolute;left:50%;top:50%;right:auto;bottom:auto;width:44px;height:44px;margin:-22px 0 0 -22px;background:#0000;border:1.5px solid #fff9;color:#fff;border-radius:50%;z-index:3;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(2px)}
+.rh .chev{position:absolute;left:50%;top:calc(50% + 40px);transform:translateX(-50%);color:#fff;z-index:3;width:22px;height:auto;display:block}
+.rcard{position:absolute;left:calc(20*var(--k));right:calc(20*var(--k));bottom:calc(46*var(--k));z-index:4;background:var(--card);border-radius:calc(32*var(--k));padding:calc(22*var(--k)) calc(24*var(--k)) calc(24*var(--k));text-align:center;color:#fff}
+.rcard .ci{display:block;margin:0 auto calc(4*var(--k));width:calc(22*var(--k));height:auto;color:var(--tan)}
+body.g .rcard .ci,body.g .rcard .cl{color:#e9dc9a}
+.rcard .cl{font-family:var(--body);font-weight:400;font-size:calc(11*var(--k));letter-spacing:.09em;text-transform:uppercase;color:var(--tan);margin:0}
+.rcard h1{margin:calc(6*var(--k)) 0 calc(8*var(--k));font:400 calc(45*var(--k))/1.12 var(--head);letter-spacing:0;color:#fff;text-wrap:balance}
+.rcard .meta{margin:0;font:300 calc(15.4*var(--k))/calc(22*var(--k)) var(--head);color:#f5ecdb}
+.rcard .meta i{font-style:normal;padding:0 .5em}
+/* panel */
+.rp{position:relative;width:calc(942*var(--k));margin:0 auto;background:var(--panel);border-radius:calc(30*var(--k));padding:calc(30*var(--k)) 0 calc(86*var(--k)) calc(80*var(--k))}
+.rpart{position:relative}.rpart+.rpart{margin-top:calc(178*var(--k))}
+.rpart h2{margin:0 0 calc(22*var(--k));font:600 calc(26*var(--k))/calc(34*var(--k)) var(--head);color:#111}
+.rcol{max-width:calc(628*var(--k))}
+.ric{display:block;width:calc(24*var(--k));height:auto;margin:0 0 calc(6*var(--k));color:#0d0a06}
+.rcol .ing{margin:0 0 calc(27*var(--k));padding:0;list-style:none}
+.ing li{font:300 calc(19.4*var(--k))/calc(28*var(--k)) var(--head)}
+.steps{margin:0;padding:0;list-style:none}.steps li+li{margin-top:calc(26*var(--k))}
+.steps h3{margin:0;font:400 calc(19*var(--k))/calc(28*var(--k)) var(--head);text-transform:uppercase;letter-spacing:.005em}
+.steps p{margin:0;font:300 calc(19.4*var(--k))/calc(28*var(--k)) var(--head)}
+.rpf{position:absolute;top:var(--pt);right:calc(var(--pr)*var(--k));width:calc(var(--w)*var(--k));height:calc(var(--h)*var(--k));border-radius:calc(13*var(--k));overflow:hidden;margin:0}
+.rpf img{width:100%;height:100%;object-fit:cover;display:block}
+.rpf .rph{position:static;font-size:10px;height:100%;border-radius:inherit}
+.rpart{--pt:0}
+/* tracks heading */
+.rtr{width:calc(774*var(--k));margin:calc(32*var(--k)) auto calc(67*var(--k));display:flex;align-items:center;justify-content:center;gap:calc(25*var(--k))}
+.rtr h2{margin:0 calc(100*var(--k));display:flex;align-items:center;gap:calc(10*var(--k));font:600 calc(34.5*var(--k))/1 var(--head);color:#111}
+.rtr h2 svg{width:calc(28*var(--k));height:auto}
+.rtr .ln{flex:0 0 calc(170*var(--k));height:1px;background:var(--tan)}
+.rtr .gm{width:calc(14*var(--k));height:auto;flex:none}
+/* song */
+.rsong{position:relative;width:calc(1073*var(--k));margin:0 auto calc(112*var(--k));min-height:calc(400*var(--k));scroll-margin-top:96px}
+.rbar{margin-left:calc(26*var(--k));width:calc(742*var(--k));height:calc(126*var(--k));background:var(--card);border-radius:calc(28*var(--k));padding:0 0 0 calc(42*var(--k));display:flex;flex-direction:column;justify-content:center;gap:calc(6*var(--k));color:#fff}
+.rbar p{margin:0;font:400 calc(12.5*var(--k))/1 var(--body);letter-spacing:.09em;text-transform:uppercase;color:#f1e8d8}
+.rbar h3{margin:0;font:600 calc(34*var(--k))/1.15 var(--head);color:#fff}
+.rstk{position:absolute;left:calc(var(--sx)*var(--k));top:calc(var(--sy)*var(--k));width:calc(var(--sw)*var(--k));height:auto;z-index:2;pointer-events:none;filter:drop-shadow(0 2px 4px #0003)}
+.rfacts{position:absolute;left:calc(777*var(--k));top:calc(-5*var(--k));width:calc(213*var(--k));height:calc(390*var(--k));border-radius:calc(26*var(--k));background:#fff;overflow:hidden;color:#111}
+.rfacts img{width:100%;height:100%;object-fit:contain;display:block}
+.rfacts .rph{position:static;height:100%;background:#fff;border:1.5px solid #111;border-radius:inherit;color:#111;font-size:10px}
+.rly{padding:calc(49*var(--k)) 0 0 calc(147*var(--k));max-width:calc(590*var(--k))}
+.rly section{margin:0 0 calc(24*var(--k))}
+.rly h4{margin:0 0 calc(1*var(--k));font:400 calc(15.5*var(--k))/calc(28.1*var(--k)) var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.rly p{margin:0;font:400 calc(18.9*var(--k))/calc(28.1*var(--k)) var(--body);color:var(--ink);font-variant-numeric:normal}
+.rly p+p{margin-top:calc(28.1*var(--k))}
+.rly i{font-style:italic}
+.rimg{position:absolute;left:calc(var(--x)*var(--k));top:calc((175 + var(--dy))*var(--k));width:calc(var(--w)*var(--k));height:calc(var(--h)*var(--k));border-radius:calc(13*var(--k));overflow:hidden;margin:0}
+.rimg img{width:100%;height:100%;object-fit:cover;display:block}
+.rimg .rph{position:static;height:100%;font-size:10px;border-radius:inherit}
+/* end block */
+.rend{text-align:center;margin:calc(10*var(--k)) auto 0;width:calc(400*var(--k));color:#265507;font-family:var(--head)}
+.rend .row{display:flex;align-items:center;justify-content:center;gap:calc(26*var(--k))}
+.rend .row:before,.rend .row:after{content:"";width:calc(120*var(--k));height:1px;background:var(--tan)}
+.rend h3{margin:calc(18*var(--k)) 0 calc(6*var(--k));font:400 calc(22*var(--k))/1.2 var(--head)}
+.rend p{margin:0;font:400 calc(13*var(--k))/calc(20*var(--k)) var(--head)}
+/* jump toolbar */
+.jump{position:fixed;left:2px;right:2px;bottom:0;z-index:40;height:58px;background:var(--tb);border-radius:14px 14px 0 0;display:flex;align-items:center;justify-content:center;gap:28px;padding:0 20px;color:#fff;box-shadow:0 -2px 10px #0002}
+.jump .jl{font:400 19px/1 var(--head);color:#fff;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.jump .jl svg{width:17px;height:auto}
+.jump a{position:relative;display:flex;align-items:center;justify-content:center;flex:0 1 250px;height:36px;border-radius:999px;background:#fdf6e8;color:#3a3a2a;font:400 15.5px/1 var(--body);text-decoration:none;white-space:nowrap;padding:0 40px 0 14px}
+.jump a:hover,.jump a:focus-visible{background:#fff}
+.jump a img{position:absolute;right:-12px;bottom:var(--sb,10px);width:var(--sw,70px);height:auto;pointer-events:none;filter:drop-shadow(0 2px 3px #0003);transition:transform .2s}
+.jump a:hover img{transform:rotate(-4deg) scale(1.05)}
+/* course nav + footer */
+.rnext{display:flex;justify-content:center;gap:16px;margin:60px 0 0}
+.rnext a{min-height:48px;padding:0 28px;font:600 16px var(--body);gap:10px}
+body.recipe .foot{margin-top:56px}
+@media (prefers-reduced-motion:reduce){.jump a img{transition:none}}
+/* phones and small tablets: flow layout */
+@media (max-width:900px){
+ body.recipe{--k:1px;padding-bottom:84px}
+ .rh{aspect-ratio:3/4;max-height:78vh;min-height:0}
+ .rcard{left:14px;right:14px;bottom:20px;border-radius:24px;padding:18px 16px 20px}
+ .rcard .ci{width:20px}.rcard .cl{font-size:11.5px}
+ .rcard h1{font-size:25px;margin:6px 0 8px}.rcard .meta{font-size:12px;line-height:17px}
+ .rp{width:auto;margin:0 14px;border-radius:24px;padding:26px 20px 40px}
+ .rpart h2{font-size:21px;line-height:27px;margin-bottom:24px}
+ .rcol{max-width:none}
+ .ing li,.steps p{font-size:16px;line-height:25px}.steps h3{font-size:16px;line-height:24px}
+ .rpf{position:static;float:none;width:100%!important;height:auto!important;aspect-ratio:var(--w)/var(--h);margin:20px 0;max-height:360px}
+ .rtr{width:auto;margin:34px 14px 24px;gap:8px}.rtr h2{font-size:26px;margin:0}.rtr .ln{flex:1 1 20px}.rtr .gm{width:12px}
+ .rsong{width:auto;margin:0 14px 70px;min-height:0;display:flex;flex-direction:column}
+ .rbar{margin:0;width:auto;height:96px;padding-left:22px;border-radius:22px}.rbar h3{font-size:24px}.rbar p{font-size:11.5px}
+ .rstk{left:auto;right:6px;top:calc(var(--sy)*.6px - 4px);width:calc(var(--sw)*.62px)}
+ .rfacts{position:static;order:2;width:200px;height:365px;margin:22px auto 0}
+ .rly{order:3;padding:26px 6px 0;max-width:none}
+ .rly p{font-size:17px;line-height:26px}.rly h4{font-size:14.5px}
+ .rly p+p{margin-top:26px}
+ .rimg{position:static;order:4;width:min(260px,70%)!important;height:auto!important;aspect-ratio:var(--w)/var(--h);margin:6px auto 22px}
+ .rend{width:auto;margin-top:0}.rend .row:before,.rend .row:after{width:70px}.rend h3{font-size:19px}.rend p{font-size:13px}
+ .jump{height:52px;gap:10px;padding:0 10px;justify-content:flex-start;overflow-x:auto;overflow-y:visible;scrollbar-width:none;left:0;right:0;border-radius:0}
+ .jump::-webkit-scrollbar{display:none}
+ .jump .jl{font-size:0;gap:0;flex:none}.jump .jl svg{width:20px}
+ .jump a{flex:0 0 auto;height:32px;font-size:14px;padding:0 64px 0 16px;min-width:170px;justify-content:flex-start}
+ .jump a img{right:8px;bottom:auto;top:50%;width:auto;height:28px;max-width:52px;object-fit:contain;transform:translateY(-50%)}
+ .jump a:hover img{transform:translateY(-50%)}
+}
