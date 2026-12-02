@@ -17,15 +17,17 @@ a{color:inherit}
 .pill{display:inline-flex;align-items:center;border-radius:999px;background:var(--sf-sand);color:var(--sf-navy);text-decoration:none}
 .topbar{position:fixed;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;z-index:50;pointer-events:none}.topbar>*{pointer-events:auto}
 html{scroll-padding-top:84px}
-.home{gap:8px;padding:0 18px;min-height:44px;font-weight:700;font-size:17px}
+.home{position:relative;gap:8px;padding:0 18px;min-height:44px;font-weight:700;font-size:21px;white-space:nowrap}
+.home .pin{position:absolute;right:-24px;top:-8px;width:38px;height:38px;object-fit:cover;border:2px solid #fff;border-radius:3px;box-shadow:0 2px 5px #0005;transform:rotate(-9deg);pointer-events:none}
 .navwrap{padding:0 6px;gap:2px;min-height:44px}
-.navlink{font-family:var(--sf-sans);font-weight:500;font-size:15px;color:var(--sf-navy);text-decoration:none;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px}
+.navlink{position:relative;font-family:var(--sf-sans);font-weight:500;font-size:17px;color:var(--sf-navy);text-decoration:none;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px}
 .navlink:hover,.navlink[aria-current]{text-decoration:underline;text-underline-offset:4px}
+/* the dish cut-outs pinned on the course links like stickers */
+.navlink .dpin{position:absolute;right:-12px;top:-9px;width:var(--pw,30px);height:auto;transform:rotate(var(--pr,8deg));filter:drop-shadow(0 1px 2px #0006);pointer-events:none}
+.navlink:nth-child(1) .dpin{--pw:26px;--pr:9deg}.navlink:nth-child(2) .dpin{--pw:34px;--pr:-11deg}.navlink:nth-child(3) .dpin{--pw:25px;--pr:7deg}.navlink:nth-child(4) .dpin{--pw:34px;--pr:-8deg}
 .coursemenu{display:none;position:relative}
 .coursemenu summary{list-style:none;cursor:pointer;gap:8px;padding:0 18px;min-height:44px;font-weight:600;font-size:15px;font-family:var(--sf-sans)}
 .coursemenu summary::-webkit-details-marker{display:none}
-.coursemenu ul{position:absolute;right:0;top:52px;margin:0;padding:8px;list-style:none;background:var(--sf-sand);border-radius:22px;min-width:180px;box-shadow:0 8px 24px #0004}
-.coursemenu li a{display:flex;align-items:center;min-height:44px;padding:0 14px;color:var(--sf-navy);text-decoration:none;font-family:var(--sf-sans);font-weight:500;border-radius:999px}
 .hero{position:relative;background:var(--sf-stage);color:var(--sf-sand)}
 .hero video,.hero .ph{display:block;width:100%;aspect-ratio:16/9;max-height:820px;min-height:340px;object-fit:cover}
 .ph{background:var(--sf-stage);color:var(--sf-sand);font-family:var(--sf-sans);font-size:12px;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px}
@@ -185,3 +187,24 @@ html[data-motion="reduced"] .motion .sw,html[data-motion="reduced"] .motion .sw:
 @media (max-width:720px){.credits .napkin{width:200px;right:-60px}.tags{gap:64px 16px}.tag .av{width:72px;height:72px;margin-left:-36px;top:-34px}.tag{padding-top:44px}.tag.noav{padding-top:16px}.counts{justify-content:center;font-size:18px}}
 .menuband .plate{z-index:1}
 .coursemenu summary .hb{display:none}
+/* Phone course menu (like the original): the hamburger becomes an X and opens a sand panel under the top bar with every course, its title and its tracks; the dish cut-outs are pinned in the empty space. */
+.coursemenu .cx{display:none}
+.coursemenu[open] summary .hb{display:none!important}
+.coursemenu[open] summary .cx{display:block}
+.cm-panel{position:fixed;right:14px;top:64px;width:min(520px,calc(100vw - 28px));max-height:calc(100vh - 78px);max-height:calc(100svh - 78px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;background:var(--sf-sand);border-radius:16px;padding:22px 20px 14px;box-shadow:0 10px 30px #0006;z-index:60}
+.cm-list,.cm-tracks{list-style:none;margin:0;padding:0}
+.cm-list>li{position:relative;margin:0 0 22px}
+.cm-panel a{color:var(--sf-ink-night);text-decoration:none}
+.cm-panel .cm-title{font:400 22px/1.4 "Young Serif",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
+.cm-panel .cm-title::before{content:"\25C6";display:inline-block;font-size:.75em;vertical-align:.12em;margin-right:.55em}
+.cm-tracks{margin:10px 0 0 42px}
+.cm-panel .cm-tracks a{display:inline-block;padding:3px 0;font:400 16px/1.7 Karla,system-ui,sans-serif;letter-spacing:.04em}
+.cm-panel .cm-title:is(:hover,:focus-visible),.cm-panel .cm-tracks a:is(:hover,:focus-visible){color:var(--sf-navy)}
+.cm-panel a:focus-visible{outline:2px solid var(--sf-navy);outline-offset:2px;border-radius:2px}
+.cm-pin{position:absolute;right:2px;bottom:-2px;width:var(--w,80px);height:auto;transform:rotate(var(--r,0deg));filter:drop-shadow(0 2px 3px #0005);pointer-events:none}
+@media (max-width:720px){
+.coursemenu summary{width:52px;min-height:44px;padding:0;justify-content:center;gap:0}
+.coursemenu summary .lbl,.coursemenu summary>svg:last-child{display:none}
+.coursemenu summary .hb{display:block}
+}
+@media (forced-colors:active){.cm-panel{border:1px solid CanvasText}}

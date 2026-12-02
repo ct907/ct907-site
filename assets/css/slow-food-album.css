@@ -4,7 +4,7 @@
 @media (min-width:1001px){:root{--k:min(calc(100vw/1500),1.4px)}}
 body.album{--a-head:'Young Serif',Georgia,serif;--a-body:'Karla',system-ui,sans-serif;overflow-x:visible;background:var(--a-page);font-family:var(--a-body)}
 .album h1,.album h2,.album h3{font-family:var(--a-head);font-weight:400}
-.album .pill.home{font-family:var(--a-head);font-weight:400;font-size:20px}
+.album .pill.home{font-family:var(--a-head);font-weight:400;font-size:24px}
 .album main{overflow-x:clip}
 .album .hero{height:100svh;min-height:560px;max-height:1100px}
 .album .hero video{height:100%;aspect-ratio:auto;max-height:none;min-height:0;position:absolute;inset:0}
@@ -149,12 +149,12 @@ body.album{background:#f7f2ef}
 .album .navwrap{display:none}
 .album .coursemenu{display:block}
 .album .pill{background:#f4c27d}
-.album .pill.home{height:36px;min-height:0;padding:0 13px 0 10px;gap:6px;font-size:17.5px;line-height:1}
+.album .pill.home{height:36px;min-height:0;padding:0 13px 0 10px;gap:6px;font-size:21px;line-height:1}
 .album .pill.home .star{width:22px;height:22px}
 .album .coursemenu summary{width:52px;height:36px;min-height:0;padding:0;justify-content:center;gap:0}
 .album .coursemenu summary .lbl,.album .coursemenu summary>svg:last-child{display:none}
 .album .coursemenu summary .hb{display:block}
-.album .coursemenu ul{top:44px;background:#f4c27d}
+.album .cm-panel{top:51px}
 .album .motion{height:36px;min-height:0;padding:0 12px 0 11px;font-size:14px}
 @media (max-width:720px){.album .motion{width:36px;padding:0}}
 /* hero + call to action */

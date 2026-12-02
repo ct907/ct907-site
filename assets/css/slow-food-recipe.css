@@ -115,3 +115,4 @@ html[data-motion="reduced"] .jump a img{transition:none}
  .jump a img{right:8px;bottom:auto;top:50%;width:auto;height:28px;max-width:52px;object-fit:contain;transform:translateY(-50%)}
  .jump a:hover img{transform:translateY(-50%)}
 }
+@media (max-width:420px){body.recipe .home .star{display:none}body.recipe .home{padding:0 16px}}
