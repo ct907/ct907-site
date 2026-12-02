@@ -567,6 +567,7 @@ editor for it (see `editor/README.md`).
     means loading the Merriweather `<link>` at all widths and setting `--text` to it unconditionally.
   - Orange text would use `--accent-text` (#c2370f, 4.7:1 on `--bg`) because the accent #ff6546 is only 2.5:1; the accent stays
     for arrows and shapes. Nothing uses it today. Keep any text at 4.5:1 or better.
+  - **The two toggles (Reduce Motion, Dark Mode) are the same size as the homepage's**: `#motion-toggle` / `#theme-toggle` are `font-size: 0.7143rem !important` with fixed heights on phones, copied from the homepage's editor block (the position differs: the homepage nudges them with a `translate`, the portfolio does not). Keep in step with `index.html`.
   - Layout: the hero is a two-column grid (text stack | tilted portrait) that stacks at **960px**, not the homepage's 720px:
     beside the portrait the title wraps on a tablet. The toggle shares the homepage's `ct907-motion` key, so a visitor's
     choice carries over between the two pages.

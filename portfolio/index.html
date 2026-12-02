@@ -465,6 +465,12 @@
       border: 0; margin: 0; font: 500 .8rem/1 var(--text); color: var(--c-ink); cursor: pointer;
     }
     :root:not(.js) .motion-toggle { display: none; }
+    /* Sizes copied from the homepage's live values (set there by the page editor): both toggles 0.7143rem, and fixed heights on phones. Keep in step with index.html. */
+    #theme-toggle, #motion-toggle { font-size: 0.7143rem !important; }
+    @media (max-width: 720px) {
+      #theme-toggle { height: 1.6429rem !important; }
+      #motion-toggle { height: 1.7143rem !important; }
+    }
     .motion-toggle .sw { position: relative; flex: none; width: 1.9em; height: 1.05em; border: 1.5px solid var(--c-ink); border-radius: 999px; }
     .motion-toggle .sw::after {
       content: ""; position: absolute; top: 50%; left: .14em; width: .65em; height: .65em;
