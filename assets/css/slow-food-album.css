@@ -154,7 +154,7 @@ body.album{background:#f7f2ef}
 .album .coursemenu summary{width:52px;height:36px;min-height:0;padding:0;justify-content:center;gap:0}
 .album .coursemenu summary .lbl,.album .coursemenu summary>svg:last-child{display:none}
 .album .coursemenu summary .hb{display:block}
-.album .coursemenu ul{top:44px;background:#f4c27d}
+.album .cm-panel{top:51px}
 .album .motion{height:36px;min-height:0;padding:0 12px 0 11px;font-size:14px}
 @media (max-width:720px){.album .motion{width:36px;padding:0}}
 /* hero + call to action */
