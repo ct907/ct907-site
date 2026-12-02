@@ -465,12 +465,10 @@ editor for it (see `editor/README.md`).
   Firefox/Zen or Safari (clipping a rotated iframe with `overflow: hidden` and a radius is where Safari has had bugs: look there first). The GitHub card
   shows GitHub's own language label. Loading an iframe makes the visitor's browser talk to Instagram (Meta), which is also why it is lazy.
 
-## Case-study pages (`portfolio/<project>/` and `portfolio/projects/`) — in the sitemap, not yet linked from `/portfolio/`
+## Case-study pages (`portfolio/<project>/` and `portfolio/projects/`) — live: in the sitemap and linked from `/portfolio/`
 
 - **Status: under review.** Eight project pages and a project selector, built from the Claude Design canvas "ct907 Case Studies — Riso Spot-Ink Adaptation"
-  (claude.ai/artifact/ffe554f1-3092-471e-a4c7-ed9ac22359f1; its **Token-Review** artboard is the spec). They are in `sitemap.xml` (added 2026-12-01 after the owner's review) but nothing on the live site links to them yet, and the
-  old redirect stubs (`/nhb-games/` …) and the links on `/portfolio/` are untouched on purpose, so the live site still sends visitors to hello.ct907.com.
-  **To finish publishing:** point the links in `portfolio/index.html` (and the two stubs' targets, if wanted) at `/portfolio/<slug>/`.
+  (claude.ai/artifact/ffe554f1-3092-471e-a4c7-ed9ac22359f1; its **Token-Review** artboard is the spec). They are in `sitemap.xml` (added 2026-12-01 after the owner's review) and the 16 project links on `/portfolio/` point at `/portfolio/<slug>/` (since 2026-12-02). The old redirect stubs (`/nhb-games/` …) are kept as they were, so old links still go to hello.ct907.com; retarget them at `/portfolio/<slug>/` if the old addresses should land on the new pages.
 - **Slugs are the old stub folder names** (so hello.ct907.com/<slug>/ and ct907.com/portfolio/<slug>/ pair up): `nhb-games`, `private-capital-management-website`
   (Mapletree), `research-gateway-design` (NLB), `aria-driverless-car-app`, `ai-interaction-design`, `ai-driver-interaction-surface`, `ai-driver-visual-language`,
   `ai-visual-identity`. Order (previous / next tiles) is the order listed here. Years: NHB 2023 - present, Mapletree and NLB 2022, the AI Driver series 2018 (selector: 2018 - 2021).
@@ -570,8 +568,7 @@ editor for it (see `editor/README.md`).
   - The page content (hero, Experience, In more detail, How I work, Skills and platforms, Publications, Education, Contact) is the portfolio part of
     the SEO copy deck; see **SEO copy** below. The old "Design Work" list was folded into the three roles under Experience (same eight links).
   - The footer adds a "Home" link (the Readymag page had no way back); Instagram, Linktree and Email are the homepage's.
-  - The eight project links are root-relative (`/nhb-games/` …), so they go through the redirect stubs today and start
-    pointing at the real pages automatically once those are migrated.
+  - The eight project links (16 anchors) point straight at `/portfolio/<slug>/` (they used to be `/nhb-games/` … through the redirect stubs).
 
 ## SEO copy (homepage and portfolio)
 
