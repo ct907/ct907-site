@@ -381,6 +381,7 @@ mode and dark follows:
 - A colour you give one element (text colour, background colour, border colour…) also gets a dark counterpart, written for you in a marked part at the end of
   the editor block (**dark twins**). They are rebuilt from your rules every time you push, are skipped when the block is read back, and never show up as
   changes. Dark counterparts are not made for shorthands such as `background` or `border`, for shadows, or for colours that use `var()`.
+- On a **project case-study page** (`portfolio/<project>/`) the panel has a **Project colour** section: pick one colour and the page's other four palette colours (two lighter tints, the dark ink and a pale complement) are worked out from it, in light and dark mode. Each can still be adjusted afterwards under **Design tokens**; the × next to the field puts the original palette back.
 - To set one dark colour by hand, open **Design tokens**: under each light colour with a dark counterpart is a **Dark mode** row. **Auto** keeps the
   computed colour; **Custom** starts from it, lets you pick any colour (with its opacity) and has a **Dark brightness** slider. **Auto** puts the computed
   colour back. Choosing Custom switches the preview to Dark so you can see it. The numbers behind the formula (the lightness offset and slope, the paper lift,
