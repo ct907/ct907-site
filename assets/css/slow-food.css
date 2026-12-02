@@ -228,3 +228,33 @@ html[data-motion="reduced"] .motion .sw,html[data-motion="reduced"] .motion .sw:
 html[data-motion="reduced"] .nv-card{transition:none;transform:none}
 @media (forced-colors:active){.nv-in{border:1px solid CanvasText}}
 @media print{.nv-card{display:none}}
+
+/* ---- grain: the paper grain over every album page (dark specks only, no blend mode, so it costs nothing per frame). It is only requested once the loading screen is gone, so it never competes with the videos. ---- */
+body::after{content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:var(--sf-grain,.45);background-size:384px 384px}
+html:not(.sf-loading) body::after{background-image:url(/assets/images/slow-food/grain.webp);animation:sfgr 1s ease both}
+@keyframes sfgr{from{opacity:0}}
+html[data-motion="reduced"] body::after{animation:none}
+@media (forced-colors:active),(prefers-contrast:more),print{body::after{display:none}}
+/* ---- loading screen ---- */
+#sf-loader{position:fixed;inset:0;z-index:9990;display:none;align-items:center;justify-content:center;background:var(--sf-paper);transition:opacity .7s ease,visibility 0s linear .7s}
+html.sf-loading #sf-loader,#sf-loader.sfl-out{display:flex}
+#sf-loader.sfl-out{opacity:0;visibility:hidden;pointer-events:none}
+#sf-loader[hidden]{display:none!important}
+html.sf-loading{overflow:hidden}
+.sfl-in{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;text-align:center}
+.sfl-star{width:46px;height:46px;animation:sflspin 9s linear infinite}
+@keyframes sflspin{to{transform:rotate(360deg)}}
+.sfl-title{margin:6px 0 0;font:400 clamp(46px,13vw,80px)/1 "Young Serif",Georgia,serif;color:var(--sf-navy)}
+.sfl-sub{margin:0;font:600 12px/1 Karla,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--sf-navy)}
+.sfl-pill{margin-top:2px;padding:5px 20px 6px;border-radius:999px;background:var(--sf-signal);color:#fff;font:400 18px/1.2 "Young Serif",Georgia,serif;letter-spacing:.3em;text-indent:.3em}
+.sfl-dishes{display:flex;gap:18px;align-items:center;justify-content:center;margin-top:14px;height:44px}
+.sfl-dishes img{width:44px;height:auto;max-height:44px;object-fit:contain;transform:rotate(var(--r,0deg)) scale(.85);opacity:.22;filter:grayscale(1) drop-shadow(0 1px 2px #0003);transition:opacity .35s,transform .35s,filter .35s}
+.sfl-dishes img.on{opacity:1;transform:rotate(var(--r,0deg)) scale(1);filter:drop-shadow(0 2px 3px #0004)}
+.sfl-bar{width:min(260px,62vw);height:6px;margin-top:10px;border-radius:999px;background:var(--sf-sand);overflow:hidden}
+.sfl-bar i{display:block;height:100%;background:var(--sf-forest);transform:scaleX(0);transform-origin:left;transition:transform .25s ease-out}
+.sfl-msg{margin:0;font:400 14px/1.2 Karla,system-ui,sans-serif;letter-spacing:.04em;color:var(--sf-navy);opacity:.8}
+html[data-motion="reduced"] .sfl-star{animation:none}
+html[data-motion="reduced"] #sf-loader,html[data-motion="reduced"] .sfl-bar i,html[data-motion="reduced"] .sfl-dishes img{transition:none}
+@media (prefers-reduced-motion:reduce){html:not([data-motion]) .sfl-star{animation:none}}
+@media (forced-colors:active){.sfl-bar{border:1px solid CanvasText}.sfl-bar i{background:Highlight}}
+@media print{#sf-loader{display:none!important}}
