@@ -229,12 +229,6 @@ html[data-motion="reduced"] .nv-card{transition:none;transform:none}
 @media (forced-colors:active){.nv-in{border:1px solid CanvasText}}
 @media print{.nv-card{display:none}}
 
-/* ---- grain: the paper grain over every album page (dark specks only, no blend mode, so it costs nothing per frame). It is only requested once the loading screen is gone, so it never competes with the videos. ---- */
-body::after{content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:var(--sf-grain,.45);background-size:384px 384px}
-html:not(.sf-loading) body::after{background-image:url(/assets/images/slow-food/grain.webp);animation:sfgr 1s ease both}
-@keyframes sfgr{from{opacity:0}}
-html[data-motion="reduced"] body::after{animation:none}
-@media (forced-colors:active),(prefers-contrast:more),print{body::after{display:none}}
 /* ---- loading screen ---- */
 #sf-loader{position:fixed;inset:0;z-index:9990;display:none;align-items:center;justify-content:center;background:var(--sf-paper);transition:opacity .7s ease,visibility 0s linear .7s}
 html.sf-loading #sf-loader,#sf-loader.sfl-out{display:flex}
