@@ -1,3 +1,5 @@
+> **Migration complete (2026-12-02).** All pages of the Readymag project now live in this repo as hand-maintained pages, and the `preview/` copies this tool wrote were deleted. Don't re-run it for the slow-food, portfolio or case-study pages: the real pages have moved on and a run would not match them. Kept for reference only.
+
 # Readymag port
 
 Rebuilds the pages of the Readymag project behind hello.ct907.com as static pages on this site.

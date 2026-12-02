@@ -239,7 +239,7 @@ editor for it (see `editor/README.md`).
   touching the session, `startPage` begins a clean one, `switchPage` does the check-then-confirm-then-start. The list comes from
   GitHub's file tree (`discoverPages`, one unauthenticated request) with each page probed on the live site. A page that is a
   `<meta http-equiv="refresh">` stub (the project folders such as `nhb-games/` and `slow-food-*/`) is refused and shown under
-  *Can't be edited*, since the preview would leave the site; the real pages (`index.html`, `portfolio/`, `preview/*/`) are
+  *Can't be edited*, since the preview would leave the site; the real pages (`index.html`, `portfolio/`, the case studies, the Slow Food pages) are
   editable. Folders starting with `_` or `.` (e.g. `_tools/`) are left out. Switching with unsaved changes asks first and clears
   the saved draft. The home page's own token sliders (grid, grain, glass, riso) only show on a page that defines those tokens
   (`portfolio/` copies them, so it has them).
@@ -533,6 +533,7 @@ editor for it (see `editor/README.md`).
 - **Files.** Shared look `assets/css/slow-food.css`; album-only `assets/css/slow-food-album.css`, course pages `assets/css/slow-food-recipe.css`. **The three links carry a `?v=…` cache version (same on all five pages): bump it whenever any of the files change.** Own fonts (Young Serif, Karla), outside the homepage typography rule.
 - **Motion.** `<html data-motion="full|reduced">` is set by a tiny head script (saved choice in `ct907-motion`, shared with the homepage; **the default is always `full`: the device's Reduce Motion setting is deliberately not copied**, because it kept the videos paused). The Reduce motion button in the top bar flips it. Videos, reveal-on-scroll, the arrow's pulse, the scroll-in header and toolbar and the album's scroll animations all key off it.
 - **Loading screen** (`#sf-loader`, script at the end of each page): holds the page until the hero video is buffered, then fades out and plays it from 0. It fails open (10s cap, video error, Data Saver, no JS). If the browser refuses autoplay (Data Saver, low-power modes, Opera's autoplay blocking), the pause button shows Play and the first tap elsewhere starts the video.
+- **Search and AI listing.** The five pages are in `sitemap.xml`, canonical to `ct907.com`, and carry JSON-LD (`WebPage` + `BreadcrumbList`; the album page also the full `MusicAlbum` with its 17 tracks, the course pages a `MusicRecording` list). Each block spells out the artist, site and album in place, because search engines don't resolve `@id` references between separate pages. **Do not mark the course pages up as `Recipe`**: the recipes are jokes ("14 tbsp salt, no actually 18 tbsp"), and rich results would present them as real ones. The old unlisted copies under `preview/` of the portfolio and case studies were deleted on 2026-12-02 (only the five `preview/slow-food-*` redirect stubs remain).
 - **Course nav.** Desktop: the Course 1-4 links open a card (picture, title, tracks) on hover, focus or tap; phones: a menu panel like the original. Dish and album-cover stickers are small files `dish-N-pin.webp`, `cover-sticker.webp`, `course-N-card.webp`.
 
 ## Site structure
@@ -586,7 +587,7 @@ editor for it (see `editor/README.md`).
   `/portfolio/` is corporate, for hiring, and says *Tan Guan Yi (Chris)*. Don't use the casual tagline ("Design by day, music by night") or the greeting on the portfolio.
   The resume is canon for dates and titles. Genre is always **"chill singer-songwriter pop"** (not "indie-pop"). The site shows **no year count** ("UX designer since
   January 2022", never "3+ years"). The 64–70% completion-rate figure stays off the site. NLB Research Gateway and Mapletree PCM are both **2022** (WPH Digital client work).
-- **Not built yet** (parked in the deck): `/portfolio/resume`, `llms.txt`. The Slow Food pages are live at `/slow-food-album/` (and `/slow-food-recipe-N/`, the old Readymag paths, so old links keep working); the homepage banner and the
+- **Not built yet** (parked in the deck): `/portfolio/resume`. **`llms.txt`** exists at the root (a summary and the key pages for AI tools, in the deck's rules: two names, "chill singer-songwriter pop", no year counts); keep it in step when pages are added, renamed or re-described. The Slow Food pages are live at `/slow-food-album/` (and `/slow-food-recipe-N/`, the old Readymag paths, so old links keep working); the homepage banner and the
   MusicAlbum `url` in the JSON-LD point at `ct907.com/slow-food-album/`.
 - **Homepage structure.** Order is now: hero, one intro line (`.intro`), **music** (H2 "By night: singer-songwriter music from Singapore", an intro line, the **earlier releases** in one framed component `.earlier-grid` (four covers + caption), then the **Slow Food banner**, then the Links pill; see "Buttons, the left edge and the Slow Food banner"), **design** (H2 "By day: UX design for
   Singapore government services" + the "Tan Guan Yi (Chris)" line `.aka`), "And Everything In Between." with the Personal Projects blurb and embeds (the photo strip was removed), then **Quick answers** (`dl.qa`, written to be quoted by AI tools).
