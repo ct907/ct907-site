@@ -252,3 +252,7 @@ html[data-motion="reduced"] #sf-loader,html[data-motion="reduced"] .sfl-bar i,ht
 @media (prefers-reduced-motion:reduce){html:not([data-motion]) .sfl-star{animation:none}}
 @media (forced-colors:active){.sfl-bar{border:1px solid CanvasText}.sfl-bar i{background:Highlight}}
 @media print{#sf-loader{display:none!important}}
+
+.pause .ic-play{display:none}
+.pause[data-paused] .ic-play{display:block}
+.pause[data-paused] .ic-pause{display:none}
