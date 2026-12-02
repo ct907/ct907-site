@@ -561,21 +561,71 @@ function restore(i) {
 }
 const undo = () => { if (hIndex > 0) restore(hIndex - 1); };
 const redo = () => { if (hIndex < history.length - 1) restore(hIndex + 1); };
+let pageMarkSig = '';
 function afterChange() {
   q('#undo').disabled = hIndex <= 0; q('#redo').disabled = hIndex >= history.length - 1;
-  const n = summary().count; q('#count').textContent = n; q('#review').disabled = n === 0;
+  const here = summary().count, n = here + parkedTotal(); q('#count').textContent = n; q('#review').disabled = n === 0;
+  q('#review').title = parked.size ? `${n} changes on ${parked.size + (here ? 1 : 0)} pages, published together` : '';
+  const sig = JSON.stringify([here, [...parked].map(([p, x]) => [p, x.count])]); if (sig !== pageMarkSig) { pageMarkSig = sig; renderPageSelect(); }
   renderChanges();
 }
 
 /* ---------- draft (survives an accidental reload) ---------- */
 let pendingDraft = null;   // a saved draft we're offering to restore: don't overwrite it until the user decides
+function draftOf() {   // what a reload can bring back of the page being edited (style tweaks and text; not pictures, new layers or link changes, which hold files or markup)
+  const all = diffCss(baseline, state.css), ops = { set: all.set.filter((x) => !newLayerSel(x[1])), del: all.del.filter((x) => !newLayerSel(x[1])) };
+  if (!ops.set.length && !ops.del.length && !state.text.length && !(state.unanchored || []).length) return null;
+  return { path: settings.path, ops, text: state.text, originals: [...originals].filter(([el]) => el.isConnected).map(([el, v]) => [selectorFor(el), v]), fonts: state.fonts, anchors: state.anchors, unanchored: state.unanchored };
+}
 function saveDraft() {
   if (pendingDraft) return;
-  const all = diffCss(baseline, state.css), ops = { set: all.set.filter((x) => !newLayerSel(x[1])), del: all.del.filter((x) => !newLayerSel(x[1])) };
-  if (!ops.set.length && !ops.del.length && !state.text.length && !(state.unanchored || []).length) { lsDel(LS.draft); return; }
-  lsSet(LS.draft, JSON.stringify({ path: settings.path, ops, text: state.text, originals: [...originals].filter(([el]) => el.isConnected).map(([el, v]) => [selectorFor(el), v]), fonts: state.fonts, anchors: state.anchors, unanchored: state.unanchored }));
+  const d = draftOf(); if (!d) { lsDel(LS.draft); return; }
+  lsSet(LS.draft, JSON.stringify(d));
 }
-window.addEventListener('beforeunload', (e) => { if (summary().count) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', (e) => { if (summary().count || parked.size) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- changes on several pages, published in one pull request ----------
+   Switching page no longer drops the changes: the whole session of the page being left (its recorded changes, undo history, baseline and the file as
+   it was served) is PARKED in memory, and picked up again when that page is opened. Review & push then builds every page that has changes, one after
+   another (each page is shown in the preview while its edits are placed, because paths are measured on the preview), and puts them all in ONE commit
+   and ONE pull request. Limits, and what the editor does about them:
+   - Pictures, new layers and link changes live only in this tab's memory (they hold files or markup). A reload or closing the tab loses them, so the
+     editor warns when it parks a page that has some, and the browser's own leave-page warning covers the rest.
+   - Style tweaks and text edits are also copied to this browser's localStorage (PARKED_KEY) so a reload can offer them back, page by page. localStorage has
+     a small quota (about 5 MB, shared with the site): if a write fails the editor says so and asks the owner to publish first. */
+const PARKED_KEY = 'ct907-editor-parked';
+const parked = new Map();   // path -> { state, history, hIndex, baseline, source0, count, mem }
+const parkedStore = () => safeJSON(lsGet(PARKED_KEY), {}) || {};
+function lsSetChecked(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }
+let quotaWarned = false, memWarned = false, warnStamp = 0;   // warnStamp: when a warning toast was last shown, so a following 'Now editing' note doesn't cover it
+function persistParked() {   // write the style/text part of every parked page; returns false when the browser had no room
+  const all = parkedStore();   // keep what an earlier session left for pages not opened yet
+  for (const [p, sess] of parked) if (sess.draft) all[p] = sess.draft;
+  if (!Object.keys(all).length) { lsDel(PARKED_KEY); return true; }
+  const ok = lsSetChecked(PARKED_KEY, JSON.stringify(all));
+  if (!ok && !quotaWarned) { quotaWarned = true; warnStamp = Date.now(); toast('This browser has no room left to keep a copy of your changes across a reload. Publish them now (Review & push) so nothing is lost if the tab closes.', 9000, 'warn'); }
+  return ok;
+}
+const parkedTotal = () => { let n = 0; for (const x of parked.values()) n += x.count; return n; };
+function parkCurrent() {   // put the page being left away (or forget it when it has no changes)
+  const path = settings.path, n = summary().count;
+  if (!n) { parked.delete(path); persistParked(); return; }
+  const mem = state.images.length + state.layers.length + state.attrs.length;
+  parked.set(path, { state, history, hIndex, baseline, source0, count: n, mem, draft: draftOf() });
+  persistParked();
+  if (mem && !memWarned) { memWarned = true; warnStamp = Date.now(); toast(`Kept your ${n} change${n > 1 ? 's' : ''} on ${path}. Its pictures, new layers and link changes are held in this tab only: publish before you close or reload it.`, 8000, 'warn'); }
+}
+const takeParked = (path) => { const x = parked.get(path); parked.delete(path); return x || null; };
+let frameWaiters = [];
+const frameReady = () => new Promise((resolve, reject) => { const t = setTimeout(() => reject(new Error('The preview did not finish loading.')), 20000); frameWaiters.push(() => { clearTimeout(t); resolve(); }); });
+// Make `path` the page being edited: park the current one, resume the target's own session if it has one. `text` is the file as served now.
+async function enterPage(path, text, discardCurrent) {
+  if (discardCurrent) { parked.delete(settings.path); persistParked(); } else parkCurrent();
+  pendingDraft = null;
+  settings = Object.assign({}, settings, { path }); lsSet(LS.settings, JSON.stringify(settings));
+  const resume = takeParked(path), ready = frameReady();
+  startPage(text, resume); await ready;
+}
 
 /* ---------- stable anchors ----------
    A tweak is keyed on a selector. A position (:nth-child) or a class that other elements may share would silently point at the WRONG
@@ -1077,13 +1127,16 @@ async function fetchPage(path) {
   return { ok: true, text };
 }
 // Show a fetched page in the preview and start a clean editing session on it.
-function startPage(text) {
+function startPage(text, resume) {
   q('#empty').style.display = 'grid'; q('#empty').textContent = 'Loading…';
   source0 = text; fields = [];   // the old panel's fields must not sync against the new page while it loads
-  baseline = parseBlock(source0);
-  state = { css: clone(baseline), text: [], images: [], attrs: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], unanchored: [], fonts: [] }; originals.clear(); imgOrig.clear(); attrOrig.clear(); history = []; hIndex = -1; risoMem = {};
-  for (const a of assets.values()) URL.revokeObjectURL(a.url);
-  assets.clear(); push = null;
+  if (resume) { source0 = resume.source0; baseline = resume.baseline; state = resume.state; history = resume.history; hIndex = resume.hIndex; originals.clear(); imgOrig.clear(); attrOrig.clear(); risoMem = {}; push = null; }
+  else {
+    baseline = parseBlock(source0);
+    state = { css: clone(baseline), text: [], images: [], attrs: [], layers: [], removed: [], deleted: [], renames: [], anchors: [], unanchored: [], fonts: [] }; originals.clear(); imgOrig.clear(); attrOrig.clear(); history = []; hIndex = -1; risoMem = {};
+    if (!parked.size) { for (const a of assets.values()) URL.revokeObjectURL(a.url); assets.clear(); }   // pictures of a parked page are still needed
+    push = null;
+  }
   sel = null; selMore = []; hover = null; editing = null;
   pageInfo.set(settings.path, { state: 'ok' }); renderPageSelect();
   frame.src = new URL('../' + settings.path, location.href).href;
@@ -1119,8 +1172,10 @@ async function discoverPages() {
 function renderPageSelect() {
   const sel = q('#pageSel'), cur = settings.path;
   const why = { redirect: ' · redirects elsewhere', missing: ' · not on the site yet', error: ' · can’t be loaded' };
-  const items = (pageList.some((p) => p.path === cur) ? pageList : [{ path: cur, state: 'ok' }, ...pageList]).map((p) => (p.path === cur ? Object.assign({}, p, { state: 'ok' }) : p));
-  const opt = (p) => h('option', { value: p.path, text: p.path + (why[p.state] || ''), disabled: !!why[p.state] }), stuck = items.filter((p) => why[p.state]);
+  const base0 = [...pageList, ...[...parked.keys()].filter((k) => !pageList.some((p) => p.path === k)).map((path) => ({ path, state: 'ok' }))];
+  const items = (base0.some((p) => p.path === cur) ? base0 : [{ path: cur, state: 'ok' }, ...base0]).map((p) => (p.path === cur ? Object.assign({}, p, { state: 'ok' }) : p));
+  const pend = (p) => { let n = 0; try { n = p === cur ? summary().count : (parked.get(p) || {}).count || 0; } catch {} return n ? ` ● ${n} unsaved` : ''; };
+  const opt = (p) => h('option', { value: p.path, text: p.path + pend(p.path) + (why[p.state] || ''), disabled: !!why[p.state] }), stuck = items.filter((p) => why[p.state]);
   sel.replaceChildren(...items.filter((p) => !why[p.state]).map(opt), ...(stuck.length ? [h('optgroup', { label: `Can’t be edited (${stuck.length})` }, ...stuck.map(opt))] : []), h('option', { value: '__other', text: 'Another page…' }));
   sel.value = cur; document.title = 'Page editor · ' + cur;
 }
@@ -1137,11 +1192,10 @@ async function switchPage(raw) {
   if (path === settings.path) return true;
   const got = await fetchPage(path);
   if (!got.ok) { pageInfo.set(path, { state: got.kind, to: got.to }); toast(got.message, 6500, 'err'); renderPageSelect(); return false; }
-  const n = summary().count;
-  if (n && !(await confirmDialog(`Switch to ${path}?`, `You have ${n} unsaved change${n > 1 ? 's' : ''} on ${settings.path}. Switching drops ${n > 1 ? 'them' : 'it'}: push ${n > 1 ? 'them' : 'it'} first (Review & push) to keep ${n > 1 ? 'them' : 'it'}.`, 'Discard and switch'))) { renderPageSelect(); return false; }
-  lsDel(LS.draft); pendingDraft = null;
-  settings = Object.assign({}, settings, { path }); lsSet(LS.settings, JSON.stringify(settings));
-  startPage(got.text); toast(`Now editing ${path}.`, 1800);
+  const had = summary().count, from = settings.path;
+  try { await enterPage(path, got.text); } catch (err) { toast(err.message, 5000, 'err'); return false; }
+  const back = parked.has(from) ? ` Your ${had} change${had > 1 ? 's' : ''} on ${from} ${had > 1 ? 'are' : 'is'} kept: Review & push publishes every page together.` : '';
+  if (!pendingDraft && Date.now() - warnStamp > 3000) toast(`Now editing ${path}.${back}`, back ? 6500 : 1800);   // not over a restore offer or a warning
   return true;
 }
 function openOtherPage() { const d = q('#dlgPage'); q('#pPath').value = ''; d.showModal(); q('#pPath').focus(); }
@@ -1177,8 +1231,8 @@ function onFrameLoad() {
   for (const s of doc.querySelectorAll('style')) if (BLOCK_RE.test(s.textContent)) s.textContent = stripBlock(s.textContent);
   guarded = scanGuarded(); pageFonts = scanPageFonts(); push = null;
   // Read any saved draft BEFORE the first commit (an empty state would otherwise erase it).
-  const draft = safeJSON(lsGet(LS.draft), null);
-  const hasDraft = draft && draft.path === settings.path && history.length === 0 && (draft.ops.set.length || draft.ops.del.length || draft.text.length);
+  const draft = [safeJSON(lsGet(LS.draft), null), parkedStore()[settings.path]].find((d) => d && d.path === settings.path && d.ops && (d.ops.set.length || d.ops.del.length || d.text.length)) || null;
+  const hasDraft = !!draft && history.length === 0;
   if (hasDraft) pendingDraft = draft;
   buildOverlay(); bindFrameEvents(); win.addEventListener('message', onFrameMessage);
   // After a Reload of the preview the elements are new objects: find the ones recorded text edits and picture swaps belong to again.
@@ -1190,6 +1244,7 @@ function onFrameLoad() {
   renderLive(); tokBase = {}; for (const n of [...Object.keys(INKS), '--grain', ...RISO.map((r) => r.name), ...RISO_TOKENS, ...RISO_BLUR.map(([n]) => n), '--riso-duo-blur', ...PHOTO_TOKENS, ...SHADE_TOKENS, ...BLURS.map((b) => b.name)]) tokBase[n] = tokenValue(n);
   commit(); layoutFrame(); buildPanel();
   if (hasDraft) offerDraft(draft); else offerHealth();
+  for (const w of frameWaiters.splice(0)) w();
 }
 // A notice at load when some tweaks no longer fit the page (the panel's Tweak health section has the details and the buttons).
 function offerHealth() {
@@ -1205,6 +1260,7 @@ function openHealth() {
   if (sel) clearSel();
   setTimeout(() => { const d = [...panel.querySelectorAll(':scope > details')].find((x) => /Tweak health/.test(x.querySelector('summary').textContent)); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }, 60);
 }
+function dropStoredDraft(path) { const st = parkedStore(); if (path in st) { delete st[path]; if (Object.keys(st).length) lsSet(PARKED_KEY, JSON.stringify(st)); else lsDel(PARKED_KEY); } }
 function offerDraft(d) {
   const n = d.ops.set.length + d.ops.del.length + d.text.length + (d.unanchored || []).length;
   const t = q('#toast'); clearTimeout(toastTimer);
@@ -1213,9 +1269,9 @@ function offerDraft(d) {
       pendingDraft = null;
       state.anchors = d.anchors || []; state.unanchored = d.unanchored || []; syncAnchors();
       state.css = applyOps(baseline, d.ops); state.text = d.text; state.fonts = d.fonts || []; for (const [k, v] of d.originals) { const el = safeQuery(k); if (el) originals.set(el, v); }
-      renderLive(); commit(); t.classList.remove('on'); toast('Restored.', 1800);
+      renderLive(); commit(); t.classList.remove('on'); dropStoredDraft(d.path); toast('Restored.', 1800);
     } }),
-    h('button', { text: 'Discard', onclick: () => { pendingDraft = null; lsDel(LS.draft); t.classList.remove('on'); } }));
+    h('button', { text: 'Discard', onclick: () => { pendingDraft = null; lsDel(LS.draft); dropStoredDraft(d.path); t.classList.remove('on'); } }));
   t.classList.add('on');
 }
 
@@ -3785,6 +3841,98 @@ async function pushChanges(title, statusEl, built0) {
   } catch (err) { set(ghHelp(err), 'err'); return null; }
 }
 
+/* ---------- review and push across pages ---------- */
+function describeSession(sess) {   // counts for the page being edited (sess null) or a parked one, without disturbing the session
+  const keep = [state, baseline, source0];
+  if (sess) [state, baseline, source0] = [sess.state, sess.baseline, sess.source0];
+  try { const s = summary(); return { count: s.count, style: s.rows.length, text: s.text.length, images: s.images.length, attrs: s.attrs.length, layers: s.layers.length + s.removed.length, deleted: s.deleted.length }; }
+  finally { [state, baseline, source0] = keep; }
+}
+function openReviewAll() {
+  if (!token) { toast('Add your GitHub token first.', 2600, 'warn'); openSettings(); return; }
+  const pages = [];
+  if (summary().count) pages.push([settings.path, describeSession(null), false]);
+  for (const [p, sess] of parked) pages.push([p, describeSession(sess), !!sess.mem]);
+  const total = pages.reduce((n, x) => n + x[1].count, 0);
+  const body = q('#reviewBody'), foot = q('#reviewFoot'), dlg = q('#dlgReview');
+  const status = h('div', { style: 'margin-right:auto;min-height:1.4em;max-width:60%' });
+  const title = h('input', { type: 'text', value: `Editor tweaks: ${total} change${total > 1 ? 's' : ''} on ${pages.length} page${pages.length > 1 ? 's' : ''}`, 'aria-label': 'Pull request title' });
+  const bits = (c) => [c.style && `${c.style} style`, c.text && `${c.text} text`, c.images && `${c.images} picture${c.images > 1 ? 's' : ''}`, c.attrs && `${c.attrs} link/attribute`, c.layers && `${c.layers} layer`, c.deleted && `${c.deleted} deletion${c.deleted > 1 ? 's' : ''}`].filter(Boolean).join(', ');
+  const memPages = pages.filter((x) => x[2]).map((x) => x[0]);
+  body.replaceChildren(...[
+    h('label', { class: 'row', style: 'grid-template-columns:90px 1fr' }, 'PR title', title),
+    h('p', { class: 'note', text: `One branch will be created from ${settings.owner}/${settings.repo}@${settings.base}, with ONE pull request that changes ${pages.length} page${pages.length > 1 ? 's' : ''}. Each page is opened in the preview for a moment while its edits are placed.` }),
+    h('div', { class: 'sub', text: 'Pages with changes' }),
+    h('ul', {}, pages.map(([p, c]) => h('li', {}, h('code', { text: p }), ` (${c.count}): ${bits(c)}`))),
+    memPages.length ? h('p', { class: 'warn', text: `Pictures, new layers or link changes on ${memPages.join(', ')} exist only in this browser tab. If you close or reload it before publishing they are lost, so publish now.` }) : null,
+    h('p', { class: 'muted', text: 'Details of each page’s changes are in the pull request description. To review one page in detail first, open it from the Page menu.' }),
+  ].filter(Boolean));
+  const go = h('button', { class: 'primary', type: 'button', text: 'Create pull request' });
+  go.addEventListener('click', async () => {
+    go.disabled = true; const res = await pushAll(title.value.trim() || 'Editor tweaks', status);
+    if (res) {
+      status.replaceChildren(h('span', { class: 'ok', text: `Pull request created (${res.pages.length} page${res.pages.length > 1 ? 's' : ''}): ` }), h('a', { href: res.url, target: '_blank', rel: 'noopener noreferrer', text: `#${res.number}` }), ...(res.skipped.length ? [h('span', { class: 'warn', text: ` Not changed (listed in the description): ${res.skipped.join(', ')}.` })] : []));
+      lsDel(LS.draft); go.replaceWith(h('button', { type: 'button', class: 'primary', text: 'Open on GitHub', onclick: () => window.open(res.url, '_blank', 'noopener') }));
+    } else go.disabled = false;
+  });
+  foot.replaceChildren(status, h('button', { type: 'button', text: 'Close', onclick: () => dlg.close() }), go);
+  dlg.showModal();
+}
+async function pushAll(title, statusEl) {
+  const set = (m, kind = '') => statusEl.replaceChildren(h('span', { class: kind, text: m })), home = settings.path; let done = [];
+  try {
+    set('Checking the repository…');
+    await gh('GET', repoPath());
+    const ref = await gh('GET', `${repoPath()}/git/ref/heads/${encodeURIComponent(settings.base)}`), baseSha = ref.object.sha;
+    const paths = [...(summary().count ? [settings.path] : []), ...parked.keys()], results = [];
+    for (const path of paths) {
+      if (path !== settings.path) { set(`Opening ${path}…`); const got = await fetchPage(path); if (!got.ok) throw new Error(got.message); await enterPage(path, got.text); }
+      set(`Reading ${path} from ${settings.base}…`);
+      const file = await gh('GET', `${repoPath()}/contents/${encPath(path)}?ref=${encodeURIComponent(baseSha)}`), remote = b64decode(file.content);
+      results.push({ path, remote, built: buildNewSource(remote), s: summary() });
+    }
+    const changed = results.filter((r) => r.built.src !== r.remote), skipped = results.filter((r) => r.built.src === r.remote).map((r) => r.path);
+    if (!changed.length) { set(`Couldn't place the changes on any page: the original text or picture addresses aren't found exactly once on ${settings.base} (the pages may have changed since you opened the editor). Nothing was pushed. Reload the editor and try again.`, 'warn'); return null; }
+    const uploads = new Map();
+    for (const r of changed) {
+      for (const e of r.built.imgApplied) { const a = assets.get(e.path); if (a) uploads.set(e.path, a); }
+      for (const l of r.built.layersPlaced) { if (l.kind === 'image') { const a = assets.get(l.path); if (a) uploads.set(l.path, a); } for (const pth of l.assets || []) { const a = assets.get(pth); if (a) uploads.set(pth, a); } }
+    }
+    set('Reading the base commit…');
+    const baseCommit = await gh('GET', `${repoPath()}/git/commits/${baseSha}`), entries = []; let n = 0;
+    for (const [path, a] of uploads) {
+      set(`Uploading image ${++n} of ${uploads.size}…`);
+      const blob = await gh('POST', `${repoPath()}/git/blobs`, { content: await blobToBase64(a.blob), encoding: 'base64' });
+      entries.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
+    }
+    for (const r of changed) entries.push({ path: r.path, mode: '100644', type: 'blob', content: r.built.src });
+    set('Writing the commit…');
+    const tree = await gh('POST', `${repoPath()}/git/trees`, { base_tree: baseCommit.tree.sha, tree: entries });
+    const tail = 'The style changes are in one managed block at the end of each page’s `<style>`, between the “editor tweaks” marker comments. They use `!important` so they always win; fold them into the main CSS whenever convenient.';
+    const section = (r) => [`## \`${r.path}\``, ...prBody(r.s, r.built).split('\n').slice(2).filter((l) => !l.startsWith('The style changes are in one managed block'))].join('\n');
+    const bodyText = ['Visual tweaks made with the page editor (`/editor/`), across several pages in one pull request.', '', ...changed.map(section).flatMap((x) => [x, '']), ...(skipped.length ? [`**Pages whose changes could not be placed automatically:** ${skipped.map((p) => `\`${p}\``).join(', ')} (see the lists above).`, ''] : []), tail].join('\n');
+    const message = `${title}\n\nPages: ${changed.map((r) => r.path).join(', ')}`;
+    const commitObj = await gh('POST', `${repoPath()}/git/commits`, { message, tree: tree.sha, parents: [baseSha] });
+    set('Creating the branch…');
+    const d = new Date(), p2 = (x) => String(x).padStart(2, '0');
+    const branch = `editor/tweaks-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
+    await gh('POST', `${repoPath()}/git/refs`, { ref: 'refs/heads/' + branch, sha: commitObj.sha });
+    set('Opening the pull request…');
+    const pr = await gh('POST', `${repoPath()}/pulls`, { title, head: branch, base: settings.base, body: bodyText });
+    done = changed.map((r) => r.path);   // published: their kept sessions are finished (cleared below, once the editor is back on the page it started on)
+    return { url: pr.html_url, number: pr.number, branch, pages: changed.map((r) => r.path), skipped };
+  } catch (err) { set(err && err.status ? ghHelp(err) : (err && err.message) || String(err), 'err'); return null; }
+  finally {
+    // Back to the page the owner was on. Published pages start clean (their kept sessions are dropped), the others keep theirs.
+    try {
+      const was = settings.path, curDone = done.includes(was);
+      for (const p of done) if (p !== was) parked.delete(p);
+      if (was !== home) { const got = await fetchPage(home); if (got.ok) await enterPage(home, got.text, curDone); }
+    } catch {}
+    for (const p of done) { parked.delete(p); dropStoredDraft(p); } persistParked();
+  }
+}
+
 /* ---------- dialogs ---------- */
 function openSettings() {
   q('#sOwner').value = settings.owner; q('#sRepo').value = settings.repo; q('#sBase').value = settings.base; q('#sPath').value = settings.path;
@@ -3801,6 +3949,7 @@ q('#fSettings').addEventListener('submit', (e) => {
   if (want !== prevPath) switchPage(want); else toast('Settings saved.', 1600);
 });
 function openReview() {
+  if (parked.size) { openReviewAll(); return; }
   const s = summary(); if (!s.count) return;
   if (!token) { toast('Add your GitHub token first.', 2600, 'warn'); openSettings(); return; }
   const built = buildNewSource(source0);   // preview against the page as served; the real push re-reads the file from GitHub
@@ -3857,7 +4006,16 @@ frame.addEventListener('load', onFrameLoad);
 // A file dropped anywhere else would make the browser leave the editor and open the file: don't let it.
 window.addEventListener('dragover', (e) => e.preventDefault()); window.addEventListener('drop', (e) => e.preventDefault());
 window.addEventListener('resize', () => { layoutFrame(); updateOverlay(); });
-layoutFrame(); renderPageSelect(); loadPage().then(discoverPages);
+function offerStored() {   // changes a reload left behind on pages other than the one now open
+  const st = parkedStore(), others = Object.keys(st).filter((p) => p !== settings.path);
+  if (!others.length || pendingDraft) return;
+  const t = q('#toast'); clearTimeout(toastTimer);
+  t.replaceChildren(h('span', { text: `Unsaved changes from last time are still kept for ${others.join(', ')}. Open the page from the Page menu to restore them.` }),
+    h('button', { text: 'Discard them', onclick: () => { lsDel(PARKED_KEY); t.classList.remove('on'); } }),
+    h('button', { class: 'primary', text: 'OK', onclick: () => t.classList.remove('on') }));
+  t.classList.add('on');
+}
+layoutFrame(); renderPageSelect(); loadPage().then(discoverPages).then(() => setTimeout(offerStored, 1500));
 
 // handy for debugging and for the automated tests
 window.__editor = { projectPalette, get anchorsEnabled() { return anchorsEnabled; }, set anchorsEnabled(v) { anchorsEnabled = !!v; }, appScopes, scopeFor, findTweak, putTweak, peelTweak, tweakKind, useAtAllSizes, get applyTo() { return applyTo; }, set applyTo(v) { applyTo = v; updatePill(); }, scanHealth, unusedAnchors, applyTheme, get previewTheme() { return previewTheme; }, set previewTheme(v) { previewTheme = v; applyTheme(); }, removeUnusedAnchors, pendingUnanchor, anchorFragile, layoutSnapshot, layoutDiff, ensureAnchors, applyAnchors, renderLive, commit, switchPage, discoverPages, fetchPage, normPage, redirectOf, get pageList() { return pageList; }, get state() { return state; }, get baseline() { return baseline; }, selectorFor, select: (e, reveal) => select(e, reveal), setWidth, scopeKey, undo, redo, summary, blockText, cssText, parseBlock, parseRules, replaceBlock, stripBlock, diffCss, applyOps, applyTextEdits, applyImageEdits, applyAttrEdits, setAttrInTag, setAttr, setTextHtml, refreshClone, parseEmbedUrl, addEmbed, fitInstagram, setEmbedPhoto, removeEmbedPhoto, setPhotoMode, embedHtml, igHeights, applyFonts, applyCustom, safeCssValue, qInfo, gfQ, GFONTS, loadCustomFont, ensureFont, get pageFonts() { return pageFonts; }, indexHtml, placeInFlow, placeDecor, removeLayerFromSource, addLayer, addImageLayer, deleteLayer, layerOf, layerClass, pathOf, liveAt, containerFor, buildNewSource, ensurePush, pushTo, pageLen, replaceImage, prepareImage, assets, inkAlpha, inkFor, tokScope, get guarded() { return guarded; }, get doc() { return doc; }, get sel() { return sel; }, get selMore() { return selMore; }, targets, selectMany, clearSel, toggleSel, deleteSelection, duplicateSelection, restoreDeleted, get history() { return history; }, setToken: (t) => { token = t; }, settings: () => settings };
