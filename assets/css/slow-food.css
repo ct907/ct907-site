@@ -17,10 +17,14 @@ a{color:inherit}
 .pill{display:inline-flex;align-items:center;border-radius:999px;background:var(--sf-sand);color:var(--sf-navy);text-decoration:none}
 .topbar{position:fixed;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;z-index:50;pointer-events:none}.topbar>*{pointer-events:auto}
 html{scroll-padding-top:84px}
-.home{gap:8px;padding:0 18px;min-height:44px;font-weight:700;font-size:17px}
+.home{position:relative;gap:8px;padding:0 18px;min-height:44px;font-weight:700;font-size:21px;white-space:nowrap}
+.home .pin{position:absolute;right:-24px;top:-8px;width:38px;height:38px;object-fit:cover;border:2px solid #fff;border-radius:3px;box-shadow:0 2px 5px #0005;transform:rotate(-9deg);pointer-events:none}
 .navwrap{padding:0 6px;gap:2px;min-height:44px}
-.navlink{font-family:var(--sf-sans);font-weight:500;font-size:15px;color:var(--sf-navy);text-decoration:none;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px}
+.navlink{position:relative;font-family:var(--sf-sans);font-weight:500;font-size:17px;color:var(--sf-navy);text-decoration:none;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px}
 .navlink:hover,.navlink[aria-current]{text-decoration:underline;text-underline-offset:4px}
+/* the dish cut-outs pinned on the course links like stickers */
+.navlink .dpin{position:absolute;right:-12px;top:-9px;width:var(--pw,30px);height:auto;transform:rotate(var(--pr,8deg));filter:drop-shadow(0 1px 2px #0006);pointer-events:none}
+.navlink:nth-child(1) .dpin{--pw:26px;--pr:9deg}.navlink:nth-child(2) .dpin{--pw:34px;--pr:-11deg}.navlink:nth-child(3) .dpin{--pw:25px;--pr:7deg}.navlink:nth-child(4) .dpin{--pw:34px;--pr:-8deg}
 .coursemenu{display:none;position:relative}
 .coursemenu summary{list-style:none;cursor:pointer;gap:8px;padding:0 18px;min-height:44px;font-weight:600;font-size:15px;font-family:var(--sf-sans)}
 .coursemenu summary::-webkit-details-marker{display:none}
