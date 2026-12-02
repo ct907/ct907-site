@@ -10,7 +10,7 @@
 <meta property="og:type" content="music.album"><meta property="og:site_name" content="Chris Tan"><meta property="og:title" content="Course 1: Coffee Choco Crunchy Bites with Kopi O Kosong+++ | Slow Food | Chris Tan"><meta property="og:description" content="Course 1 of Slow Food, a 4-course album by Chris Tan: the recipe for Coffee Choco Crunchy Bites with Kopi O Kosong+++, with lyrics for tracks 2, 3, 4."><meta property="og:url" content="https://hello.ct907.com/slow-food-recipe-1/"><meta property="og:image" content="https://ct907.com/assets/images/slow-food-banner-poster.webp"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f1e8e4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..800&family=Josefin+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/css/slow-food.css?v=20261202a">
+<link rel="stylesheet" href="/assets/css/slow-food.css?v=20261202c">
 </head>
 <body class="recipe">
 <a class="skip" href="#main">Skip to content</a>
@@ -25,7 +25,8 @@
 <footer class="foot"><div><span>Slow Food Album · 2025</span><a href="https://ct907.com/">ct907.com</a><span>Chris Tan</span></div></footer>
 <script>
 document.documentElement.classList.add('js');
-(function(){var els=document.querySelectorAll('.rv');if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
+(function(){var pl=document.querySelector('video[data-loop]');if(pl&&matchMedia('(prefers-reduced-motion: reduce)').matches){pl.removeAttribute('autoplay');pl.pause()}
+var els=document.querySelectorAll('.rv');if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
 els.forEach(function(e,i){e.style.transitionDelay=(Math.min(i%4,3)*60)+'ms';io.observe(e)});
 var v=document.querySelector('video[data-hero]'),b=document.querySelector('.pause');
