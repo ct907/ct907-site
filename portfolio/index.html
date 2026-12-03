@@ -647,6 +647,13 @@
       main p a, main li a { font-size: 1.2245rem; font-weight: 600; }
       .copy .kicker, .label { font-size: .918rem; line-height: 1; font-weight: 700; }
     }
+    /* The two toggles at the homepage's size (its editor tweaks: .7143rem text on both, and on phones a fixed 1.71rem / 1.64rem height). Without this the phone rule above
+       (16px text on every button) made them a third bigger than on the homepage and the row took four fifths of the screen width. */
+    #motion-toggle, #theme-toggle { font-size: .7143rem !important; }
+    @media (max-width: 720px) {
+      #motion-toggle { height: 1.7143rem !important; }
+      #theme-toggle { height: 1.6429rem !important; }
+    }
   </style>
 </head>
 <body>
