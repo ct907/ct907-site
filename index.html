@@ -892,29 +892,25 @@
        The whole thing is dark whatever the theme, because the video is. The text sits on a left-to-right scrim; the two buttons are the usual pills,
        recoloured for a dark ground. On phones the video goes on top and the text below it (a scrim over a small video would hide it). */
     .banner {
-      position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end;
-      min-height: 34rem; margin: 1.8rem 0 0; border: 1px solid var(--btn-ink-c); border-radius: 1.1rem;
+      position: relative; isolation: isolate; overflow: hidden; display: block;
+      margin: 1.8rem 0 0; border: 1px solid var(--btn-ink-c); border-radius: 1.1rem;
       background: #15110e; color: #fff;
     }
-    .banner-media { position: absolute; inset: 0; }
-    .banner-video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-    .banner::before {
-      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      background: linear-gradient(0deg, rgba(14,10,8,.96) 0%, rgba(14,10,8,.92) 38%, rgba(14,10,8,.6) 56%, rgba(14,10,8,0) 80%);
-    }
-    .banner-body { padding: 2rem 2.2rem; max-width: 36rem; }   /* at the bottom of the card, on the gradient, so the text never covers the picture */
-    .banner .banner-kicker { margin: 0 0 .7rem; font: 500 .72rem/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: #ffc9a0 !important; }
-    .banner h3 { margin: 0 0 .8rem; font: 600 clamp(1.8rem, 3.4vw, 2.5rem)/1.12 var(--display); letter-spacing: -.01em; color: #fff; text-wrap: balance; }
+    /* A clean cut: the picture or video on top, the text on a solid dark panel below it (no gradient, nothing over the picture). */
+    .banner-media { position: relative; overflow: hidden; aspect-ratio: 21 / 9; }
+    .banner-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .banner-body { padding: 1.2rem 1.5rem 1.4rem; }
+    .banner .banner-kicker { margin: 0 0 .5rem; font: 500 .72rem/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: #ffc9a0 !important; }
+    .banner h3 { margin: 0 0 .6rem; font: 600 clamp(1.5rem, 2.6vw, 2rem)/1.15 var(--display); letter-spacing: -.01em; color: #fff; text-wrap: balance; }
     :root .banner h3 { text-shadow: none; }   /* no flat riso plates on a dark picture */
-    .banner .banner-copy { margin: 0 0 1.3rem; font-size: .95rem; line-height: 1.6; color: rgba(255,255,255,.9) !important; }
+    .banner .banner-copy { margin: 0 0 1.1rem; max-width: 46rem; font-size: .95rem; line-height: 1.6; color: rgba(255,255,255,.9) !important; }
     .banner-cta { display: flex; flex-wrap: wrap; gap: .6rem .8rem; }
     .banner .arrow-link { color: #fff !important; border-color: rgba(255,255,255,.6); --fill: rgb(255 129 3 / .4); }
     .banner .arrow-link::after { display: none; }
     :root .banner .arrow-link.glass:is(:hover, :focus-visible) { --fill: rgb(255 253 248 / .95); color: #3c341e !important; }   /* beats the liquid-mode hover rule, which would leave the plate see-through over the video */
     /* The UX banner is the same card as the Slow Food one, with a picture instead of the video. It spans both columns of .ux (the text and the collage). */
-    .banner--ux { grid-column: 1 / -1; min-height: 36rem; margin-top: 1.4rem; }
-    .banner-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-    @media (max-width: 720px) { .banner-img { position: static; z-index: auto; aspect-ratio: 16 / 9; } }
+    .banner--ux { grid-column: 1 / -1; margin-top: 1.4rem; }
+    .banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
     .banner-pause {
       position: absolute; right: .9rem; bottom: .9rem; z-index: 2; width: 2.6rem; height: 2.6rem; padding: 0; display: grid; place-items: center;
       border: 1px solid rgba(255,255,255,.6); border-radius: 50%; background: rgba(14,10,8,.55); color: #fff; cursor: pointer;
@@ -925,10 +921,8 @@
     .banner-pause:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     :root:not(.js) .banner-pause { display: none; }
     @media (max-width: 720px) {
-      .banner { display: block; min-height: 0; }
-      .banner-media { position: relative; inset: auto; aspect-ratio: 16 / 9; }
-      .banner::before { display: none; }
-      .banner-body { max-width: none; padding: 1.3rem 1.2rem 1.5rem; }
+      .banner-media { aspect-ratio: 16 / 9; }
+      .banner-body { padding: 1rem 1.1rem 1.2rem; }
     }
     @media (forced-colors: active) { .banner { border-color: CanvasText; } .banner-pause { border-color: ButtonText; background: ButtonFace; color: ButtonText; } }
 
