@@ -12,6 +12,9 @@ body.album{--a-head:'Young Serif',Georgia,serif;--a-body:'Karla',system-ui,sans-
 .album .ticket img{filter:none}
 .album .ctarow{margin-top:-24px}
 .album .cta{font-family:var(--a-head);font-weight:400}
+/* The album art sits inside the green button, at its right end, like a banner thumbnail (it used to be pinned to the logo at the top left). */
+.cta-t{text-align:left}
+.cta-art{flex:none;width:34px;height:34px;margin:0 -10px 0 4px;object-fit:cover;border:2px solid #fff;border-radius:3px;box-shadow:0 2px 5px #0005;transform:rotate(-6deg);pointer-events:none}
 .chev{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);color:#f4ccb2;z-index:2;pointer-events:none;animation:chev 1.8s var(--ease) infinite}
 @keyframes chev{0%,100%{transform:translate(-50%,0);opacity:.9}50%{transform:translate(-50%,8px);opacity:.5}}
 html[data-motion="reduced"] .chev{animation:none}
@@ -166,6 +169,9 @@ body.album{background:#f7f2ef}
 .album .cta{box-sizing:border-box;width:fit-content;min-width:calc(305*var(--u));max-width:92vw;height:auto;min-height:calc(45*var(--u));padding:calc(9*var(--u)) calc(20*var(--u));justify-content:center;gap:calc(14*var(--u));font-size:calc(16.6*var(--u));line-height:1.25;text-align:center;text-wrap:balance;background:#3b503d}
 .album .cta svg{flex:none}
 .album .cta svg{width:calc(12*var(--u));height:auto}
+.album .cta{gap:calc(8*var(--u))}
+.album .cta-t{flex:1 1 auto;text-align:left;text-wrap:pretty}
+.album .cta-art{width:calc(36*var(--u));height:calc(36*var(--u));margin:calc(-2*var(--u)) calc(-8*var(--u)) calc(-2*var(--u)) 0}
 /* lead */
 .a-intro{display:block;max-width:calc(360*var(--u));margin:0 auto;padding:calc(12*var(--u)) 0 0}
 .a-lead{background:#cac2bf;border-radius:calc(24*var(--u));padding:calc(22*var(--u)) calc(20*var(--u)) calc(24*var(--u)) calc(15*var(--u));min-height:0}
