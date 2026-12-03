@@ -116,3 +116,46 @@ html[data-motion="reduced"] .jump a img{transition:none}
  .jump a:hover img{transform:translateY(-50%)}
 }
 @media (max-width:420px){body.recipe .home .star{display:none}body.recipe .home{padding:0 16px}}
+
+/* Expandable toolbar (assets/js/slow-food-jump.js).
+   Desktop: the bar is as it was, with an "All songs" button at its right that opens a panel of every song of every course; "Back" closes it.
+   Phones: the bar is one "Jump To Lyrics" button; it opens a vertical stack of this course's songs with their stickers (with a close button and an
+   "All songs" button that swaps the stack for the all-songs list, and a Back button that returns). The song the reader is in is marked .on. */
+.jx-b{display:inline-flex;align-items:center;gap:8px;flex:none;height:36px;padding:0 16px;border:2px solid #fdf6e8;border-radius:999px;background:none;color:#fff;font:400 15px/1 var(--body);cursor:pointer;white-space:nowrap}
+.jx-b:hover,.jx-x:hover{background:#fff2}
+.jx-b:focus-visible,.jx-x:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.jx-b svg{width:12px;height:auto}
+.jump .jx-lyrics{display:none}
+.jump[data-open] .jx-chev{transform:rotate(180deg)}
+.jx-chev{transition:transform .2s}
+.jump a.on,.jx-panel a.on{background:color-mix(in srgb,var(--tb) 72%,#000);color:#fff;box-shadow:0 0 0 2px #fdf6e8}
+.jx-panel{position:fixed;left:50%;bottom:66px;translate:-50% 0;z-index:39;box-sizing:border-box;width:min(660px,calc(100vw - 16px));max-height:calc(100vh - 150px);max-height:calc(100svh - 150px);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 12px;border-radius:18px;background:var(--tb);color:#fff;box-shadow:0 -4px 18px #0004}
+.jx-panel[hidden],.jx-v[hidden]{display:none}
+.jx-hd{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.jx-h{margin:0;flex:1;font:400 19px/1.1 var(--head)}
+.jx-x,.jx-back{flex:none;display:inline-flex;align-items:center;justify-content:center;height:34px;border:2px solid #fdf6e8;border-radius:999px;background:none;color:#fff;font:400 14.5px/1 var(--body);cursor:pointer;padding:0 14px;gap:6px}
+.jx-x{width:34px;padding:0}.jx-x svg{width:14px;height:14px}
+.jx-x:hover,.jx-back:hover{background:#fff2}
+.jx-c{padding:10px 0 12px;border-top:1px solid #fff3}
+.jx-t{display:block;margin:0 0 8px;color:#fff;font:400 15px/1.3 var(--body);text-decoration:none;opacity:.82}
+.jx-t:hover,.jx-t:focus-visible{opacity:1;text-decoration:underline}
+.jx-now .jx-t{opacity:1;font-weight:600}
+.jx-l{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.jx-l a{display:block;padding:9px 16px;border-radius:999px;background:#fdf6e8;color:#3a3a2a;font:400 14.5px/1 var(--body);text-decoration:none;white-space:nowrap}
+.jx-l a:hover,.jx-l a:focus-visible{background:#fff}
+.jx-stack{list-style:none;margin:8px 0 12px;padding:0;display:flex;flex-direction:column;gap:12px}
+.jx-stack a{position:relative;display:flex;align-items:center;height:48px;box-sizing:border-box;padding:0 84px 0 20px;border-radius:999px;background:#fdf6e8;color:#3a3a2a;font:400 16px/1 var(--body);text-decoration:none}
+.jx-stack a:hover,.jx-stack a:focus-visible{background:#fff}
+.jx-stack a.on:hover{background:color-mix(in srgb,var(--tb) 72%,#000)}
+.jx-stack img{position:absolute;right:10px;top:50%;translate:0 -50%;height:40px;width:auto;max-width:76px;object-fit:contain;filter:drop-shadow(0 2px 3px #0003);pointer-events:none}
+.jx-other{width:100%;height:48px;box-sizing:border-box;justify-content:center;padding:0 20px;border-radius:999px;font:400 16px/1 var(--body)}
+html[data-motion="reduced"] .jx-chev{transition:none}
+@media (prefers-reduced-motion:reduce){html:not([data-motion]) .jx-chev{transition:none}}
+@media (max-width:900px){
+ .jump{overflow:visible;justify-content:center}
+ .jump .jl,.jump .jx-all{display:none}
+ .jump.jx-on > a{display:none}
+ .jump .jx-lyrics{display:inline-flex;height:38px;font:400 17px/1 var(--head);padding:0 20px}
+ .jx-lyrics svg:first-child{width:18px}
+ .jx-panel{bottom:58px;width:calc(100vw - 16px)}
+}
