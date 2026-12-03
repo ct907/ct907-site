@@ -41,7 +41,7 @@
     var a = el('a', 'jx-t', title.textContent); a.href = title.getAttribute('href'); if (path === here) a.setAttribute('aria-current', 'page');
     sec.appendChild(a);
     var ul = el('ul', 'jx-l');
-    Array.prototype.forEach.call(tracks, function (t) { var li = el('li'), l = el('a', '', t.textContent); l.href = t.getAttribute('href'); li.appendChild(l); ul.appendChild(li); });
+    Array.prototype.forEach.call(tracks, function (t) { var li = el('li'), l = el('a', '', t.textContent); l.href = t.getAttribute('href'); l.dataset.jxh = t.getAttribute('href'); li.appendChild(l); ul.appendChild(li); });
     sec.appendChild(ul); v2.appendChild(sec);
   });
   panel.appendChild(v1); panel.appendChild(v2); document.body.appendChild(panel);
@@ -74,8 +74,8 @@
     tick = 0; var line = window.innerHeight * 0.4, now = null;
     marks.forEach(function (m) { if (m.sec.getBoundingClientRect().top <= line) now = m.href; });
     if (now === cur) return; cur = now;
-    document.querySelectorAll('nav.jump > a[href^="#track-"], .jx-stack a').forEach(function (a) {
-      var on = a.getAttribute('href') === cur; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    document.querySelectorAll('nav.jump > a[href^="#track-"], .jx-stack a, .jx-l a').forEach(function (a) {
+      var h = a.getAttribute('href'), on = h === cur || (a.closest('.jx-now') && h.slice(h.indexOf('#')) === cur); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
     });
   }
   function ask() { if (!tick) tick = requestAnimationFrame(mark); }
