@@ -32,7 +32,7 @@
   var stack = el('ul', 'jx-stack');
   Array.prototype.forEach.call(mine, function (a) { var li = el('li'); li.appendChild(a.cloneNode(true)); stack.appendChild(li); });
   v1.appendChild(stack);
-  var other = btn('jx-b jx-other', '<span>All songs, other recipes</span>'); v1.appendChild(other);
+  var other = btn('jx-b jx-other', '<span>All Songs</span>'); v1.appendChild(other);
   var h2 = el('div', 'jx-hd'); var back = btn('jx-back', '<span aria-hidden="true">←</span> Back'); h2.appendChild(back); h2.appendChild(el('p', 'jx-h', 'All songs')); var x2 = btn('jx-x', CLOSE, 'Close'); h2.appendChild(x2); v2.appendChild(h2);
   Array.prototype.forEach.call(courses, function (nv) {
     var title = nv.querySelector('.nv-title'), tracks = nv.querySelectorAll('.nv-tracks a');

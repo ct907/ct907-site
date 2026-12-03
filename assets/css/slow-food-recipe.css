@@ -148,7 +148,7 @@ html[data-motion="reduced"] .jump a img{transition:none}
 .jx-stack a:hover,.jx-stack a:focus-visible{background:#fff}
 .jx-stack a.on:hover{background:color-mix(in srgb,var(--tb) 72%,#000)}
 .jx-stack img{position:absolute;right:10px;top:50%;translate:0 -50%;height:40px;width:auto;max-width:76px;object-fit:contain;filter:drop-shadow(0 2px 3px #0003);pointer-events:none}
-.jx-other{width:100%;justify-content:center}
+.jx-other{width:100%;height:48px;box-sizing:border-box;justify-content:center;padding:0 20px;border-radius:999px;font:400 16px/1 var(--body)}
 html[data-motion="reduced"] .jx-chev{transition:none}
 @media (prefers-reduced-motion:reduce){html:not([data-motion]) .jx-chev{transition:none}}
 @media (max-width:900px){
