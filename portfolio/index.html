@@ -534,7 +534,7 @@
     .eyebrow + .role-h, .roles > h2 + .role .eyebrow + .role-h { margin-top: 0; }
     /* Project links carry a small square sticker of the project's hero picture at the right end of the pill. */
     .arrow-link:has(.pill-thumb) { padding-right: .55rem; gap: 1.1rem; }
-    .pill-thumb { flex: none; width: 2.6rem; height: 2.6rem; margin: -.55rem 0 -.55rem; object-fit: cover; border: 2px solid #fff; border-radius: 4px; box-shadow: 0 2px 6px #0004; rotate: 5deg; pointer-events: none; }
+    .pill-thumb { flex: none; width: 2.6rem; height: 2.6rem; margin: calc(-.55rem - 10px) 0 calc(-.55rem + 10px); object-fit: cover; border: 2px solid #fff; border-radius: 4px; box-shadow: 0 2px 6px #0004; rotate: 5deg; pointer-events: none; }
     .arrow-link:has(.pill-thumb) .pill-thumb { margin-right: -.1rem; }
     /* At a glance: a filled container, so it reads as separate from the sections below it. It draws its own edge (no plate hanging into the margin). */
     .glance-box { max-width: 44rem; box-sizing: border-box; padding: 1.4rem 1.6rem; border: 1px solid var(--c-rule); border-radius: 1.2rem; background: color-mix(in srgb, var(--c-ink) 7%, var(--c-bg)); }
