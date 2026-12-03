@@ -528,6 +528,17 @@
     .plain li { position: relative; margin: 0 0 .65rem; padding-left: 1.1rem; line-height: 1.55; }
     .plain li::before { content: "\2022"; position: absolute; left: 0; }
     .plain li:last-child { margin-bottom: 0; }
+    /* Experience: the dates are an eyebrow above each role's heading. */
+    .eyebrow { margin: 3rem 0 .5rem; color: var(--c-muted); }
+    .roles > h2 + .role .eyebrow { margin-top: .9rem; }
+    .eyebrow + .role-h, .roles > h2 + .role .eyebrow + .role-h { margin-top: 0; }
+    /* Project links carry a small square sticker of the project's hero picture at the right end of the pill. */
+    .arrow-link:has(.pill-thumb) { padding-right: .55rem; gap: 1.1rem; }
+    .pill-thumb { flex: none; width: 2.6rem; height: 2.6rem; margin: -.55rem 0 -.55rem; object-fit: cover; border: 2px solid #fff; border-radius: 4px; box-shadow: 0 2px 6px #0004; rotate: 5deg; pointer-events: none; }
+    .arrow-link:has(.pill-thumb) .pill-thumb { margin-right: -.1rem; }
+    /* At a glance: a filled container, so it reads as separate from the sections below it. It draws its own edge (no plate hanging into the margin). */
+    .glance-box { max-width: 44rem; box-sizing: border-box; padding: 1.4rem 1.6rem; border: 1px solid var(--c-rule); border-radius: 1.2rem; background: color-mix(in srgb, var(--c-ink) 7%, var(--c-bg)); }
+    .glance-box .kicker { color: var(--c-ink); }
     .glance li { font-size: 1.05rem; }
     .skills { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .8rem 1.6rem; margin: 0; }
     .skills dt { font: 500 .78rem/1.7 var(--text); letter-spacing: .14em; text-transform: uppercase; }
@@ -630,7 +641,7 @@
       main p:not(.kicker):not(.label):not(.aka) { font-size: 1.143rem; line-height: 1.6; }
       main .plain li, main .glance li { font-size: 1.143rem; line-height: 1.6; }
       main p a, main li a { font-size: 1.143rem; }
-      .copy .kicker, .label { font-size: .918rem; line-height: 1; font-weight: 700; }
+      .copy .kicker, .eyebrow, .label { font-size: .918rem; line-height: 1; font-weight: 700; }
     }
     @media (min-width: 721px) and (max-width: 1099px) {
       h1 { font-size: 5.81rem; line-height: 1.1; }
@@ -638,14 +649,14 @@
       main p:not(.kicker):not(.label):not(.aka) { font-size: 1.107rem; line-height: 1.6; }
       main .plain li, main .glance li { font-size: 1.107rem; line-height: 1.6; }
       main p a, main li a { font-size: 1.107rem; }
-      .copy .kicker, .label { font-size: .918rem; line-height: 1; font-weight: 700; }
+      .copy .kicker, .eyebrow, .label { font-size: .918rem; line-height: 1; font-weight: 700; }
     }
     @media (min-width: 1100px) {
       .hero .lede { font-size: 1.837rem; line-height: 1.2; }
       main p:not(.kicker):not(.label):not(.aka) { font-size: 1rem; line-height: 1.6; }
       main .plain li, main .glance li { font-size: 1rem; line-height: 1.6; }
       main p a, main li a { font-size: 1.2245rem; font-weight: 600; }
-      .copy .kicker, .label { font-size: .918rem; line-height: 1; font-weight: 700; }
+      .copy .kicker, .eyebrow, .label { font-size: .918rem; line-height: 1; font-weight: 700; }
     }
     /* The two toggles at the homepage's size (its editor tweaks: .7143rem text on both, and on phones a fixed 1.71rem / 1.64rem height). Without this the phone rule above
        (16px text on every button) made them a third bigger than on the homepage and the row took four fifths of the screen width. */
@@ -672,7 +683,7 @@
     <h1 class="glass">Tan Guan Yi (Chris)</h1>
     <p class="lede glass">Product &amp; UX Designer (Consultant) for Singapore government digital services</p>
     <p class="aka glass">Also known as Chris Tan</p>
-    <div class="copy glass">
+    <div class="copy glance-box">
       <p class="kicker">At a glance</p>
       <ul class="plain glance">
         <li>Product and UX designer for Singapore government digital services since January 2022.</li>
@@ -694,10 +705,11 @@
     <h2 id="exp-h" class="glass">Experience</h2>
 
     <article class="role">
-      <h2 id="role-nhb" class="role-h glass">Product &amp; UX Designer (Consultant), National Heritage Board (ITD), March 2023 to present</h2>
+      <p class="kicker eyebrow">March 2023 to present</p>
+      <h2 id="role-nhb" class="role-h glass">Product &amp; UX Designer (Consultant), National Heritage Board (ITD)</h2>
       <p class="note glass">Lead designer for NHB's gamification platform, and NHB's agency representative for GovTech WISE.</p>
       <ul class="links">
-        <li><a class="glass arrow-link" href="/portfolio/nhb-games/">NHB - Gamification Platform</a></li>
+        <li><a class="glass arrow-link" href="/portfolio/nhb-games/">NHB - Gamification Platform<img class="pill-thumb" src="/assets/images/portfolio/thumbs/nhb-games.webp" alt="" aria-hidden="true" width="44" height="44" loading="lazy"></a></li>
       </ul>
       <details class="more glass">
         <summary>Details</summary>
@@ -714,11 +726,12 @@
     </article>
 
     <article class="role">
-      <h2 id="role-wph" class="role-h glass">UX Designer, WPH Digital Pte Ltd, January 2022 to January 2023</h2>
+      <p class="kicker eyebrow">January 2022 to January 2023</p>
+      <h2 id="role-wph" class="role-h glass">UX Designer, WPH Digital Pte Ltd</h2>
       <p class="note glass">Design lead, as a vendor, for website revamps across government agencies, statutory boards and real-estate clients, including the Mapletree Private Capital Management website and NLB Research Gateway.</p>
       <ul class="links">
-        <li><a class="glass arrow-link" href="/portfolio/private-capital-management-website/">Mapletree PCM - Website POC</a></li>
-        <li><a class="glass arrow-link" href="/portfolio/research-gateway-design/">NLB - Research Gateway POC</a></li>
+        <li><a class="glass arrow-link" href="/portfolio/private-capital-management-website/">Mapletree PCM - Website POC<img class="pill-thumb" src="/assets/images/portfolio/thumbs/private-capital-management-website.webp" alt="" aria-hidden="true" width="44" height="44" loading="lazy"></a></li>
+        <li><a class="glass arrow-link" href="/portfolio/research-gateway-design/">NLB - Research Gateway POC<img class="pill-thumb" src="/assets/images/portfolio/thumbs/research-gateway-design.webp" alt="" aria-hidden="true" width="44" height="44" loading="lazy"></a></li>
       </ul>
       <details class="more glass">
         <summary>Details</summary>
@@ -731,14 +744,15 @@
     </article>
 
     <article class="role">
-      <h2 id="role-ntu" class="role-h glass">UX Researcher, Nanyang Technological University, August 2018 to March 2021</h2>
+      <p class="kicker eyebrow">August 2018 to March 2021</p>
+      <h2 id="role-ntu" class="role-h glass">UX Researcher, Nanyang Technological University</h2>
       <p class="note glass">Researched and designed passenger experiences for driverless vehicles, including in-vehicle visuals and AI conversation design.</p>
       <ul class="links">
-        <li><a class="glass arrow-link" href="/portfolio/aria-driverless-car-app/">ARIA Autonomous Car - Rideshare App</a></li>
-        <li><a class="glass arrow-link" href="/portfolio/ai-interaction-design/">AI Driver - Interaction Design</a></li>
-        <li><a class="glass arrow-link" href="/portfolio/ai-driver-interaction-surface/">AI Driver - Interaction Surfaces</a></li>
-        <li><a class="glass arrow-link" href="/portfolio/ai-driver-visual-language/">AI Driver - Visual Language</a></li>
-        <li><a class="glass arrow-link" href="/portfolio/ai-visual-identity/">AI Visual Identity</a></li>
+        <li><a class="glass arrow-link" href="/portfolio/aria-driverless-car-app/">ARIA Autonomous Car - Rideshare App<img class="pill-thumb" src="/assets/images/portfolio/thumbs/aria-driverless-car-app.webp" alt="" aria-hidden="true" width="44" height="44" loading="lazy"></a></li>
+        <li><a class="glass arrow-link" href="/portfolio/ai-interaction-design/">AI Driver - Interaction Design<img class="pill-thumb" src="/assets/images/portfolio/thumbs/ai-interaction-design.webp" alt="" aria-hidden="true" width="44" height="44" loading="lazy"></a></li>
+        <li><a class="glass arrow-link" href="/portfolio/ai-driver-interaction-surface/">AI Driver - Interaction Surfaces<img class="pill-thumb" src="/assets/images/portfolio/thumbs/ai-driver-interaction-surface.webp" alt="" aria-hidden="true" width="44" height="44" loading="lazy"></a></li>
+        <li><a class="glass arrow-link" href="/portfolio/ai-driver-visual-language/">AI Driver - Visual Language<img class="pill-thumb" src="/assets/images/portfolio/thumbs/ai-driver-visual-language.webp" alt="" aria-hidden="true" width="44" height="44" loading="lazy"></a></li>
+        <li><a class="glass arrow-link" href="/portfolio/ai-visual-identity/">AI Visual Identity<img class="pill-thumb" src="/assets/images/portfolio/thumbs/ai-visual-identity.webp" alt="" aria-hidden="true" width="44" height="44" loading="lazy"></a></li>
       </ul>
       <details class="more glass">
         <summary>Details</summary>
