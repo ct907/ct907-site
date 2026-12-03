@@ -658,6 +658,7 @@
     }
     .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
     .tiles a { display: block; }
+    @media (max-width: 720px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; } }   /* phones: three covers a row (4 covers = 3 + 1), so each cover is a third wider than in a row of four */
     .earlier-cap { margin: .85rem 0 0; font-size: .9rem; line-height: 1.5; color: var(--c-muted); }
     /* The lift and the drop shadow sit on the <li>, not the link: the link's soft-edge mask would clip a shadow drawn outside it. */
     .tiles li { border-radius: .5rem; transition: transform .25s, box-shadow .25s; }
@@ -891,26 +892,25 @@
        The whole thing is dark whatever the theme, because the video is. The text sits on a left-to-right scrim; the two buttons are the usual pills,
        recoloured for a dark ground. On phones the video goes on top and the text below it (a scrim over a small video would hide it). */
     .banner {
-      position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end;
-      min-height: 22rem; margin: 1.8rem 0 0; border: 1px solid var(--btn-ink-c); border-radius: 1.1rem;
+      position: relative; isolation: isolate; overflow: hidden; display: block;
+      margin: 1.8rem 0 0; border: 1px solid var(--btn-ink-c); border-radius: 1.1rem;
       background: #15110e; color: #fff;
     }
-    .banner-media { position: absolute; inset: 0; }
-    .banner-video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-    .banner::before {
-      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      background: linear-gradient(90deg, rgba(14,10,8,.92) 0%, rgba(14,10,8,.72) 38%, rgba(14,10,8,.12) 78%, rgba(14,10,8,0) 100%),
-                  linear-gradient(0deg, rgba(14,10,8,.5), rgba(14,10,8,0) 45%);
-    }
-    .banner-body { padding: 2rem 2.2rem; max-width: 29rem; }
-    .banner .banner-kicker { margin: 0 0 .7rem; font: 500 .72rem/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: #ffc9a0 !important; }
-    .banner h3 { margin: 0 0 .8rem; font: 600 clamp(1.8rem, 3.4vw, 2.5rem)/1.12 var(--display); letter-spacing: -.01em; color: #fff; text-wrap: balance; }
+    /* A clean cut: the picture or video on top, the text on a solid dark panel below it (no gradient, nothing over the picture). */
+    .banner-media { position: relative; overflow: hidden; aspect-ratio: 21 / 9; }
+    .banner-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .banner-body { padding: 1.2rem 1.5rem 1.4rem; }
+    .banner .banner-kicker { margin: 0 0 .5rem; font: 500 .72rem/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: #ffc9a0 !important; }
+    .banner h3 { margin: 0 0 .6rem; font: 600 clamp(1.5rem, 2.6vw, 2rem)/1.15 var(--display); letter-spacing: -.01em; color: #fff; text-wrap: balance; }
     :root .banner h3 { text-shadow: none; }   /* no flat riso plates on a dark picture */
-    .banner .banner-copy { margin: 0 0 1.3rem; font-size: .95rem; line-height: 1.6; color: rgba(255,255,255,.9) !important; }
+    .banner .banner-copy { margin: 0 0 1.1rem; max-width: 46rem; font-size: .95rem; line-height: 1.6; color: rgba(255,255,255,.9) !important; }
     .banner-cta { display: flex; flex-wrap: wrap; gap: .6rem .8rem; }
     .banner .arrow-link { color: #fff !important; border-color: rgba(255,255,255,.6); --fill: rgb(255 129 3 / .4); }
     .banner .arrow-link::after { display: none; }
     :root .banner .arrow-link.glass:is(:hover, :focus-visible) { --fill: rgb(255 253 248 / .95); color: #3c341e !important; }   /* beats the liquid-mode hover rule, which would leave the plate see-through over the video */
+    /* The UX banner is the same card as the Slow Food one, with a picture instead of the video. It spans both columns of .ux (the text and the collage). */
+    .banner--ux { grid-column: 1 / -1; margin-top: 1.4rem; }
+    .banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
     .banner-pause {
       position: absolute; right: .9rem; bottom: .9rem; z-index: 2; width: 2.6rem; height: 2.6rem; padding: 0; display: grid; place-items: center;
       border: 1px solid rgba(255,255,255,.6); border-radius: 50%; background: rgba(14,10,8,.55); color: #fff; cursor: pointer;
@@ -921,10 +921,8 @@
     .banner-pause:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     :root:not(.js) .banner-pause { display: none; }
     @media (max-width: 720px) {
-      .banner { display: block; min-height: 0; }
-      .banner-media { position: relative; inset: auto; aspect-ratio: 16 / 9; }
-      .banner::before { display: none; }
-      .banner-body { max-width: none; padding: 1.3rem 1.2rem 1.5rem; }
+      .banner-media { aspect-ratio: 16 / 9; }
+      .banner-body { padding: 1rem 1.1rem 1.2rem; }
     }
     @media (forced-colors: active) { .banner { border-color: CanvasText; } .banner-pause { border-color: ButtonText; background: ButtonFace; color: ButtonText; } }
 
@@ -977,7 +975,6 @@
       #riso-photo-defs { translate: 0rem -15.2853rem !important; }
       img.art.glass { width: 17.8214rem !important; height: 13.0179rem !important; translate: -0.0357rem -0.7143rem !important; }
       div.copy.glass { translate: 0rem -3.4999rem !important; }
-      ul.links { translate: 0rem -2.9999rem !important; }
       div.ux > div { translate: 0rem 0.2857rem !important; }
       #quick-answers { translate: 0rem 2.0712rem !important; }
       .ed-image-yu7y { width: 18.9643rem !important; height: 17.7rem !important; translate: 0.0357rem 1.0357rem !important; }
@@ -989,12 +986,9 @@
       [data-ed="glass-78zx"] { font-size: 16px !important; translate: 0rem 1.2143rem !important; }
       [data-ed="glass-b61h"] { font-size: 16px !important; translate: 0rem 1.2143rem !important; }
       [data-ed="glass-o4vf"] { font-size: 16px !important; translate: 0rem 1.2143rem !important; }
-      [data-ed="glass-m26p"] { font-size: 16px !important; }
-      [data-ed="glass-0r68"] { font-size: 16px !important; }
       [data-ed="small-8d0s"] { font-size: 1.1429rem !important; translate: 0rem 0.5rem !important; }
       [data-ed="big-3n26"] { translate: 0rem 0.5rem !important; font-size: 1.1429rem !important; }
       [data-ed="music-intro-eezg"] { font-size: 1.1429rem !important; }
-      [data-ed="aka-t7lm"] { translate: 0rem -2.9999rem !important; }
       [data-ed="wrap-78ab"] { translate: 0rem -0.4445rem !important; }
       [data-ed="lede-akwa"] { --riso-yellow-a: 0.6 !important; --riso-magenta-y: 2px !important; --riso-magenta-a: 0.3 !important; --riso-magenta-x: 1px !important; --riso-yellow-y: -1.5px !important; font-size: 1.7143rem !important; translate: 0rem -2.6786rem !important; }
       [data-ed="arrows-yr76"] { font-size: 1.0714rem !important; translate: 0rem -0.0714rem !important; }
@@ -1017,7 +1011,6 @@
       #between-h { text-decoration-line: none !important; translate: 0rem 0.692rem !important; color: #6f662b !important; }
       img.art.glass { width: 22.8547rem !important; max-width: none !important; height: 16.2929rem !important; translate: -4.3945rem 5.3288rem !important; }
       #riso-photo-defs { translate: 0rem -1.7992rem !important; }
-      ul.links { translate: 0rem -1.038rem !important; }
       #ux-portfolio { translate: 0rem 1.9376rem !important; }
       #quick-answers { translate: 0rem 2.2144rem !important; }
       #personal-projects { translate: 0rem 0.493rem !important; }
@@ -1029,12 +1022,9 @@
       [data-ed="glass-78zx"] { translate: 0rem -0.2768rem !important; font-size: 1.1073rem !important; }
       [data-ed="glass-b61h"] { font-size: 1.1073rem !important; }
       [data-ed="glass-o4vf"] { font-size: 1.1073rem !important; }
-      [data-ed="glass-0r68"] { font-size: 1.1073rem !important; translate: 0rem 2.9758rem !important; }
-      [data-ed="glass-m26p"] { font-size: 1.1073rem !important; translate: 0rem 2.9758rem !important; }
       [data-ed="small-8d0s"] { font-size: 1.1073rem !important; translate: 0rem -1.038rem !important; }
       [data-ed="big-3n26"] { translate: 0rem -1.038rem !important; font-size: 1.1073rem !important; }
       [data-ed="music-intro-eezg"] { font-size: 1.1073rem !important; width: 44.1869rem !important; max-width: none !important; }
-      [data-ed="aka-t7lm"] { translate: 0rem 1.9378rem !important; }
       [data-ed="wrap-78ab"] { translate: 0rem 0.8572rem !important; }
       [data-ed="lede-akwa"] { --riso-yellow-y: -1px !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2px !important; --riso-yellow-a: 1 !important; translate: 0rem -0.5882rem !important; font-size: 2.7682rem !important; }
       [data-ed="glass-vldz"] { --riso-magenta-a: 0.4 !important; --riso-yellow-a: 1 !important; --riso-yellow-y: -1px !important; --riso-magenta-y: 3px !important; --riso-magenta-x: 2.5px !important; --riso-yellow-x: -3px !important; font-size: 5.8131rem !important; }
@@ -1073,13 +1063,10 @@
       .ed-image-yu7y { translate: 43.5408rem -22.8138rem !important; width: 19.4558rem !important; height: 18.5289rem !important; }
       .ed-deco-afkx { translate: 32.0252rem -9.2008rem !important; width: 9.1837rem !important; height: 9.1837rem !important; }
       :root { --shade-g1-l1-x: 2.7 !important; --shade-g1-l1-y: 85.9 !important; --shade-g1-l1-scale: 71 !important; --shade-g1-l1-rot: 5 !important; --shade-g1-l2-x: 99.3 !important; --shade-g1-l2-y: 72.8 !important; --shade-g1-l2-rot: 5 !important; --shade-g1-l2-scale: 88 !important; --shade-g1-l3-x: 68.1 !important; --shade-g1-l3-y: 92.9 !important; --shade-g1-l3-scale: 77 !important; --shade-g1-l3-rot: 15 !important; --shade-g2-size: 80 !important; --shade-g2-l1-scale: 73 !important; --shade-g2-l1-x: 83 !important; --shade-g2-l1-y: 91.1 !important; --shade-g2-l1-rot: 5 !important; --shade-g2-l2-scale: 81 !important; --shade-g2-l2-x: 15 !important; --shade-g2-l2-y: 89.1 !important; --shade-g2-l2-rot: -20 !important; --shade-g2-l3-scale: 71 !important; --shade-g2-l3-x: 25.9 !important; --shade-g2-l3-y: 94.2 !important; --shade-g2-l3-rot: 39 !important; --shade-g3-l1-x: 30 !important; --shade-g3-l1-y: 88.2 !important; --shade-g3-l1-scale: 73 !important; --shade-g3-l2-x: 89.2 !important; --shade-g3-l2-y: 83.7 !important; --shade-g3-l2-scale: 74 !important; --shade-g3-l2-rot: -2 !important; --shade-g3-l3-x: 60.9 !important; --shade-g3-l3-y: 83.7 !important; --shade-g3-l3-scale: 51 !important; }
-      [data-ed="glass-m26p"] { font-family: "Merriweather", serif !important; font-weight: 600 !important; }
-      [data-ed="glass-0r68"] { font-family: "Merriweather", serif !important; font-weight: 600 !important; }
       [data-ed="img-o1jv"] { --riso-photo: url(#riso-photo) !important; }
       [data-ed="img-j8or"] { --riso-photo: url(#riso-photo) !important; }
       [data-ed="img-3ueb"] { --riso-photo: url(#riso-photo) !important; }
       [data-ed="img-orbt"] { --riso-photo: url(#riso-photo) !important; }
-      [data-ed="aka-t7lm"] { translate: 0rem 1.8572rem !important; }
       [data-ed="qa-1zjk"] { width: 43.591rem !important; max-width: none !important; height: 25.2976rem !important; }
       [data-ed="nav-fm5l"] { font-family: "Merriweather", serif !important; translate: 0rem -7.4997rem !important; }
       [data-ed="year-m767"] { font-family: "Merriweather", serif !important; translate: 0rem -7.4997rem !important; }
@@ -1097,7 +1084,7 @@
       [data-ed="dt-uhld"] { translate: 0rem 2.0408rem !important; }
       [data-ed="dd-151f"] { translate: 0rem 2.0408rem !important; }
       [data-ed="banner-qwxb"] { translate: 0rem -0.255rem !important; }
-      [data-ed="earlier-grid-p1nk"] { translate: 0rem -0.255rem !important; width: 57.4422rem !important; max-width: none !important; height: 18.6573rem !important; }
+      [data-ed="earlier-grid-p1nk"] { translate: 0rem -0.255rem !important; width: 100% !important; max-width: none !important; height: auto !important; }   /* as wide as the Slow Food banner above it; the four covers share the width */
       [data-ed="ux-gqo9"] { translate: 0rem -0.8253rem !important; }
       [data-ed="hello-suv8"] { translate: 0rem 1.6802rem !important; font-family: "Merriweather", serif !important; font-size: 1.0204rem !important; }
       [data-ed="img-axb1"] { translate: -2.3114rem -5.1114rem !important; }
@@ -1210,14 +1197,25 @@
           <p class="big" data-ed="big-3n26">I'm a UX designer on Singapore government digital services. Most of it is confidential, so I can't say much, but I can tell you what I care about: making digital services accessible and usable for everyone.</p>
           <p class="small" data-ed="small-8d0s">If you're hiring or collaborating, my professional portfolio has the details.</p>
         </div>
-        <ul class="links">
-          <li><a class="glass arrow-link" href="/portfolio/" data-ed="glass-m26p">View my UX portfolio</a></li>
-          <li><a class="glass arrow-link" href="mailto:gax907@gmail.com" data-ed="glass-0r68">Send me an Email</a></li>
-        </ul>
         <p class="aka glass" data-ed="aka-t7lm">My professional work is listed under Tan Guan Yi (Chris).</p>
       </div>
       <img class="art glass" src="assets/images/screenshot-2026-11-29-at-20-17-06-1-09c815ed.webp"
            alt="" width="243" height="242" loading="lazy">
+      <!-- UX banner: the design section's call to action, built like the Slow Food banner (same .banner), with the hero picture of the NHB gamification case study. -->
+      <article class="banner banner--ux" aria-labelledby="ux-banner-h">
+        <div class="banner-media">
+          <img class="banner-img" src="assets/images/nhb-games/ima-f47b136b-1a2285.webp" alt="Four game screens from the NHB gamification platform: Lunar New Year Hongbao Hunt, Garden of Senses tea trail, Changi heritage trail map and HAN Explorer map" width="1458" height="760" loading="lazy">
+        </div>
+        <div class="banner-body">
+          <p class="banner-kicker">UX portfolio</p>
+          <h3 id="ux-banner-h">UX design for government services</h3>
+          <p class="banner-copy">UX designer for Singapore government digital services since January 2022. Lead design for a reusable gamification platform, and NHB's agency representative for GovTech's WISE suite.</p>
+          <div class="banner-cta">
+            <a class="glass arrow-link" href="/portfolio/">View my UX portfolio</a>
+            <a class="glass arrow-link" href="mailto:gax907@gmail.com">Send me an Email</a>
+          </div>
+        </div>
+      </article>
     </div>
   </section>
 

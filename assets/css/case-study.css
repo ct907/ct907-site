@@ -315,6 +315,10 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
 .carousel[data-fit] .carousel-track { align-items: flex-start; transition: height .25s ease; }
 @media (prefers-reduced-motion: reduce) { .carousel[data-fit] .carousel-track { transition: none; } }
 .carousel-track > * { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; box-sizing: border-box; }
+/* A carousel with data-no-swipe cannot be scrolled by hand (no swipe, no trackpad or wheel scroll): only its buttons, dots and arrow keys move it, and case-study.js
+   scrolls the hidden track itself. Vertical swipes still scroll the page. Only with JS (the controls need it); without it the track keeps scrolling, and in print it is a plain list. */
+.js [data-no-swipe] [data-track] { overflow-x: hidden; touch-action: pan-y; overscroll-behavior-x: none; }
+@media print { .js [data-no-swipe] [data-track] { overflow: visible; } }
 .slide-img { width: 100%; border-radius: 16px; aspect-ratio: 16 / 9; object-fit: contain; background: var(--t-paper); }
 .slide-img--tall { aspect-ratio: 16 / 10; }
 /* A slide whose picture is small: shown at a sensible size on the plate, not stretched */

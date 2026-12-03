@@ -626,8 +626,7 @@ editor for it (see `editor/README.md`).
   dark twins). The spacing to the design section below it is a flow margin on `#ux-portfolio` per breakpoint, and the decor shapes, `footer.wrap` and `body { height }` were re-derived by
   measuring against the layout before the change (each decor shape keeps its offset from its own heading; the body keeps its relation to the footer). Re-measure after any change in height.
   "(With You)" is not part of the title "Midnight Calling" and was removed everywhere.
-- **The Slow Food banner** (`article.banner`) is a call to action for the album site (`ct907.com/slow-food-album/`), not a player. Desktop and
-  tablet: the video fills the card under a left-to-right dark scrim with the text on it; phones: video on top, text below. Primary pill "See all 17 tracks", secondary "Listen on Spotify".
+- **The Slow Food banner** (`article.banner`) is a call to action for the album site (`ct907.com/slow-food-album/`), not a player. The video is on top and the text on a solid panel below (see "Banner layout"). Primary pill "See all 17 tracks", secondary "Listen on Spotify".
   It is dark in both themes (the video is), so its pills are recoloured (`.banner .arrow-link`, with `.glass` in the selector so it beats the liquid-mode hover rule) and its text colours are
   `!important` to beat the editor's desktop `p` / `a` colours. Other looks to try (the CSS is one block, `.banner`): a **split** banner (video as a tilted riso-framed window beside a solid
   panel), a **ticket/film-strip** card (video in a perforated strip with a "now showing" caption), or a **poster-first** banner (the still poster with a play button that loads the video on tap).
@@ -638,6 +637,17 @@ editor for it (see `editor/README.md`).
   visitor override all of that (needed for WCAG 2.2.2: moving content longer than 5 seconds must be pausable). Checked in headless Chromium: it starts on scroll, the button pauses and
   resumes, it stops off screen. Not checked on a real phone or in Safari (autoplay rules differ; muted + playsinline is what they need).
 - **Don't key editor tweaks on state classes, and `translate` can't reorder.** The editor once saved the banner's nudge as `article.banner.is-paused` (a class my script toggles with the video), so the nudge vanished on the live page while the video played and the banner dropped onto the earlier-releases grid it had been dragged past, hiding it. The paused state is now the attribute `[data-paused]` (the editor keys on classes and `data-ed` anchors, not on this), and the banner now comes **before** the earlier releases in the markup: to swap two blocks, swap them in the HTML, never with opposite `translate`s. Check a change like this with the video playing *and* with reduced motion.
+
+## Earlier-releases grid, the UX banner and non-swipeable carousels
+
+- **Earlier releases (homepage).** `.tiles` is 4 covers in a row; on phones (<= 720px) it is **3 columns** (4 covers = 3 + 1, each cover a third wider). From 1100px the component is **as wide as the Slow Food banner above it** (the editor's desktop rule for `[data-ed="earlier-grid-p1nk"]` is `width: 100%`, `height: auto`) and the four covers share that width (flexible, about 264px at 1440px). Tablet (721-1099px) keeps its editor width (about the banner's width).
+- **Banner layout (both banners): a clean cut.** The picture or video is on top (`.banner-media`, 21:9 on desktop and tablet, 16:9 on phones) and the text sits on a solid dark panel below it (`.banner-body`, 1.2rem 1.5rem padding). There is no gradient or scrim and nothing is laid over the picture. The pause button stays on the video's bottom-right corner. (An earlier version put the text on a bottom-up gradient over the picture; it was dropped.)
+- **UX banner (homepage).** The two buttons of the design section ("View my UX portfolio", "Send me an Email") are inside `article.banner.banner--ux`, the same card as the Slow Food banner with the hero picture of the
+  NHB gamification case study (`assets/images/nhb-games/ima-f47b136b-1a2285.webp`) instead of the video. It is the third child of `.ux` and spans both columns (`grid-column: 1 / -1`), so it moves with `.ux`.
+  `ul.links` and its editor rules (nudges, font sizes, the two `data-ed` anchors) were removed; `p.aka`'s old `translate` nudges (which followed the links') were removed with them. The banner script only handles the first `.banner` (Slow Food), which is the one with a video.
+- **Non-swipeable carousels (`portfolio/nhb-games/`).** `data-no-swipe` on a `[data-carousel]` makes its track `overflow-x: hidden; touch-action: pan-y` (only with `html.js`; in print it is a plain list), so a swipe, wheel or trackpad
+  scroll does not move it; the buttons, dots and arrow keys still do (`case-study.js` calls `scrollTo` on the hidden track). All three carousels on that page have it; the other case studies still scroll by hand (the rule is in
+  the shared `assets/css/case-study.css`, so add the attribute to any carousel that should be locked).
 
 ## Firefox: flicker with the title animation and the banner video (investigation, not yet confirmed)
 
