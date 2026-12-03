@@ -639,6 +639,19 @@ editor for it (see `editor/README.md`).
   resumes, it stops off screen. Not checked on a real phone or in Safari (autoplay rules differ; muted + playsinline is what they need).
 - **Don't key editor tweaks on state classes, and `translate` can't reorder.** The editor once saved the banner's nudge as `article.banner.is-paused` (a class my script toggles with the video), so the nudge vanished on the live page while the video played and the banner dropped onto the earlier-releases grid it had been dragged past, hiding it. The paused state is now the attribute `[data-paused]` (the editor keys on classes and `data-ed` anchors, not on this), and the banner now comes **before** the earlier releases in the markup: to swap two blocks, swap them in the HTML, never with opposite `translate`s. Check a change like this with the video playing *and* with reduced motion.
 
+## Earlier-releases grid, the UX banner and non-swipeable carousels
+
+- **Earlier releases (homepage).** `.tiles` is 4 covers in a row; on phones (<= 720px) it is **3 columns** (4 covers = 3 + 1, each cover a third wider). From 1100px each cover is **50px larger**
+  than before (the editor's desktop rule for `[data-ed="earlier-grid-p1nk"]` is `width: min(calc(57.4422rem + 200px), calc(50vw + 27.25rem))`, i.e. 4 x 50px wider, and `height: auto`).
+  The `min()` caps the component so it never runs past the right edge of the screen (the column is centred and the grid grows to the right), so the full +50px only fits on wide screens: about +31px at 1440px and
+  +27px at 1280px, the full +50px from about 1700px. Tablet (721-1099px) is unchanged.
+- **UX banner (homepage).** The two buttons of the design section ("View my UX portfolio", "Send me an Email") are inside `article.banner.banner--ux`, the same card as the Slow Food banner with the hero picture of the
+  NHB gamification case study (`assets/images/nhb-games/ima-f47b136b-1a2285.webp`) instead of the video. It is the third child of `.ux` and spans both columns (`grid-column: 1 / -1`), so it moves with `.ux`.
+  `ul.links` and its editor rules (nudges, font sizes, the two `data-ed` anchors) were removed; `p.aka`'s old `translate` nudges (which followed the links') were removed with them. The banner script only handles the first `.banner` (Slow Food), which is the one with a video.
+- **Non-swipeable carousels (`portfolio/nhb-games/`).** `data-no-swipe` on a `[data-carousel]` makes its track `overflow-x: hidden; touch-action: pan-y` (only with `html.js`; in print it is a plain list), so a swipe, wheel or trackpad
+  scroll does not move it; the buttons, dots and arrow keys still do (`case-study.js` calls `scrollTo` on the hidden track). All three carousels on that page have it; the other case studies still scroll by hand (the rule is in
+  the shared `assets/css/case-study.css`, so add the attribute to any carousel that should be locked).
+
 ## Firefox: flicker with the title animation and the banner video (investigation, not yet confirmed)
 
 - **Not reproduced.** The only browser in the dev sandbox is Chromium with no GPU; this needs real Firefox on real hardware. `tools/firefox-flicker-probe.js` is a console snippet (instructions at its top) that switches each suspect below off live while the video plays and shows dropped video frames and the page's frame rate. **Run it before changing anything**, then fix the box that cures it.
