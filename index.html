@@ -893,17 +893,16 @@
        recoloured for a dark ground. On phones the video goes on top and the text below it (a scrim over a small video would hide it). */
     .banner {
       position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end;
-      min-height: 22rem; margin: 1.8rem 0 0; border: 1px solid var(--btn-ink-c); border-radius: 1.1rem;
+      min-height: 34rem; margin: 1.8rem 0 0; border: 1px solid var(--btn-ink-c); border-radius: 1.1rem;
       background: #15110e; color: #fff;
     }
     .banner-media { position: absolute; inset: 0; }
-    .banner-video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+    .banner-video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
     .banner::before {
       content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      background: linear-gradient(90deg, rgba(14,10,8,.92) 0%, rgba(14,10,8,.72) 38%, rgba(14,10,8,.12) 78%, rgba(14,10,8,0) 100%),
-                  linear-gradient(0deg, rgba(14,10,8,.5), rgba(14,10,8,0) 45%);
+      background: linear-gradient(0deg, rgba(14,10,8,.96) 0%, rgba(14,10,8,.92) 38%, rgba(14,10,8,.6) 56%, rgba(14,10,8,0) 80%);
     }
-    .banner-body { padding: 2rem 2.2rem; max-width: 29rem; }
+    .banner-body { padding: 2rem 2.2rem; max-width: 36rem; }   /* at the bottom of the card, on the gradient, so the text never covers the picture */
     .banner .banner-kicker { margin: 0 0 .7rem; font: 500 .72rem/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: #ffc9a0 !important; }
     .banner h3 { margin: 0 0 .8rem; font: 600 clamp(1.8rem, 3.4vw, 2.5rem)/1.12 var(--display); letter-spacing: -.01em; color: #fff; text-wrap: balance; }
     :root .banner h3 { text-shadow: none; }   /* no flat riso plates on a dark picture */
@@ -913,8 +912,8 @@
     .banner .arrow-link::after { display: none; }
     :root .banner .arrow-link.glass:is(:hover, :focus-visible) { --fill: rgb(255 253 248 / .95); color: #3c341e !important; }   /* beats the liquid-mode hover rule, which would leave the plate see-through over the video */
     /* The UX banner is the same card as the Slow Food one, with a picture instead of the video. It spans both columns of .ux (the text and the collage). */
-    .banner--ux { grid-column: 1 / -1; min-height: 17rem; margin-top: 1.4rem; }
-    .banner-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
+    .banner--ux { grid-column: 1 / -1; min-height: 36rem; margin-top: 1.4rem; }
+    .banner-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
     @media (max-width: 720px) { .banner-img { position: static; z-index: auto; aspect-ratio: 16 / 9; } }
     .banner-pause {
       position: absolute; right: .9rem; bottom: .9rem; z-index: 2; width: 2.6rem; height: 2.6rem; padding: 0; display: grid; place-items: center;
@@ -1091,7 +1090,7 @@
       [data-ed="dt-uhld"] { translate: 0rem 2.0408rem !important; }
       [data-ed="dd-151f"] { translate: 0rem 2.0408rem !important; }
       [data-ed="banner-qwxb"] { translate: 0rem -0.255rem !important; }
-      [data-ed="earlier-grid-p1nk"] { translate: 0rem -0.255rem !important; width: min(calc(57.4422rem + 200px), calc(50vw + 27.25rem)) !important; max-width: none !important; height: auto !important; }   /* +50px on each of the four covers (4 x 50 = 200px wider), capped so the component never runs past the right edge of the screen */
+      [data-ed="earlier-grid-p1nk"] { translate: 0rem -0.255rem !important; width: 100% !important; max-width: none !important; height: auto !important; }   /* as wide as the Slow Food banner above it; the four covers share the width */
       [data-ed="ux-gqo9"] { translate: 0rem -0.8253rem !important; }
       [data-ed="hello-suv8"] { translate: 0rem 1.6802rem !important; font-family: "Merriweather", serif !important; font-size: 1.0204rem !important; }
       [data-ed="img-axb1"] { translate: -2.3114rem -5.1114rem !important; }

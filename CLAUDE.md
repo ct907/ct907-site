@@ -641,10 +641,8 @@ editor for it (see `editor/README.md`).
 
 ## Earlier-releases grid, the UX banner and non-swipeable carousels
 
-- **Earlier releases (homepage).** `.tiles` is 4 covers in a row; on phones (<= 720px) it is **3 columns** (4 covers = 3 + 1, each cover a third wider). From 1100px each cover is **50px larger**
-  than before (the editor's desktop rule for `[data-ed="earlier-grid-p1nk"]` is `width: min(calc(57.4422rem + 200px), calc(50vw + 27.25rem))`, i.e. 4 x 50px wider, and `height: auto`).
-  The `min()` caps the component so it never runs past the right edge of the screen (the column is centred and the grid grows to the right), so the full +50px only fits on wide screens: about +31px at 1440px and
-  +27px at 1280px, the full +50px from about 1700px. Tablet (721-1099px) is unchanged.
+- **Earlier releases (homepage).** `.tiles` is 4 covers in a row; on phones (<= 720px) it is **3 columns** (4 covers = 3 + 1, each cover a third wider). From 1100px the component is **as wide as the Slow Food banner above it** (the editor's desktop rule for `[data-ed="earlier-grid-p1nk"]` is `width: 100%`, `height: auto`) and the four covers share that width (flexible, about 264px at 1440px). Tablet (721-1099px) keeps its editor width (about the banner's width).
+- **Banner layout (both banners).** The picture or video fills the card and the text block sits at the **bottom** of it, on a gradient that is solid at the bottom edge and fades out about 80% of the way up (`.banner::before`), so the text never covers the picture's subject. Slow Food min-height 34rem, UX 36rem; the picture is top-aligned (`object-position: center top`). On phones the picture is on top and the text below, as before.
 - **UX banner (homepage).** The two buttons of the design section ("View my UX portfolio", "Send me an Email") are inside `article.banner.banner--ux`, the same card as the Slow Food banner with the hero picture of the
   NHB gamification case study (`assets/images/nhb-games/ima-f47b136b-1a2285.webp`) instead of the video. It is the third child of `.ux` and spans both columns (`grid-column: 1 / -1`), so it moves with `.ux`.
   `ul.links` and its editor rules (nudges, font sizes, the two `data-ed` anchors) were removed; `p.aka`'s old `translate` nudges (which followed the links') were removed with them. The banner script only handles the first `.banner` (Slow Food), which is the one with a video.
