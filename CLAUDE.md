@@ -667,3 +667,4 @@ editor for it (see `editor/README.md`).
 ## Favicon
 
 - A bitmap "CT" in Signika Bold (#3c341e on the cream #f2eeea): `favicon.ico` (16/32/48) at the root, `assets/images/favicon-32.png`, `assets/images/apple-touch-icon.png` (180px). Linked from every real page and stub in `<head>` (not the editor or experiments). Made by rendering the text in headless Chromium with the Signika font file; to change it, re-render and replace the three files.
+- **Slow Food pages have their own icon**: the square crop of the "slow food." wordmark picture (`slow-food-favicon.ico`, `assets/images/slow-food-favicon-32.png`, `assets/images/slow-food-apple-touch-icon.png`), linked from `slow-food-album/` and `slow-food-recipe-1..4/` instead of the CT one.
