@@ -663,3 +663,8 @@ editor for it (see `editor/README.md`).
 - `assets/js/slow-food-jump.js` (loaded by all four recipe pages, CSS at the end of `slow-food-recipe.css`; bump both `?v=` values together) turns the bottom `nav.jump` into a widget. Without JS it is the plain row of links.
 - **Desktop:** the bar is unchanged plus an **All songs** button; it opens a panel (all 12 songs by course, read from the top nav `.navwrap .nv`), **Back** closes it. **Phones (<= 900px):** the bar is one **Jump To Lyrics** button; it opens a vertical stack of this course's songs with their stickers (copied from the bar's links) with a close button and an **All songs, other recipes** button; the all-songs view has **Back** to the stack.
 - **Current song:** a scroll check marks the lyrics block that passed 40% of the screen with `.on` on its bar pill and stack pill (`--tb` darkened 28% with a cream ring: brown or green by the page's theme). Escape, an outside click, picking a song or the bar sliding away closes the panel.
+
+## Favicon
+
+- A bitmap "CT" in Signika Bold (#3c341e on the cream #f2eeea): `favicon.ico` (16/32/48) at the root, `assets/images/favicon-32.png`, `assets/images/apple-touch-icon.png` (180px). Linked from every real page and stub in `<head>` (not the editor or experiments). Made by rendering the text in headless Chromium with the Signika font file; to change it, re-render and replace the three files.
+- **Slow Food pages have their own icon**: the square crop of the "slow food." wordmark picture (`slow-food-favicon.ico`, `assets/images/slow-food-favicon-32.png`, `assets/images/slow-food-apple-touch-icon.png`), linked from `slow-food-album/` and `slow-food-recipe-1..4/` instead of the CT one.
