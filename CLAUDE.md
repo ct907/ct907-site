@@ -668,3 +668,9 @@ editor for it (see `editor/README.md`).
 
 - A bitmap "CT" in Signika Bold (#3c341e on the cream #f2eeea): `favicon.ico` (16/32/48) at the root, `assets/images/favicon-32.png`, `assets/images/apple-touch-icon.png` (180px). Linked from every real page and stub in `<head>` (not the editor or experiments). Made by rendering the text in headless Chromium with the Signika font file; to change it, re-render and replace the three files.
 - **Slow Food pages have their own icon**: the square crop of the "slow food." wordmark picture (`slow-food-favicon.ico`, `assets/images/slow-food-favicon-32.png`, `assets/images/slow-food-apple-touch-icon.png`), linked from `slow-food-album/` and `slow-food-recipe-1..4/` instead of the CT one.
+
+## Accessibility audit (2026-12-18)
+
+- An axe-core run (WCAG 2.0-2.2 A/AA + best practices) on all 16 pages, light and dark, 1440 and 390px, now reports **no violations**. It does not cover contrast over the grain, leaf shadows or frosted plates, keyboard use of the recipe toolbar and course nav, screen readers, 200% zoom or text spacing: check those by hand.
+- Carousel dots are 24x24px buttons that draw an 8px dot inside (`.dot-btn::before`). `case-study.js` gives a track `tabindex="0"` (with a group label) whenever it scrolls sideways, and re-checks on resize and image load.
+- Each page has one banner landmark: the hero wrapper is the `<header>` (`.b1` on Mapletree, `.rh` on recipes, `.hero` on the album) and the inner bar (`.topbar`, `.case-header`) is a `div` there. Recipe pages 3 and 4 have a visually hidden `h2.vh` with the course title before the song `h3`s.

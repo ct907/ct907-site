@@ -330,9 +330,11 @@ a.glass, button.glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-fil
 .carousel-controls .pill::after { display: block; }
 .carousel-controls .pill svg { display: block; width: 18px; height: 18px; }
 .carousel-controls [data-prev] svg { transform: scaleX(-1); }
-.dots { display: flex; align-items: center; gap: 6px; }
-.dot-btn { cursor: pointer; border: 0; padding: 0; height: 8px; width: 8px; border-radius: 999px; background: var(--c-ink); opacity: .25; transition: width .2s, opacity .2s; }
-.dot-btn[aria-current="true"] { width: 18px; opacity: 1; }
+.dots { display: flex; align-items: center; gap: 0; }
+/* 24 x 24px hit area (WCAG 2.5.8); the visible dot is drawn inside it */
+.dot-btn { position: relative; cursor: pointer; border: 0; padding: 0; height: 24px; width: 24px; background: none; }
+.dot-btn::before { content: ""; position: absolute; top: 50%; left: 50%; height: 8px; width: 8px; translate: -50% -50%; border-radius: 999px; background: var(--c-ink); opacity: .25; transition: width .2s, opacity .2s; }
+.dot-btn[aria-current="true"]::before { width: 18px; opacity: 1; }
 .count { min-width: 36px; text-align: center; font-size: .85rem; letter-spacing: .1em; color: var(--c-ink-label); }
 
 /* ===== Footer: previous / next project and home, as tiles. Previous and next take that project's --proj-2; home is the button colour ===== */
