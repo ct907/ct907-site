@@ -589,6 +589,9 @@
     /* ---------- reduce-motion toggle (top right of the page) ----------
        First thing in the tab order, so someone who needs it can reach it before anything moves. */
     /* The two toggles (Reduce Motion first, so it stays first in the tab order, then Dark Mode) sit in one flex row at the top right. Both are .motion-toggle plates. */
+    /* skip link: the first tab stop, visible only while focused (WCAG 2.4.1) */
+    .skip { position: absolute; left: 12px; top: -80px; z-index: 10000; padding: .6rem 1rem; border-radius: .6rem; background: var(--c-paper); color: var(--c-ink); font: 600 .95rem/1.2 var(--display); text-decoration: none; border: 2px solid var(--c-ink); }
+    .skip:focus { top: 12px; }
     .toggles {
       position: absolute; top: .9rem; right: max(.9rem, calc(var(--pad) * .5)); z-index: 3;
       display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .5rem;
@@ -808,10 +811,11 @@
     .embed[data-photo="full"] .embed-photo { height: 100%; }
     .embed[data-photo="full"] .embed-card {
       justify-content: flex-end;
-      background-image: linear-gradient(to top, rgb(from var(--c-paper) r g b / .96) 0%, rgb(from var(--c-paper) r g b / .9) 42%, rgb(from var(--c-paper) r g b / 0) 80%);
+      background-image: linear-gradient(to top, rgb(from var(--c-paper) r g b / .96) 0%, rgb(from var(--c-paper) r g b / .93) 58%, rgb(from var(--c-paper) r g b / 0) 90%);
     }
     .embed[data-photo="full"] .embed-meta { margin-top: 0; }
-    .embed[data-photo="full"] .embed-desc { -webkit-line-clamp: 2; line-clamp: 2; }
+    .embed[data-photo="full"] .embed-desc { -webkit-line-clamp: 3; line-clamp: 3; }
+    .embed[data-photo="full"] .embed-src { color: var(--c-ink); }   /* sits on the photo's fade: the muted tone was ~2.5:1 there in dark mode */
 
     footer { text-align: center; padding-block: 1.6rem 3rem; }
     footer .name { --gx: .9em; --gy: .2em; --gr: .6em; font: 400 1.1rem/1.3 var(--display); letter-spacing: .02em; margin: 0 auto; }
@@ -1113,6 +1117,7 @@
   <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
 <div class="toggles">
   <button type="button" id="motion-toggle" class="glass motion-toggle" aria-pressed="false">
@@ -1141,7 +1146,7 @@
 </header>
 
 
-<main data-ed="main-x2hk">
+<main id="main" data-ed="main-x2hk">
   <div class="wrap intro-wrap">
     <p class="intro glass" data-ed="intro-qpjm">I'm Chris Tan, a singer-songwriter and UX designer in Singapore.</p>
   </div>

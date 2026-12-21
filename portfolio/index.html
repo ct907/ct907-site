@@ -454,6 +454,9 @@
 
     /* ---------- reduce-motion toggle (top right; first thing in the tab order) ---------- */
     /* The two toggles (Reduce Motion first, so it stays first in the tab order, then Dark Mode) sit in one flex row at the top right. Both are .motion-toggle plates. */
+    /* skip link: the first tab stop, visible only while focused (WCAG 2.4.1) */
+    .skip { position: absolute; left: 12px; top: -80px; z-index: 10000; padding: .6rem 1rem; border-radius: .6rem; background: var(--c-paper); color: var(--c-ink); font: 600 .95rem/1.2 var(--display); text-decoration: none; border: 2px solid var(--c-ink); }
+    .skip:focus { top: 12px; }
     .toggles {
       position: absolute; top: .9rem; right: max(.9rem, calc(var(--pad) * .5)); z-index: 3;
       display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .5rem;
@@ -676,6 +679,7 @@
   <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
 <div class="toggles">
   <button type="button" id="motion-toggle" class="glass motion-toggle" aria-pressed="false">
@@ -707,7 +711,7 @@
 </header>
 
 
-<main>
+<main id="main">
   <section id="experience" class="block wrap reveal roles" aria-labelledby="exp-h">
     <img class="section-mark" src="/assets/images/riso-shapes-deco-copy-4-3a9ac58e.webp" alt="" aria-hidden="true" width="495" height="111" loading="lazy">
     <h2 id="exp-h" class="glass">Experience</h2>
