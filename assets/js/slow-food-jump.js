@@ -55,8 +55,8 @@
     lyrics.setAttribute('aria-expanded', m ? 'true' : 'false'); all.setAttribute('aria-expanded', m === 'all' ? 'true' : 'false');
     if (m) panel.scrollTop = 0;
   }
-  lyrics.addEventListener('click', function () { show(mode ? null : 'tracks'); });
-  all.addEventListener('click', function () { show(mode === 'all' ? null : 'all'); });
+  lyrics.addEventListener('click', function () { show(mode ? null : 'tracks'); if (mode) x1.focus(); });
+  all.addEventListener('click', function () { show(mode === 'all' ? null : 'all'); if (mode) back.focus(); });
   other.addEventListener('click', function () { show('all'); back.focus(); });
   back.addEventListener('click', function () { show(mq.matches ? 'tracks' : null); (mq.matches ? other : all).focus(); });
   [x1, x2].forEach(function (b) { b.addEventListener('click', function () { show(null); (mq.matches ? lyrics : all).focus(); }); });

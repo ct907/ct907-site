@@ -41,6 +41,15 @@
       else if (b.hasAttribute('data-next')) go(index() + 1);
       else if (b.hasAttribute('data-dot')) go(Array.prototype.indexOf.call(dots, b));
     });
+    /* Where the track scrolls by hand (phones) it must be reachable by keyboard: focusable, labelled, arrow keys below */
+    function focusable() {
+      if (track.scrollWidth > track.clientWidth + 1) {
+        track.setAttribute('tabindex', '0');
+        track.setAttribute('role', 'group');
+        track.setAttribute('aria-label', (box.getAttribute('aria-label') || 'Pictures') + ' (arrow keys scroll)');
+      } else { track.removeAttribute('tabindex'); track.removeAttribute('role'); track.removeAttribute('aria-label'); }
+    }
+    focusable(); window.addEventListener('resize', focusable); window.addEventListener('load', focusable); track.addEventListener('load', focusable, true);
     /* Arrow keys on the focused track */
     track.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') { e.preventDefault(); go(index() + 1); }
